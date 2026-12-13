@@ -31,6 +31,16 @@
       </ion-select>
     </ion-item>
     <ion-item>
+      <ion-select
+        [(ngModel)]="mapTilt"
+        (ionChange)="onMapTiltChange($event)"
+        label="Map tilt"
+        interface="popover"
+      >
+        <ion-select-option *ngFor="let option of mapTiltOptions" [value]="option.value">{{ option.label }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
       <ion-checkbox
         [(ngModel)]="activeUser!.preferences.dungeonLevels"
         (ionChange)="onCheckboxChange('dungeonLevels', $event)"
@@ -45,22 +55,6 @@
       >
         Developer mode
       </ion-checkbox>
-    </ion-item>
-  </ion-list>
-  <ion-list>
-    <ion-item>
-      <ion-label>Map tilt</ion-label>
-    </ion-item>
-    <ion-item lines="none">
-      <ion-segment
-        [value]="mapTilt"
-        (ionChange)="onMapTiltChange($event)"
-        aria-label="Map tilt"
-      >
-        <ion-segment-button *ngFor="let option of mapTiltOptions" [value]="option.value">
-          <ion-label>{{ option.label }}</ion-label>
-        </ion-segment-button>
-      </ion-segment>
     </ion-item>
   </ion-list>
 </ion-content>
