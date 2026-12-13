@@ -1,6 +1,16 @@
 import { Injectable, NgZone } from '@angular/core';
 import {Geolocation, PermissionStatus, Position, PositionOptions} from "@capacitor/geolocation";
 import {Capacitor} from "@capacitor/core";
+import {BehaviorSubject, filter, firstValueFrom, of, timeout} from "rxjs";
+
+export interface PlayerPosition {
+  lat: number;
+  lng: number;
+  accuracy: number;
+  heading: number | null;
+  speed: number | null;
+  timestamp: number;
+}
 
 // TODO: Review doc https://v17.angular.io/guide/observables
 @Injectable({
@@ -15,6 +25,7 @@ export class LocationService {
   public latitude: any;
   public longitude: any;
   public location: Position | undefined;
+  public position$ = new BehaviorSubject<PlayerPosition | undefined>(undefined);
   public positionOptions:PositionOptions = {
     enableHighAccuracy: true,
     // Note for future self: If you encounter a lot of issues with timeouts, try removing the two lines below (timeout and maximumAge)
@@ -23,6 +34,25 @@ export class LocationService {
   }
 
   constructor(public ngZone: NgZone) {}
+
+  // Resolves with the first known position, or undefined if none arrives in time
+  firstFix(timeoutMs = 10_000): Promise<PlayerPosition | undefined> {
+    return firstValueFrom(this.position$.pipe(
+      filter((position): position is PlayerPosition => !!position),
+      timeout({first: timeoutMs, with: () => of(undefined)}),
+    ));
+  }
+
+  private emitPosition(position: Position) {
+    this.position$.next({
+      lat: position.coords.latitude,
+      lng: position.coords.longitude,
+      accuracy: position.coords.accuracy,
+      heading: position.coords.heading ?? null,
+      speed: position.coords.speed ?? null,
+      timestamp: position.timestamp,
+    });
+  }
 
   isOperational() {
     return !!this.latitude && !!this.longitude;
@@ -54,9 +84,12 @@ export class LocationService {
   private async testPermissions() {
     console.debug('Testing location permissions...')
     try {
-      const { coords } = await Geolocation.getCurrentPosition(this.positionOptions)
-      this.latitude = coords.latitude;
-      this.longitude = coords.longitude;
+      const position = await Geolocation.getCurrentPosition(this.positionOptions)
+      this.ngZone.run(() => {
+        this.latitude = position.coords.latitude;
+        this.longitude = position.coords.longitude;
+        this.emitPosition(position);
+      })
       this.permissionsOK = true;
       console.debug('Location permissions OK ✅')
     }
@@ -135,6 +168,7 @@ export class LocationService {
           this.ngZone.run(() => {
             this.latitude = position.coords.latitude;
             this.longitude = position.coords.longitude;
+            this.emitPosition(position);
             console.debug(`Position changed to ${this.latitude}, ${this.longitude}`)
           })
         }

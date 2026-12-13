@@ -39,6 +39,12 @@
 
 <div class="map" id="mapContainer"></div>
 
+<ion-fab slot="fixed" vertical="bottom" horizontal="end">
+  <ion-fab-button (click)="recenterOnPlayer()" size="small" aria-label="Centre map on player">
+    <ion-icon name="locate"></ion-icon>
+  </ion-fab-button>
+</ion-fab>
+
 <ion-fab *ngIf="userService.activeUser?.base === null" slot="fixed" vertical="center" horizontal="start">
   <ion-fab-button (click)="openConstructionModal()" size="small">
     <ion-icon name="construct-sharp"></ion-icon>

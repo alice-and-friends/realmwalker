@@ -1,6 +1,7 @@
 import {Component, ComponentRef, Injector, OnDestroy, OnInit, ViewContainerRef, ViewEncapsulation} from '@angular/core';
 import * as mapboxgl from "mapbox-gl";
 import {Marker} from "mapbox-gl";
+import {Subscription} from "rxjs";
 import {environment as env} from "../../../environments/environment";
 import {ApiService} from "../../services/api.service";
 import {LocationStatus, LocationType, RealmLocation} from "../../models/realm-location";
@@ -46,6 +47,7 @@ export class HomePage implements OnInit, OnDestroy {
   markerRefs: ComponentRef<MapMarkerComponent>[] = []
   // loadRealmData: any
   timer: any
+  positionSubscription: Subscription | undefined
 
   // Realm data
   activeEvents: RealmEvent[] = []
@@ -107,6 +109,12 @@ export class HomePage implements OnInit, OnDestroy {
 
       this.applyMarkers();
 
+      this.positionSubscription = this.location.position$.subscribe(position => {
+        if (position) {
+          this.mapService.setPlayerPosition(position.lng, position.lat);
+        }
+      });
+
       if (env.realmWalker.mapRefreshRate) {
         // Refresh map every n seconds
         this.timer = setInterval(this.loadRealmData.bind(this), env.realmWalker.mapRefreshRate * 1_000);
@@ -119,6 +127,7 @@ export class HomePage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.timer);
+    this.positionSubscription?.unsubscribe();
     this.clearMarkers();
     this.mapService.destroyMap();
     this.map = undefined;
@@ -313,6 +322,10 @@ export class HomePage implements OnInit, OnDestroy {
       }
     });
     await this.modal.present();
+  }
+
+  recenterOnPlayer() {
+    this.mapService.recenterOnPlayer();
   }
 
   async handleMarkerClick(location: RealmLocation) {

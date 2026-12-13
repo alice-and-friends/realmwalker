@@ -8,7 +8,7 @@ import { environment as env } from '../../environments/environment';
 export class MapService {
   private map: mapboxgl.Map | undefined;
   private mapMarkers: mapboxgl.Marker[] = [];
-  private geolocateControl: mapboxgl.GeolocateControl | undefined;
+  private playerMarker: mapboxgl.Marker | undefined;
 
   constructor() {
     (mapboxgl as any).accessToken = env.mapbox.accessToken;
@@ -28,12 +28,7 @@ export class MapService {
           attributionControl: false,
           interactive: true,
         });
-        this.map.on('load', () => {
-          this.addGeolocateControl().then(() => {
-            this.startTrackingUser(); // Ensure tracking starts only after the control is added
-            resolve(this.map);
-          }).catch(reject);
-        });
+        this.map.on('load', () => resolve(this.map));
       } catch (error) {
         reject(error);
       }
@@ -64,63 +59,30 @@ export class MapService {
 
   destroyMap(): void {
     this.clearAllMarkers();
+    this.playerMarker?.remove();
+    this.playerMarker = undefined;
     this.map?.remove();
     this.map = undefined;
-    this.geolocateControl = undefined;
+  }
+
+  setPlayerPosition(longitude: number, latitude: number): void {
+    if (!this.map) return;
+
+    if (!this.playerMarker) {
+      const element = document.createElement('div');
+      element.className = 'rw-player-marker';
+      this.playerMarker = new mapboxgl.Marker({ element }).setLngLat([longitude, latitude]).addTo(this.map);
+    } else {
+      this.playerMarker.setLngLat([longitude, latitude]);
+    }
+  }
+
+  recenterOnPlayer(): void {
+    if (!this.map || !this.playerMarker) return;
+    this.map.easeTo({ center: this.playerMarker.getLngLat() });
   }
 
   resizeMap(): void {
     this.map?.resize();
-  }
-
-  async addGeolocateControl(): Promise<void> {
-    if (this.map && !this.geolocateControl) {
-      this.geolocateControl = new mapboxgl.GeolocateControl({
-        positionOptions: {
-          enableHighAccuracy: true
-        },
-        trackUserLocation: true,
-        showUserHeading: true
-      });
-
-      this.map.addControl(this.geolocateControl, 'bottom-right');
-      await new Promise(resolve => setTimeout(resolve, 100)); // Wait for control to stabilize in the DOM
-
-      this.geolocateControl.on('trackuserlocationstart', () => {
-        this.disableMapInteraction();
-      });
-
-      this.geolocateControl.on('trackuserlocationend', () => {
-        this.enableMapInteraction();
-      });
-    }
-  }
-
-  startTrackingUser(): void {
-    if (this.geolocateControl && this.map) {
-      this.geolocateControl.trigger();
-    } else {
-      console.warn('Geolocate control is not ready or map not initialized');
-    }
-  }
-
-  disableMapInteraction(): void {
-    if (this.map) {
-      // this.map.dragPan.disable();
-      // this.map.scrollZoom.disable();
-      // this.map.doubleClickZoom.disable();
-      // this.map.touchZoomRotate.disable();
-      console.log('Map interactions disabled');
-    }
-  }
-
-  enableMapInteraction(): void {
-    if (this.map) {
-      // this.map.dragPan.enable();
-      // this.map.scrollZoom.enable();
-      // this.map.doubleClickZoom.enable();
-      // this.map.touchZoomRotate.enable();
-      console.log('Map interactions enabled');
-    }
   }
 }
