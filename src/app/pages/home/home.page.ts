@@ -44,7 +44,8 @@ export class HomePage implements OnInit, OnDestroy {
   // Map
   map: mapboxgl.Map | undefined;
   mapMarkers: Marker[] = []
-  markerRefs: ComponentRef<MapMarkerComponent>[] = []
+  // Markers on the map, keyed by location id (ids are unique across location types)
+  markerEntries = new Map<string, { marker: Marker, componentRef: ComponentRef<MapMarkerComponent>, location: RealmLocation }>()
   // loadRealmData: any
   timer: any
   positionSubscription: Subscription | undefined
@@ -79,9 +80,19 @@ export class HomePage implements OnInit, OnDestroy {
   applyMarkers() {
     if (!this.mapAvailable()) return;
 
-    this.clearMarkers();
+    // Update markers in place: add new locations, drop missing ones, refresh the rest
+    const seen = new Set<string>();
     this.locations.forEach((location: RealmLocation) => {
-      this.addMarker(location);
+      seen.add(location.id);
+      const entry = this.markerEntries.get(location.id);
+      if (entry) {
+        this.updateMarker(entry, location);
+      } else {
+        this.addMarker(location);
+      }
+    });
+    this.markerEntries.forEach((entry, id) => {
+      if (!seen.has(id)) this.removeMarker(id);
     });
     console.debug('Load markers completed.')
   }
@@ -135,8 +146,26 @@ export class HomePage implements OnInit, OnDestroy {
 
   clearMarkers() {
     this.mapService.clearAllMarkers();
-    this.markerRefs.forEach(ref => ref.destroy());
-    this.markerRefs = [];
+    this.markerEntries.forEach(entry => entry.componentRef.destroy());
+    this.markerEntries.clear();
+  }
+
+  updateMarker(entry: { marker: Marker, componentRef: ComponentRef<MapMarkerComponent>, location: RealmLocation }, location: RealmLocation) {
+    const previous = entry.location.coordinates;
+    if (previous.latitude !== location.coordinates.latitude || previous.longitude !== location.coordinates.longitude) {
+      entry.marker.setLngLat([location.coordinates.longitude, location.coordinates.latitude]);
+    }
+    entry.location = location;
+    entry.componentRef.instance.location = location;
+    entry.componentRef.changeDetectorRef.detectChanges();
+  }
+
+  removeMarker(id: string) {
+    const entry = this.markerEntries.get(id);
+    if (!entry) return;
+    this.mapService.removeMarker(entry.marker);
+    entry.componentRef.destroy();
+    this.markerEntries.delete(id);
   }
 
   /*
@@ -341,11 +370,15 @@ export class HomePage implements OnInit, OnDestroy {
     const componentRef = this.viewContainerRef.createComponent(MapMarkerComponent, {injector: this.injector});
     componentRef.instance.location = location;
     componentRef.instance.onClick = this.handleMarkerClick.bind(this);
-    this.markerRefs.push(componentRef);
 
     const domElement = (componentRef.location.nativeElement as HTMLElement);
 
-    this.mapService.addMarker(location.coordinates.latitude, location.coordinates.longitude, domElement)
+    const marker = this.mapService.addMarker(location.coordinates.latitude, location.coordinates.longitude, domElement);
+    if (!marker) {
+      componentRef.destroy();
+      return;
+    }
+    this.markerEntries.set(location.id, { marker, componentRef, location });
   }
 
   async openSettings() {

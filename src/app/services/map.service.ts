@@ -63,13 +63,14 @@ export class MapService {
     });
   }
 
-  addMarker(latitude: number, longitude: number, element?: HTMLElement): void {
-    if (!this.map) return;
+  addMarker(latitude: number, longitude: number, element?: HTMLElement): mapboxgl.Marker | undefined {
+    if (!this.map) return undefined;
 
     const marker = new mapboxgl.Marker({ element })
       .setLngLat([longitude, latitude])
       .addTo(this.map);
     this.mapMarkers.push(marker);
+    return marker;
   }
 
   removeMarker(marker: mapboxgl.Marker): void {
