@@ -49,18 +49,18 @@
   </ion-list>
   <ion-list>
     <ion-item>
-      <ion-range
-        label="Map tilt"
-        [min]="0"
-        [max]="60"
-        [step]="5"
-        [snaps]="true"
+      <ion-label>Map tilt</ion-label>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-segment
         [value]="mapTilt"
         (ionChange)="onMapTiltChange($event)"
-        aria-label="Map tilt in degrees"
+        aria-label="Map tilt"
       >
-        <ion-note slot="end">{{ mapTilt }}°</ion-note>
-      </ion-range>
+        <ion-segment-button *ngFor="let option of mapTiltOptions" [value]="option.value">
+          <ion-label>{{ option.label }}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
     </ion-item>
   </ion-list>
 </ion-content>

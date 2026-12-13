@@ -49,7 +49,7 @@ export class MapService {
           zoom: env.realmWalker.zoom,
           minZoom: env.realmWalker.minZoom,
           maxZoom: 17,
-          pitch: this.deviceSettings.mapTilt,
+          pitch: this.deviceSettings.mapTiltDegrees,
           attributionControl: false,
           interactive: true,
         });
