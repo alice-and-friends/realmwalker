@@ -2,7 +2,7 @@ import {APP_INITIALIZER, NgModule} from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import {AnimationController, IonicModule, IonicRouteStrategy} from '@ionic/angular';
+import {AnimationController, IonicModule, IonicRouteStrategy} from '@ionic/angular/lazy';
 import { AuthModule } from '@auth0/auth0-angular';
 import { AuthHttpInterceptor } from '@auth0/auth0-angular';
 
@@ -28,7 +28,7 @@ export function initLocationService(locationService: LocationService) {
   imports: [
     BrowserModule,
     IonicModule.forRoot({
-      navAnimation: _ => new AnimationController().create(), // Disables route transition animations
+      navAnimation: (_: unknown) => new AnimationController().create(), // Disables route transition animations
       innerHTMLTemplatesEnabled: true, // Enables html support in alert boxes
     }),
     AppRoutingModule,

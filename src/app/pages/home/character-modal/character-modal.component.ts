@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import {AlertController, IonicSafeString} from "@ionic/angular";
+import {AlertController, IonicSafeString} from "@ionic/angular/lazy";
 import {ApiService} from "../../../services/api.service";
 import {InventoryItem} from "../../../models/inventory-item";
 import {UserService} from "../../../services/user.service";

@@ -22,7 +22,7 @@ import {LeyLineModalComponent} from "./location-modal/ley-line-modal/ley-line-mo
 import {JournalModalComponent} from "./journal-modal/journal-modal.component";
 import {RealmEvent} from "../../models/realm-event";
 import {AnalyticsService} from "../../services/analytics.service";
-import {ModalOptions} from "@ionic/angular";
+import {ModalOptions} from "@ionic/angular/lazy";
 import {ModalService} from "../../services/modal.service";
 import {MapService} from "../../services/map.service";
 import {RenewableModalComponent} from "./location-modal/renewable-modal/renewable-modal.component";
@@ -300,11 +300,11 @@ export class HomePage implements OnInit, OnDestroy {
     }
 
     if (location.type === LocationType.Dungeon) {
-      modalOpts = { ...modalOpts, breakpoints: [0, 0.60, 0.85], initialBreakpoint: 0.60 };
+      modalOpts = { ...modalOpts, breakpoints: [0, 0.60, 0.85], initialBreakpoint: 0.60, handleBehavior: 'none' };
     }
 
     if (location.type === LocationType.LeyLine) {
-      modalOpts = { ...modalOpts, breakpoints: [0, 0.60, 0.85], initialBreakpoint: 0.60 };
+      modalOpts = { ...modalOpts, breakpoints: [0, 0.60, 0.85], initialBreakpoint: 0.60, handleBehavior: 'none' };
     }
 
     this.modal = await this.modalService.new(modalOpts);
