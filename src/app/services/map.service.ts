@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import * as mapboxgl from 'mapbox-gl';
 import { environment as env } from '../../environments/environment';
 import { distanceInMeters } from './location.service';
+import { DeviceSettingsService } from './device-settings.service';
 
 // Camera tunables, kept in one place while the design settles
 export const CAMERA_SETTINGS = {
-  pitch: 50,                // degrees
+  pitchChangeDurationMs: 400, // ease to a new tilt from Settings (the tilt itself is a device setting)
   followDurationMs: 1_000,  // base glide time from the shown position to a new fix
   followIntervalFactor: 1.15, // glide a bit longer than the gap between fixes so the marker never stops
   followMaxFactor: 1.5,     // longest glide, as a multiple of followDurationMs
@@ -29,7 +30,7 @@ export class MapService {
   private lastFixAt: number | undefined;
   private removeRotateHandler: (() => void) | undefined;
 
-  constructor() {
+  constructor(private deviceSettings: DeviceSettingsService) {
     (mapboxgl as any).accessToken = env.mapbox.accessToken;
   }
 
@@ -48,7 +49,7 @@ export class MapService {
           zoom: env.realmWalker.zoom,
           minZoom: env.realmWalker.minZoom,
           maxZoom: 17,
-          pitch: CAMERA_SETTINGS.pitch,
+          pitch: this.deviceSettings.mapTilt,
           attributionControl: false,
           interactive: true,
         });
@@ -161,6 +162,10 @@ export class MapService {
       });
     }
     return true;
+  }
+
+  setPitch(degrees: number): void {
+    this.map?.easeTo({ pitch: degrees, duration: CAMERA_SETTINGS.pitchChangeDurationMs });
   }
 
   resizeMap(): void {

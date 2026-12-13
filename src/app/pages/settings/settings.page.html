@@ -47,6 +47,22 @@
       </ion-checkbox>
     </ion-item>
   </ion-list>
+  <ion-list>
+    <ion-item>
+      <ion-range
+        label="Map tilt"
+        [min]="0"
+        [max]="60"
+        [step]="5"
+        [snaps]="true"
+        [value]="mapTilt"
+        (ionChange)="onMapTiltChange($event)"
+        aria-label="Map tilt in degrees"
+      >
+        <ion-note slot="end">{{ mapTilt }}°</ion-note>
+      </ion-range>
+    </ion-item>
+  </ion-list>
 </ion-content>
 <ion-footer>
   <p><a (click)="goToCredits()">Credits</a></p>
