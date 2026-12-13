@@ -62,6 +62,13 @@ export class MapService {
     this.mapMarkers = [];
   }
 
+  destroyMap(): void {
+    this.clearAllMarkers();
+    this.map?.remove();
+    this.map = undefined;
+    this.geolocateControl = undefined;
+  }
+
   resizeMap(): void {
     this.map?.resize();
   }

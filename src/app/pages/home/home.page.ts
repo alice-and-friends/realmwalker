@@ -1,4 +1,4 @@
-import {Component, Injector, OnDestroy, OnInit, ViewContainerRef, ViewEncapsulation} from '@angular/core';
+import {Component, ComponentRef, Injector, OnDestroy, OnInit, ViewContainerRef, ViewEncapsulation} from '@angular/core';
 import * as mapboxgl from "mapbox-gl";
 import {Marker} from "mapbox-gl";
 import {environment as env} from "../../../environments/environment";
@@ -43,6 +43,7 @@ export class HomePage implements OnInit, OnDestroy {
   // Map
   map: mapboxgl.Map | undefined;
   mapMarkers: Marker[] = []
+  markerRefs: ComponentRef<MapMarkerComponent>[] = []
   // loadRealmData: any
   timer: any
 
@@ -76,7 +77,7 @@ export class HomePage implements OnInit, OnDestroy {
   applyMarkers() {
     if (!this.mapAvailable()) return;
 
-    this.mapService.clearAllMarkers();
+    this.clearMarkers();
     this.locations.forEach((location: RealmLocation) => {
       this.addMarker(location);
     });
@@ -117,7 +118,16 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.mapService.clearAllMarkers(); // Clean up markers when component is destroyed
+    clearInterval(this.timer);
+    this.clearMarkers();
+    this.mapService.destroyMap();
+    this.map = undefined;
+  }
+
+  clearMarkers() {
+    this.mapService.clearAllMarkers();
+    this.markerRefs.forEach(ref => ref.destroy());
+    this.markerRefs = [];
   }
 
   /*
@@ -318,6 +328,7 @@ export class HomePage implements OnInit, OnDestroy {
     const componentRef = this.viewContainerRef.createComponent(MapMarkerComponent, {injector: this.injector});
     componentRef.instance.location = location;
     componentRef.instance.onClick = this.handleMarkerClick.bind(this);
+    this.markerRefs.push(componentRef);
 
     const domElement = (componentRef.location.nativeElement as HTMLElement);
 
