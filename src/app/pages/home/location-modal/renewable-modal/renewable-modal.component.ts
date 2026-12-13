@@ -3,9 +3,10 @@ import {AbstractLocationModalComponent} from "../location-modal.component";
 import {Renewable, RenewableType} from "../../../../models/renewable";
 
 @Component({
-  selector: 'app-renewable-modal',
-  templateUrl: './renewable-modal.component.html',
-  styleUrls: ['./renewable-modal.component.scss'],
+    selector: 'app-renewable-modal',
+    templateUrl: './renewable-modal.component.html',
+    styleUrls: ['./renewable-modal.component.scss'],
+    standalone: false
 })
 export class RenewableModalComponent extends AbstractLocationModalComponent implements OnInit, OnDestroy {
   override locationObject: Renewable | undefined

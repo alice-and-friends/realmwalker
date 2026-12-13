@@ -11,9 +11,10 @@ import {AnalyticsService} from "../../../../services/analytics.service";
 import {ModalService} from "../../../../services/modal.service";
 
 @Component({
-  selector: 'app-base-modal',
-  templateUrl: './base-modal.component.html',
-  styleUrls: ['./base-modal.component.scss'],
+    selector: 'app-base-modal',
+    templateUrl: './base-modal.component.html',
+    styleUrls: ['./base-modal.component.scss'],
+    standalone: false
 })
 export class BaseModalComponent extends AbstractLocationModalComponent implements OnInit {
   inventory: Inventory | undefined

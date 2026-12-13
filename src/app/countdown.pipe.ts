@@ -4,8 +4,10 @@ import { startWith, map, takeWhile } from 'rxjs/operators';
 import { intervalToDuration } from 'date-fns';
 
 @Pipe({
-  name: 'countdown',
-  pure: false // Necessary for the countdown updates
+    name: 'countdown',
+    pure: false // Necessary for the countdown updates
+    ,
+    standalone: false
 })
 export class CountdownPipe implements PipeTransform, OnDestroy {
   private timerSubscription: Subscription | null = null;

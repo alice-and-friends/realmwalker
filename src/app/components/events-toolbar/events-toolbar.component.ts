@@ -4,9 +4,10 @@ import {EventModalComponent} from "../../pages/home/event-modal/event-modal.comp
 import {ModalService} from "../../services/modal.service";
 
 @Component({
-  selector: 'app-events-toolbar',
-  templateUrl: './events-toolbar.component.html',
-  styleUrls: ['./events-toolbar.component.scss'],
+    selector: 'app-events-toolbar',
+    templateUrl: './events-toolbar.component.html',
+    styleUrls: ['./events-toolbar.component.scss'],
+    standalone: false
 })
 export class EventsToolbarComponent {
   @Input() active!: RealmEvent[];

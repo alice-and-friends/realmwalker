@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import {Router} from "@angular/router";
 
 @Component({
-  selector: 'app-credits',
-  templateUrl: './credits.page.html',
-  styleUrls: ['./credits.page.scss'],
+    selector: 'app-credits',
+    templateUrl: './credits.page.html',
+    styleUrls: ['./credits.page.scss'],
+    standalone: false
 })
 export class CreditsPage {
 

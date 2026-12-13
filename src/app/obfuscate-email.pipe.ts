@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'obfuscateEmail'
+    name: 'obfuscateEmail',
+    standalone: false
 })
 export class ObfuscateEmailPipe implements PipeTransform {
   transform(email: string | undefined): string {

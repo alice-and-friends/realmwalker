@@ -8,9 +8,10 @@ import {Inventory} from "../../../models/inventory";
 import {ModalService} from "../../../services/modal.service";
 
 @Component({
-  selector: 'app-character-modal',
-  templateUrl: './character-modal.component.html',
-  styleUrls: ['./character-modal.component.scss'],
+    selector: 'app-character-modal',
+    templateUrl: './character-modal.component.html',
+    styleUrls: ['./character-modal.component.scss'],
+    standalone: false
 })
 export class CharacterModalComponent  implements OnInit {
   inventoryItems: InventoryItem[] | undefined

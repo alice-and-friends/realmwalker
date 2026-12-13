@@ -9,9 +9,10 @@ import {DeviceSettingsService, MAP_TILT_OPTIONS, MapTilt} from "../../services/d
 import {MapService} from "../../services/map.service";
 
 @Component({
-  selector: 'app-settings',
-  templateUrl: './settings.page.html',
-  styleUrls: ['./settings.page.scss'],
+    selector: 'app-settings',
+    templateUrl: './settings.page.html',
+    styleUrls: ['./settings.page.scss'],
+    standalone: false
 })
 export class SettingsPage {
   settings: any = {};

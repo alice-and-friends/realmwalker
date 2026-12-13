@@ -2,9 +2,10 @@ import {Component, Input, OnInit} from '@angular/core';
 import {UserService} from "../../services/user.service";
 
 @Component({
-  selector: 'app-modal-header',
-  templateUrl: './modal-header.component.html',
-  styleUrls: ['./modal-header.component.scss'],
+    selector: 'app-modal-header',
+    templateUrl: './modal-header.component.html',
+    styleUrls: ['./modal-header.component.scss'],
+    standalone: false
 })
 export class ModalHeaderComponent implements OnInit {
   defaultColor = 'dark'

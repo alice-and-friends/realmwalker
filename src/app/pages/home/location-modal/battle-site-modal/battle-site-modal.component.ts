@@ -4,9 +4,10 @@ import {AbstractLocationModalComponent} from "../location-modal.component";
 import {LootContainer} from "../../../../models/loot-container";
 
 @Component({
-  selector: 'app-battle-site-modal',
-  templateUrl: './battle-site-modal.component.html',
-  styleUrls: ['./battle-site-modal.component.scss'],
+    selector: 'app-battle-site-modal',
+    templateUrl: './battle-site-modal.component.html',
+    styleUrls: ['./battle-site-modal.component.scss'],
+    standalone: false
 })
 export class BattleSiteModalComponent extends AbstractLocationModalComponent implements OnInit {
   override locationObject!: Dungeon

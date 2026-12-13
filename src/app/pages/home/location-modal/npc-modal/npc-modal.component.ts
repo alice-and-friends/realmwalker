@@ -6,9 +6,10 @@ import {AbstractLocationModalComponent} from "../location-modal.component";
 import {SoundAsset} from "../../../../services/sound.service";
 
 @Component({
-  selector: 'app-npc-modal',
-  templateUrl: './npc-modal.component.html',
-  styleUrls: ['./npc-modal.component.scss'],
+    selector: 'app-npc-modal',
+    templateUrl: './npc-modal.component.html',
+    styleUrls: ['./npc-modal.component.scss'],
+    standalone: false
 })
 export class NpcModalComponent extends AbstractLocationModalComponent implements OnInit {
   buyOffersFiltered: TradeOffer[] = [] // Contains npc buy offers but only the ones where the user actually has the items

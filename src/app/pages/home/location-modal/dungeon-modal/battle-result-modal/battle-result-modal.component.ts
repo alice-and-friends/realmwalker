@@ -4,9 +4,10 @@ import {determineArticle, capitalize} from "../../../../../lib/util";
 import {ModalService} from "../../../../../services/modal.service";
 
 @Component({
-  selector: 'app-battle-result-modal',
-  templateUrl: './battle-result-modal.component.html',
-  styleUrls: ['./battle-result-modal.component.scss'],
+    selector: 'app-battle-result-modal',
+    templateUrl: './battle-result-modal.component.html',
+    styleUrls: ['./battle-result-modal.component.scss'],
+    standalone: false
 })
 export class BattleResultModalComponent {
   modal!: HTMLIonModalElement

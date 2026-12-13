@@ -3,9 +3,10 @@ import {AnalyticsService} from "../../../services/analytics.service";
 import {ModalService} from "../../../services/modal.service";
 
 @Component({
-  selector: 'app-battle-result-modal',
-  templateUrl: './construction-modal.component.html',
-  styleUrls: ['./construction-modal.component.scss'],
+    selector: 'app-battle-result-modal',
+    templateUrl: './construction-modal.component.html',
+    styleUrls: ['./construction-modal.component.scss'],
+    standalone: false
 })
 export class ConstructionModalComponent {
   title = 'Build your Home Base'

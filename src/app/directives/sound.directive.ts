@@ -2,7 +2,8 @@ import {Directive, HostListener, Input} from '@angular/core';
 import {SoundAsset, SoundService} from "../services/sound.service";
 
 @Directive({
-  selector: 'ion-button, ion-fab-button, ion-checkbox, ion-select, ion-select-option, [app-sound]',
+    selector: 'ion-button, ion-fab-button, ion-checkbox, ion-select, ion-select-option, [app-sound]',
+    standalone: false
 })
 export class SoundDirective {
   @Input('app-sound') sound: false|SoundAsset = SoundAsset.Click;  // Default sound

@@ -4,9 +4,10 @@ import {Journal} from "../../../models/journal";
 import {ModalService} from "../../../services/modal.service";
 
 @Component({
-  selector: 'app-journal-modal',
-  templateUrl: './journal-modal.component.html',
-  styleUrls: ['./journal-modal.component.scss'],
+    selector: 'app-journal-modal',
+    templateUrl: './journal-modal.component.html',
+    styleUrls: ['./journal-modal.component.scss'],
+    standalone: false
 })
 export class JournalModalComponent  implements OnInit {
   journal?: Journal

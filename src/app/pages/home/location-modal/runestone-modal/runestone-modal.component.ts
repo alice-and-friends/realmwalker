@@ -3,9 +3,10 @@ import {AbstractLocationModalComponent} from "../location-modal.component";
 import {Runestone} from "../../../../models/runestone";
 
 @Component({
-  selector: 'app-runestone-modal',
-  templateUrl: './runestone-modal.component.html',
-  styleUrls: ['./runestone-modal.component.scss'],
+    selector: 'app-runestone-modal',
+    templateUrl: './runestone-modal.component.html',
+    styleUrls: ['./runestone-modal.component.scss'],
+    standalone: false
 })
 export class RunestoneModalComponent extends AbstractLocationModalComponent implements OnInit {
   override locationObject: Runestone | undefined

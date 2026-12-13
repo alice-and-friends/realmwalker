@@ -8,9 +8,10 @@ import {AnalyticsService} from "../../services/analytics.service";
 import {Router} from "@angular/router";
 
 @Component({
-  selector: 'app-main-menu',
-  templateUrl: './main-menu-page.component.html',
-  styleUrls: ['./main-menu-page.component.scss'],
+    selector: 'app-main-menu',
+    templateUrl: './main-menu-page.component.html',
+    styleUrls: ['./main-menu-page.component.scss'],
+    standalone: false
 })
 export class MainMenuPage {
   constructor(private analytics: AnalyticsService, public auth: AuthService, public userService: UserService, public location: LocationService, private router: Router) { }

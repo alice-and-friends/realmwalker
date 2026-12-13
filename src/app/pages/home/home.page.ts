@@ -30,10 +30,11 @@ import {SoundAsset} from "../../services/sound.service";
 import {BattleSiteModalComponent} from "./location-modal/battle-site-modal/battle-site-modal.component";
 
 @Component({
-  selector: 'app-home',
-  templateUrl: 'home.page.html',
-  styleUrls: ['home.page.scss'],
-  encapsulation: ViewEncapsulation.None,
+    selector: 'app-home',
+    templateUrl: 'home.page.html',
+    styleUrls: ['home.page.scss'],
+    encapsulation: ViewEncapsulation.None,
+    standalone: false
 })
 export class HomePage implements OnInit, OnDestroy {
   // General ui

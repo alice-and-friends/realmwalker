@@ -5,9 +5,10 @@ import {Battle} from "../../models/battle";
 import {BattleTurnStatus} from "../../models/battle-turn";
 
 @Component({
-  selector: 'app-battle',
-  templateUrl: './battle.page.html',
-  styleUrls: ['./battle.page.scss'],
+    selector: 'app-battle',
+    templateUrl: './battle.page.html',
+    styleUrls: ['./battle.page.scss'],
+    standalone: false
 })
 export class BattlePage implements OnInit {
   battleId: string | null = null

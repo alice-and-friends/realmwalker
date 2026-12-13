@@ -6,9 +6,10 @@ import {UserService} from "../../services/user.service";
 import {RenewableType} from "../../models/renewable";
 
 @Component({
-  selector: 'app-map-marker',
-  templateUrl: './map-marker.component.html',
-  styleUrls: ['./map-marker.component.scss'],
+    selector: 'app-map-marker',
+    templateUrl: './map-marker.component.html',
+    styleUrls: ['./map-marker.component.scss'],
+    standalone: false
 })
 export class MapMarkerComponent  implements OnInit {
   @Input() location!: RealmLocation;

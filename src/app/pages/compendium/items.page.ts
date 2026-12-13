@@ -3,9 +3,10 @@ import {ApiService} from "../../services/api.service";
 import {Item} from "../../models/item";
 
 @Component({
-  selector: 'app-items',
-  templateUrl: './items.page.html',
-  styleUrls: ['./compendium.scss'],
+    selector: 'app-items',
+    templateUrl: './items.page.html',
+    styleUrls: ['./compendium.scss'],
+    standalone: false
 })
 export class ItemsPage implements OnInit {
   private items: any[] = [];

@@ -3,9 +3,10 @@ import {ApiService} from "../../services/api.service";
 import {Monster} from "../../models/monster";
 
 @Component({
-  selector: 'app-monsters',
-  templateUrl: './monsters.page.html',
-  styleUrls: ['./compendium.scss'],
+    selector: 'app-monsters',
+    templateUrl: './monsters.page.html',
+    styleUrls: ['./compendium.scss'],
+    standalone: false
 })
 export class MonstersPage implements OnInit {
   monsters: any = [];

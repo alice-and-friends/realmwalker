@@ -4,9 +4,10 @@ import {Item} from "../../models/item";
 import {UserService} from "../../services/user.service";
 
 @Component({
-  selector: 'app-item-icon',
-  templateUrl: './item-icon.component.html',
-  styleUrls: ['./item-icon.component.scss'],
+    selector: 'app-item-icon',
+    templateUrl: './item-icon.component.html',
+    styleUrls: ['./item-icon.component.scss'],
+    standalone: false
 })
 export class ItemIconComponent  implements OnInit {
   cssClass: string = 'rw-list-item-icon'

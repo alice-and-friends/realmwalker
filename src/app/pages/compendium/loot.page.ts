@@ -2,9 +2,10 @@ import {Component, OnInit} from '@angular/core';
 import {ApiService} from "../../services/api.service";
 
 @Component({
-  selector: 'app-items',
-  templateUrl: './loot.page.html',
-  styleUrls: ['./compendium.scss'],
+    selector: 'app-items',
+    templateUrl: './loot.page.html',
+    styleUrls: ['./compendium.scss'],
+    standalone: false
 })
 export class LootPage implements OnInit {
   monsters: any[] = [];

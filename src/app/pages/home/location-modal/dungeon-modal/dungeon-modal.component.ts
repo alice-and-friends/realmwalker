@@ -5,9 +5,10 @@ import {Dungeon} from "../../../../models/dungeon";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 
 @Component({
-  selector: 'app-dungeon-modal',
-  templateUrl: './dungeon-modal.component.html',
-  styleUrls: ['./dungeon-modal.component.scss'],
+    selector: 'app-dungeon-modal',
+    templateUrl: './dungeon-modal.component.html',
+    styleUrls: ['./dungeon-modal.component.scss'],
+    standalone: false
 })
 export class DungeonModalComponent extends AbstractLocationModalComponent implements OnInit {
   battleResultModal: HTMLIonModalElement | undefined
