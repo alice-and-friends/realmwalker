@@ -1,7 +1,7 @@
 import {APP_INITIALIZER, NgModule} from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import {AnimationController, IonicModule, IonicRouteStrategy} from '@ionic/angular';
 import { AuthModule } from '@auth0/auth0-angular';
 import { AuthHttpInterceptor } from '@auth0/auth0-angular';
@@ -32,7 +32,6 @@ export function initLocationService(locationService: LocationService) {
       innerHTMLTemplatesEnabled: true, // Enables html support in alert boxes
     }),
     AppRoutingModule,
-    HttpClientModule,
     AuthModule.forRoot({
       ...env.auth0,
       httpInterceptor: {
@@ -49,6 +48,7 @@ export function initLocationService(locationService: LocationService) {
     }),
   ],
   providers: [
+    provideHttpClient(withInterceptorsFromDi()),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     {
       provide: HTTP_INTERCEPTORS,
