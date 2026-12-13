@@ -40,8 +40,11 @@
 <div class="map" id="mapContainer"></div>
 
 <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-  <ion-fab-button (click)="recenterOnPlayer()" size="small" aria-label="Centre map on player">
-    <ion-icon name="locate"></ion-icon>
+  <ion-fab-button
+    (click)="toggleLookAround()"
+    size="small"
+    [attr.aria-label]="mapService.cameraLocked ? 'Look around the map' : 'Return to player'">
+    <ion-icon [name]="mapService.cameraLocked ? 'map-outline' : 'locate'"></ion-icon>
   </ion-fab-button>
 </ion-fab>
 

@@ -1,6 +1,7 @@
 import { Injectable, NgZone } from '@angular/core';
 import {Geolocation, PermissionStatus, Position, PositionOptions} from "@capacitor/geolocation";
 import {Capacitor} from "@capacitor/core";
+import {App} from "@capacitor/app";
 import {BehaviorSubject, filter, firstValueFrom, of, timeout} from "rxjs";
 
 export interface PlayerPosition {
@@ -12,13 +13,25 @@ export interface PlayerPosition {
   timestamp: number;
 }
 
+// Fixes that move less than this many metres from the last one are ignored
+export const MIN_MOVEMENT_METERS = 2;
+
+export function distanceInMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => deg * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(a));
+}
+
 // TODO: Review doc https://v17.angular.io/guide/observables
 @Injectable({
   providedIn: 'root'
 })
 export class LocationService {
   private initialized = false
-  private watcher: any
+  private watcher: Promise<string> | undefined
+  private lifecycleListenersAdded = false
   public permissionsOK: boolean | undefined
   public permissionError: string | undefined
   public tracking: boolean = false;
@@ -30,7 +43,7 @@ export class LocationService {
     enableHighAccuracy: true,
     // Note for future self: If you encounter a lot of issues with timeouts, try removing the two lines below (timeout and maximumAge)
     timeout: 10 * 1_000,
-    maximumAge: 30 * 1_000,
+    maximumAge: 3 * 1_000,
   }
 
   constructor(public ngZone: NgZone) {}
@@ -44,6 +57,10 @@ export class LocationService {
   }
 
   private emitPosition(position: Position) {
+    const last = this.position$.value;
+    if (last && distanceInMeters(last.lat, last.lng, position.coords.latitude, position.coords.longitude) < MIN_MOVEMENT_METERS) {
+      return;
+    }
     this.position$.next({
       lat: position.coords.latitude,
       lng: position.coords.longitude,
@@ -152,6 +169,9 @@ export class LocationService {
       return
     }
 
+    this.addLifecycleListeners();
+    if (this.tracking) return;
+
     console.debug('Location service starting to track')
     try {
       this.watcher = Geolocation.watchPosition(
@@ -180,8 +200,27 @@ export class LocationService {
     }
   }
 
-  public stopTracking() {
-    Geolocation.clearWatch({ id: this.watcher });
+  public async stopTracking() {
+    const watcher = this.watcher;
+    this.watcher = undefined;
     this.tracking = false;
+    if (watcher) {
+      await Geolocation.clearWatch({ id: await watcher });
+    }
+  }
+
+  // Pause GPS while the app is in the background on native, and pick it up again on return
+  private addLifecycleListeners() {
+    if (this.lifecycleListenersAdded || !Capacitor.isNativePlatform()) return;
+    this.lifecycleListenersAdded = true;
+
+    void App.addListener('pause', () => {
+      console.debug('App paused, stopping location tracking');
+      void this.stopTracking();
+    });
+    void App.addListener('resume', () => {
+      console.debug('App resumed, restarting location tracking');
+      void this.trackUserLocation();
+    });
   }
 }

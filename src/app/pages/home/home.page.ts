@@ -324,8 +324,8 @@ export class HomePage implements OnInit, OnDestroy {
     await this.modal.present();
   }
 
-  recenterOnPlayer() {
-    this.mapService.recenterOnPlayer();
+  toggleLookAround() {
+    this.mapService.toggleLookAround();
   }
 
   async handleMarkerClick(location: RealmLocation) {
