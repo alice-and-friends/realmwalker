@@ -2,6 +2,7 @@
   <header>
     <div>Filter by type:</div>
     <ion-select
+      aria-label="Filter by type"
       interface="popover"
       placeholder="all"
       (ionChange)="applyFilter($event)"
@@ -38,6 +39,7 @@
           </span>
         </li>
         <ion-select
+          aria-label="Add monster"
           placeholder="add"
           (ionChange)="add($event, item.id)"
         >
