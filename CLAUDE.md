@@ -1,0 +1,113 @@
+# CLAUDE.md
+
+Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, sibling folder); read its `CLAUDE.md` and `docs/` too.
+
+More detail:
+- [docs/architecture.md](docs/architecture.md): app structure, boot, auth, how the client talks to the API, map and geolocation.
+- [docs/combat.md](docs/combat.md): combat UI old versus new, and how it lines up (or doesn't) with the backend branches.
+- [docs/user-guide.md](docs/user-guide.md): what each screen does from a player's point of view, plus bugs and rough edges seen while playing.
+
+## Working agreement
+
+- **Nothing gets written without Alice's explicit agreement.** That covers code, config, docs, commits, branches, PRs, installs and anything else that changes state. Propose first, then wait.
+- The working tree usually has uncommitted work in progress. Don't stage, stash, reset or reformat it.
+- Don't commit `.DS_Store`, `.idea/`, `*.pem` (local mkcert certificates sit in the repo root) or `www/`. `.gitignore` already covers them.
+
+## Stack
+
+- Angular 16 (NgModules, lazy-loaded page modules, `strict` + `strictTemplates`), TypeScript 5.1, RxJS 7.5
+- Ionic 7 (`@ionic/angular`) for UI, Capacitor 6 for native iOS (`ios/`) and Android (`android/`). App id `app.realmwalker`
+- `@auth0/auth0-angular` for login (PKCE, refresh tokens, localStorage cache; native redirect via `@capacitor/browser`)
+- `mapbox-gl` 2.x for the map (custom style from Mapbox Studio)
+- `@capacitor/geolocation`, haptics, native-audio, status-bar, keyboard
+- Google Analytics via `gtag` (`AnalyticsService`), `date-fns`
+- Tests: Karma + Jasmine (mostly generated `should create` specs). Lint: ESLint with angular-eslint
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Dev server (browser) | `ionic serve` (or `npm start`), then https://localhost:8100 (HTTPS, see Local development). In desktop Chrome, emulate a phone viewport |
+| Dev server against a phone | `mkcert localhost 127.0.0.1 ::1 <lan-ip>`, then `ionic serve --ssl --external` |
+| Run on device with live reload | `ionic capacitor run android -l --ssl --external --host=<lan-ip>` (iOS: `ionic capacitor run ios -l --external`) |
+| Debug on Android | `chrome://inspect/#devices` |
+| Build | `ng build` (production config swaps in `environment.prod.ts`) |
+| Tests | `ng test` |
+| Lint | `ng lint` |
+
+The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
+
+## Local development
+
+Learned while debugging a "not connected to game server" problem on 2026-12-13.
+
+| What | Where |
+|---|---|
+| Client dev server | https://localhost:8100 (`ionic serve`, started from this repo) |
+| API, plain HTTP | http://localhost:3000 (Puma's default port) |
+| API, HTTPS | https://localhost:3001 (Puma `ssl_bind` in `realmwalker-api/config/puma.rb`). The client uses this one |
+
+- **HTTPS certificates are local mkcert files, one pair per repo, gitignored (`**/*.pem`).**
+  - Client: `angular.json` (`serve.options`) expects `./localhost+3.pem` and `./localhost+3-key.pem` in this repo's root. To regenerate, run this in `~/code/realmwalker`: `mkcert localhost 127.0.0.1 ::1 <lan-ip>`. Four names make mkcert write exactly the `+3` file names.
+  - API: `config/puma.rb` expects `localhost+4.pem` and `localhost+4-key.pem` in the API repo root. Regenerate there with five names, for example `mkcert localhost 127.0.0.1 ::1 192.168.1.242 192.168.1.8`.
+  - mkcert names files `<first-name>+<number of extra names>`. Changing the number of names changes the file names, and then the config no longer finds them. Run the command in the right repo: running it in the wrong one can overwrite or orphan that repo's certs.
+  - mkcert certificates expire after about 2 years and 3 months. The API cert expired on 2026-06-26, and Chrome then showed "Privacy error" on :3001. The client looked fine but never got a response. The current API cert is valid until 2029-03-13. To check: `openssl x509 -in localhost+4.pem -noout -dates`.
+  - A broken or missing client cert makes `ionic serve` fail with `error:0480006C:PEM routines::no start line`.
+- **The app makes no API calls until you log in with Auth0.** `UserService.autoLogin()` stops with "Auto-login halted: Auth0 not authenticated" in the console. The main menu then shows "Not logged in" and "Not connected to game server". That's expected before login, not a connection fault. The first API call after login is `GET /v1/users/me`.
+- Quick checks from the app's devtools console: `fetch('http://localhost:3000/api/v1/users/me')` should return 401 (the server is up, no token). If `https://localhost:3001/...` fails with "Failed to fetch", open it in a tab to see whether the certificate is the problem.
+- **Node:** the dev server has been run with Node 19.4.0, and Angular CLI warns that odd-numbered Node versions aren't LTS. Angular 16 officially supports Node 16 and 18.
+- **Browser:** Alice runs the services on her Mac "wonderland" and tests in Chrome there. She has more than one machine with a similar name, so an assistant driving Chrome should confirm which browser is on the machine running the services before opening localhost URLs.
+
+## Map of the code (`src/app/`)
+
+| Folder | What's there |
+|---|---|
+| `services/` | `ApiService` (every HTTP call), `RealmwalkerApiInterceptor` (adds `Geolocation` header, error toasts), `LocationService` (device GPS), `MapService` (Mapbox wrapper), `UserService` (login, current user, preferences), `ModalService`, `NotificationService`, `SoundService`, `StorageService`, `AnalyticsService` |
+| `models/` | Plain classes built from API JSON (`new Dungeon(data, timeDifference)`). The API sends camelCase thanks to `olive_branch` on the server |
+| `pages/main-menu/` | Start screen, login and location permission setup |
+| `pages/home/` | The map screen and all modals: character/inventory, journal, events, construction, and one modal per location type under `location-modal/` |
+| `pages/battle/` | Full-screen turn-based battle page, route `/battle/:id` (work in progress) |
+| `pages/compendium/` | Monsters, items, weapons, equipment, loot, portraits reference pages |
+| `pages/settings/`, `pages/credits/` | Settings drawer, credits |
+| `components/` | `map-marker` (icon per location), `item-icon`, `modal-header`, `events-toolbar`, `loading-indicator` |
+| `features/callback/` | Auth0 redirect callback |
+
+## Conventions
+
+- One method per endpoint in `ApiService`, which maps responses into model classes. Components never call `HttpClient` directly.
+- Time-sensitive models take `timeDifference` (client minus server clock) so countdowns use server time.
+- Icons are SVGs under `src/assets/icon/<category>/<name>.svg`, mostly from game-icons.net. Monster icons are derived from the monster name in kebab case.
+- Location modals extend `AbstractLocationModalComponent` and receive `locationId`, `refreshMap`, `changeEquipment` and `openInventory` as component props.
+
+## Gotchas
+
+- **The client's combat code targets a different backend branch than the one being worked on.** See [docs/combat.md](docs/combat.md).
+- `environment.ts` sets `mapRefreshRate: 0`, so in development the map never refreshes on its own. Markers reload only on start and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
+- Two independent location sources run at once: `LocationService` (Capacitor, sent to the server) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree.
+- There is no debug or fake location in the client. The server's `?debug` parameter (fixed Oslo location) is not wired up here.
+- Public config (Mapbox token, Auth0 client id, GA id) is committed in `src/environments/`. Don't add real secrets there.
+
+## Future work
+
+- **Overhaul the auth flow** (Alice, 2026-12-13). Things noticed so far, all unchanged:
+  - Login runs from three places: `UserService.init()` (an `APP_INITIALIZER`), the native deep-link handler in `app.component.ts`, and `MainMenuPage.nativeLogin()`. Nothing re-runs it from a single auth-state subscription.
+  - `MainMenuPage.nativeLogin()` checks `if (this.auth.isAuthenticated$)`. That tests the Observable object itself, so the check is always true.
+  - `UserService.getRealmWalkerUser()` returns `true`/`false` from inside `subscribe()`, so `autoLogin()` never actually reports success or failure.
+  - If `GET /v1/users/me` fails for any reason, including network or certificate errors, the client logs the user out of Auth0 entirely. An API outage therefore looks like being logged out.
+  - "Connected to game server" on the main menu means "`/users/me` succeeded", not that the server is reachable.
+  - `features/callback/` is an empty component, and web login redirects to the site origin, not to it.
+  - Old attempts live on the branches `login2`, `login4` and `main_login`.
+  - Server-side notes are in `realmwalker-api/CLAUDE.md` under Future work.
+- **Overhaul the Mapbox integration** (Alice, 2026-12-13). Goals:
+  - Load only one Mapbox GL version.
+  - Show the player's position on the map in desktop browsers too.
+
+  Known so far:
+  - Three Mapbox versions are loaded at once: `src/index.html` pulls `mapbox-gl-js` **v1.0.0** JS and CSS plus **v2.3.1** CSS from the CDN, while the code imports the npm package `mapbox-gl` **^2.15**.
+  - All markers are rebuilt from `GET /v1/home`. In development `mapRefreshRate` is 0, so the map only refreshes on start and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
+  - Two GPS sources run side by side: `LocationService` (Capacitor, sent to the server in the `Geolocation` header) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree. In desktop Chrome no player dot was visible at all.
+  - The custom Studio style logs `Source layer "hillshade" does not exist on source "composite"`.
+  - `minZoom` 10 and start zoom 15.5 show much less than the 10 km the server sends.
+  - `map.service.ts` imports `mapbox-gl` as CommonJS, which Angular warns about on every build.
+- **Design the first-session experience and onboarding** (Alice, 2026-12-13). For example, a new level 1 player can spawn next to a level 14 monster. How to handle that is open: Alice hasn't decided whether difficulty warnings are wanted.
+- **Show HP on the character sheet** once the new combat system lands. HP is new in that system, and how HP works is still an open design question, so this waits on that.

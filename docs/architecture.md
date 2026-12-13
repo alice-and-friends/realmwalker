@@ -1,0 +1,47 @@
+# Client architecture
+
+Status as of 2026-12-13. Branch `main`, last commit `293d718` "Damage type icons" (2025-06-14), plus uncommitted battle and compendium work. Other branches: `login2`, `login4`, `main_login`, `menu_art`, `trading`.
+
+## Boot sequence
+
+1. `AppModule` registers two `APP_INITIALIZER`s:
+   - `UserService.init()` tries an automatic login. If Auth0 says the user is authenticated, it calls `GET /v1/users/me` and stores the result as `activeUser`.
+   - `LocationService.init()` checks location permission. If it's already granted, it reads one position and starts `watchPosition`.
+2. The default route `''` redirects to `/main-menu`. The main menu handles login (Auth0, with a native browser flow on iOS and Android) and the location permission request.
+3. `/home` (the map) requires `AuthGuard` and `locationGuard`. The latter bounces to `/` when `LocationService` has no latitude and longitude yet.
+
+Routes: `main-menu`, `home`, `battle/:id`, `compendium/...`, `settings`, `credits`, `callback`. All are lazy-loaded modules with `PreloadAllModules`.
+
+## Talking to the API
+
+- Base URL: `environment.realmwalkerApi.host` (`https://localhost:3001/api` in development). All calls are under `/v1/...` and live in `services/api.service.ts`.
+- Two HTTP interceptors run on every request:
+  - Auth0's `AuthHttpInterceptor` adds `Authorization: Bearer <access token>` for URLs matching `${host}/*`.
+  - `RealmwalkerApiInterceptor` adds `Geolocation: "<latitude> <longitude>"` from `LocationService` (latitude first, matching the server). It shows a toast for network errors and 5xx responses, and copies `xpLevelReport` onto the active user when a response includes `xpLevelChange`.
+- Responses come back in camelCase. Requests are sent in snake_case by hand (`{ battle: { opponent_type, opponent_id } }`), and `olive_branch` on the server also accepts camelCase.
+- Server time: `GET /v1/time` and `serverTime` in the `/home` response update `ApiService.timeDifference`. Models use it for countdowns (expiring dungeons, renewables, events).
+- Everything is request and response. There is no WebSocket or Action Cable client.
+
+Endpoints in use:
+
+| Area | Calls |
+|---|---|
+| World | `GET /home` (events and locations within vision radius), `GET /realm_locations` |
+| User | `GET /users/me`, `PATCH /users/me/preferences` |
+| Inventory | `GET /inventory`, `POST /inventory/set_equipped`, `PATCH /inventory_items/:id` |
+| Locations | `GET /dungeons/:id`, `POST /dungeons/:id/search`; `GET/POST` for `npcs` (buy, sell), `renewables` (collect_all), `runestones` (add_to_journal), `ley_lines` (capture), `base` |
+| Journal, compendium | `GET /journal/runestones`, `GET /compendium/{monsters,items,portraits}` |
+| Combat | `POST /battles`, `GET /battles/:id`, `POST /battles/:id/submit_action` (see combat.md) |
+
+## Map and geolocation
+
+- **`LocationService`** wraps `@capacitor/geolocation`: high accuracy, 10 s timeout, 30 s maximum age. `watchPosition` updates `latitude` and `longitude` inside `NgZone`. These values feed the `Geolocation` header and `locationGuard`. Nothing pushes position changes to the server. The server only learns the new position on the next request.
+- **`MapService`** creates the `mapboxgl.Map` (custom Mapbox Studio style, zoom 15.5 in development, min zoom 10, max zoom 17). On load it adds a `GeolocateControl` with `trackUserLocation` and triggers it. That control uses the browser's geolocation, separate from `LocationService`. The hooks that would lock panning and zooming while tracking are commented out, so the map can be panned freely.
+- **`HomePage`** calls `api.home()`, keeps the `locations` list, and for each one creates a `MapMarkerComponent` dynamically and passes its DOM element to `MapService.addMarker` (`setLngLat([longitude, latitude])`). Markers are rebuilt from scratch each refresh.
+- **`MapMarkerComponent`** picks an icon by location type and status (monster SVG for active dungeons, battle site for defeated ones, shop type for NPCs, and so on). It can show dungeon level if the user preference is on.
+- **Clicking a marker** opens a modal chosen by type: `DungeonModal` (active dungeon), `BattleSiteModal` (defeated dungeon), `NpcModal`, `LeyLineModal`, `RenewableModal`, `RunestoneModal`, `BaseModal`. Modals are bottom sheets with breakpoints, opened through `ModalService`.
+- The map has no interaction range in the client. The server decides what is reachable.
+
+## Native shells
+
+`android/` and `ios/` are Capacitor projects. `capacitor.config.ts` only sets `appId`, `appName` and `webDir: 'www'`. The Auth0 native redirect URI is `app.realmwalker://<auth0-domain>/capacitor/app.realmwalker/callback`.
