@@ -49,7 +49,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
 - **HTTPS certificates are local mkcert files, one pair per repo, gitignored (`**/*.pem`).**
   - Client: `angular.json` (`serve.options`) expects `./localhost+3.pem` and `./localhost+3-key.pem` in this repo's root. To regenerate, run this in `~/code/realmwalker`: `mkcert localhost 127.0.0.1 ::1 <lan-ip>`. Four names make mkcert write exactly the `+3` file names.
-  - API: `config/puma.rb` expects `localhost+4.pem` and `localhost+4-key.pem` in the API repo root. Regenerate there with five names, for example `mkcert localhost 127.0.0.1 ::1 192.168.1.242 192.168.1.8`.
+  - API: `config/puma.rb` expects `localhost+4.pem` and `localhost+4-key.pem` in the API repo root. Regenerate there with five names, for example `mkcert localhost 127.0.0.1 ::1 <your-LAN-IP> <another-LAN-IP>`.
   - mkcert names files `<first-name>+<number of extra names>`. Changing the number of names changes the file names, and then the config no longer finds them. Run the command in the right repo: running it in the wrong one can overwrite or orphan that repo's certs.
   - mkcert certificates expire after about 2 years and 3 months. The API cert expired on 2026-06-26, and Chrome then showed "Privacy error" on :3001. The client looked fine but never got a response. The current API cert is valid until 2029-03-13. To check: `openssl x509 -in localhost+4.pem -noout -dates`.
   - A broken or missing client cert makes `ionic serve` fail with `error:0480006C:PEM routines::no start line`.
