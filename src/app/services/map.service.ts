@@ -6,7 +6,9 @@ import { distanceInMeters } from './location.service';
 // Camera tunables, kept in one place while the design settles
 export const CAMERA_SETTINGS = {
   pitch: 50,                // degrees
-  followDurationMs: 1_000,  // glide time from the shown position to a new fix
+  followDurationMs: 1_000,  // base glide time from the shown position to a new fix
+  followIntervalFactor: 1.15, // glide a bit longer than the gap between fixes so the marker never stops
+  followMaxFactor: 1.5,     // longest glide, as a multiple of followDurationMs
   jumpThresholdMeters: 200, // fixes further away than this snap instead of gliding
   recenterDurationMs: 600,  // ease back to the player when leaving look-around mode
 };
@@ -24,6 +26,7 @@ export class MapService {
   private recentering = false;
   private shownPosition: mapboxgl.LngLat | undefined;
   private animationFrame: number | undefined;
+  private lastFixAt: number | undefined;
   private removeRotateHandler: (() => void) | undefined;
 
   constructor() {
@@ -90,6 +93,7 @@ export class MapService {
     this.playerMarker?.remove();
     this.playerMarker = undefined;
     this.shownPosition = undefined;
+    this.lastFixAt = undefined;
     this.locked = true;
     this.recentering = false;
     this.map?.remove();
@@ -121,8 +125,9 @@ export class MapService {
     }
 
     const start = performance.now();
+    const duration = this.glideDuration(start);
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / CAMERA_SETTINGS.followDurationMs);
+      const t = Math.min(1, (now - start) / duration);
       this.showPosition(new mapboxgl.LngLat(
         from.lng + (target.lng - from.lng) * t,
         from.lat + (target.lat - from.lat) * t,
@@ -159,6 +164,15 @@ export class MapService {
 
   resizeMap(): void {
     this.map?.resize();
+  }
+
+  // Matches the glide to the measured gap between fixes, within followDurationMs..followMaxFactor×
+  private glideDuration(now: number): number {
+    const base = CAMERA_SETTINGS.followDurationMs;
+    const interval = this.lastFixAt === undefined ? base : now - this.lastFixAt;
+    this.lastFixAt = now;
+    const wanted = interval * CAMERA_SETTINGS.followIntervalFactor;
+    return Math.min(base * CAMERA_SETTINGS.followMaxFactor, Math.max(base, wanted));
   }
 
   private showPosition(position: mapboxgl.LngLat): void {
