@@ -37,6 +37,10 @@ More detail:
 
 The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
 
+## Testing
+
+- Test every change in Chrome with a phone viewport on wonderland before handing it back to Alice (Alice, 2026-12-13). Use API calls and tests for logic. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
+
 ## Local development
 
 Learned while debugging a "not connected to game server" problem on 2026-12-13.
