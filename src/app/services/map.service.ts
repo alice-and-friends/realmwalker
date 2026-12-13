@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as mapboxgl from 'mapbox-gl';
+import mapboxgl from 'mapbox-gl';
 import { environment as env } from '../../environments/environment';
 import { distanceInMeters } from './location.service';
 import { DeviceSettingsService } from './device-settings.service';

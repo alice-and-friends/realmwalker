@@ -1,5 +1,5 @@
 import {Component, ComponentRef, Injector, OnDestroy, OnInit, ViewContainerRef, ViewEncapsulation} from '@angular/core';
-import * as mapboxgl from "mapbox-gl";
+import mapboxgl from "mapbox-gl";
 import {Marker} from "mapbox-gl";
 import {Subscription} from "rxjs";
 import {environment as env} from "../../../environments/environment";
