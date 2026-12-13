@@ -5,7 +5,7 @@ import {
   HttpEvent,
   HttpInterceptor, HttpResponse, HttpErrorResponse
 } from '@angular/common/http';
-import {catchError, Observable, throwError} from 'rxjs';
+import {catchError, from, Observable, of, switchMap, throwError} from 'rxjs';
 import { map } from 'rxjs/operators';
 import {environment as env} from "../../environments/environment";
 import {NotificationService} from "./notification.service";
@@ -39,20 +39,31 @@ export class RealmwalkerApiInterceptor implements HttpInterceptor {
     return throwError(() => errorResponse.message);
   }
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  hasPosition() {
+    return !!this.location.latitude && !!this.location.longitude;
+  }
 
-    if (this.requestShouldBeIntercepted(req)) {
-      if (!!this.location.latitude && !!this.location.longitude) {
-        const geoLocation = `${this.location.latitude} ${this.location.longitude}`;
-        req = req.clone({
-          setHeaders: { Geolocation: `${geoLocation}` }
-        });
-      } else {
-        console.warn('Interceptor was not able to get location from location service for request', req)
-      }
+  withGeolocation(req: HttpRequest<any>) {
+    if (!this.hasPosition()) {
+      console.warn('Interceptor was not able to get location from location service for request', req)
+      return req;
     }
+    const geoLocation = `${this.location.latitude} ${this.location.longitude}`;
+    return req.clone({
+      setHeaders: { Geolocation: `${geoLocation}` }
+    });
+  }
 
-    return next.handle(req).pipe(
+  // API requests wait for the first GPS fix (up to 10 s), unless location permission is known to be denied
+  prepareRequest(req: HttpRequest<any>): Observable<HttpRequest<any>> {
+    if (!this.requestShouldBeIntercepted(req)) return of(req);
+    if (this.hasPosition() || this.location.permissionsOK === false) return of(this.withGeolocation(req));
+    return from(this.location.firstFix(10_000)).pipe(map(() => this.withGeolocation(req)));
+  }
+
+  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    return this.prepareRequest(req).pipe(
+      switchMap(request => next.handle(request)),
       catchError((error: HttpErrorResponse) => this.handleError(error)),
       map(response => {
         if (response instanceof HttpResponse && this.responseShouldBeIntercepted(response)) {
