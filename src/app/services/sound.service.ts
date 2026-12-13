@@ -1,6 +1,10 @@
 import { Injectable } from '@angular/core';
-import { NativeAudio } from '@capacitor-community/native-audio';
+// Namespace import on purpose: the plugin's typings declare NativeAudio as both an
+// interface and a const, and TypeScript 5.9 drops a named import of it as type-only.
+import * as NativeAudioPlugin from '@capacitor-community/native-audio';
 import {UserService} from "./user.service";
+
+const { NativeAudio } = NativeAudioPlugin;
 
 export enum SoundAsset {
   Click = 'click-1.mp3',
