@@ -5,6 +5,14 @@ export interface UserPreferences {
   itemFrames: string,
   dungeonLevels: boolean,
 }
+// HP as the server settled it for this response. The rates and times count from when it arrived (hp-prediction.ts).
+export interface Hp {
+  current: number;
+  max: number;
+  regenPerHour: number; // In effect right now: 0 in battle, at 0 HP, at max HP and while a condition blocks it
+  progress: number; // Fraction (0 to 1) towards the next point
+  nextChangeInSeconds: number | null; // Until a condition next ticks or expires
+}
 export interface User {
   id: string;
   email: string;
@@ -17,5 +25,6 @@ export interface User {
     toNextLevel: number,
     nextLevelProgress: number,
   };
+  hp?: Hp; // Missing when the API is older than this field
   preferences: UserPreferences,
 }

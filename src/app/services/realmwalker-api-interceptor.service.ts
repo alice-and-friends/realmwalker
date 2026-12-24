@@ -72,7 +72,7 @@ export class RealmwalkerApiInterceptor implements HttpInterceptor {
           if (response.body && response.body.xpLevelChange) {
 
             // Update user object
-            this.userService.activeUser!.xpLevelReport = response.body.xpLevelReport;
+            this.userService.updateXpLevelReport(response.body.xpLevelReport);
           }
         }
         return response;
