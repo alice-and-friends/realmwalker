@@ -33,6 +33,14 @@ Endpoints in use:
 | Journal, compendium | `GET /journal/runestones`, `GET /compendium/{monsters,items,portraits}` |
 | Combat | `POST /battles`, `GET /battles/:id`, `POST /battles/:id/submit_action` (see combat.md) |
 
+## HP
+
+- `User.hp` comes from `GET /users/me` (fields in the API's `docs/conditions.md`). It's optional: without it the bar is hidden.
+- **Prediction:** `services/hp-prediction.ts` has the maths as pure functions. Between responses the client only counts basic regeneration, from `hp.progress` and `hp.regenPerHour`. Condition damage is never predicted. The server's value wins, except that a response behind only because of latency (up to 2 s of regeneration, under 1 HP) doesn't make the number step back (`hpAnchor`). Times count from when the response arrived, so `timeDifference` isn't used.
+- **`HpBarComponent`** (`app-hp-bar`) draws it, updating itself once a second: compact in the map header, `detailed` with a countdown on the character sheet.
+- **`HpRefreshService`** runs while the map page is in front. It calls `UserService.refresh()` when `nextChangeInSeconds` has passed (at least 2 s apart, slower after failures, not while hidden) and when the app comes back to the foreground. The character sheet also refreshes when it opens.
+- **`UserService.refresh()`** replaces `activeUser`, so read it live instead of copying it. Refreshes never overlap, and a late or outdated answer is dropped. A failed one changes nothing and doesn't log out.
+
 ## Map and geolocation
 
 - **`LocationService`** wraps `@capacitor/geolocation`: high accuracy, 10 s timeout, 30 s maximum age. `watchPosition` updates `latitude` and `longitude` inside `NgZone`. These values feed the `Geolocation` header and `locationGuard`. Nothing pushes position changes to the server. The server only learns the new position on the next request.
