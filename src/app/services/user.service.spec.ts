@@ -139,6 +139,15 @@ describe('UserService refresh', () => {
     expect(service.activeUser).toBeUndefined();
   });
 
+  it('does not log in again when the login is answered after logging out', () => {
+    void service.getRealmWalkerUser();
+    service.nullifyActiveUser();
+    respond(0, user(50));
+
+    expect(service.activeUser).toBeUndefined();
+    expect(service.loggedIn).toBeFalse();
+  });
+
   it('asks again instead of undoing a preference changed meanwhile', () => {
     login();
     service.refresh();

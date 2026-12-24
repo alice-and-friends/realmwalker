@@ -56,6 +56,7 @@ export class UserService {
 
   nullifyActiveUser() {
     this.activeUser = undefined;
+    this.lastAppliedRequest = this.lastRequest; // Answers still on their way belong to the old session
     this.refreshAgain = false;
     this.loggedIn = false;
   }
@@ -109,11 +110,10 @@ export class UserService {
     const request = ++this.lastRequest;
     this.api.me().subscribe({
       next: (response: any) => {
-        if (request > this.lastAppliedRequest) {
-          const previous = this.activeUser;
-          this.setActiveUser(response);
-          this.userReceived(request, previous);
-        }
+        if (request <= this.lastAppliedRequest) return false; // Logged out, or a newer one arrived first
+        const previous = this.activeUser;
+        this.setActiveUser(response);
+        this.userReceived(request, previous);
         console.info('User authorized:', this.activeUser)
         this.loggedIn = true;
         return true;
@@ -148,7 +148,7 @@ export class UserService {
       }),
     ).subscribe({
       next: (response: any) => {
-        if (!this.activeUser || request < this.lastAppliedRequest) return; // Logged out, or a newer one arrived first
+        if (request <= this.lastAppliedRequest) return; // Logged out, or a newer one arrived first
         if (localChanges !== this.localChanges) {
           this.refreshAgain = true; // It may lack what changed in the meantime
           return;
