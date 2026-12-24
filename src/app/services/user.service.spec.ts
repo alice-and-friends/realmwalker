@@ -148,6 +148,17 @@ describe('UserService refresh', () => {
     expect(service.loggedIn).toBeFalse();
   });
 
+  it('logs out when logging in fails, but not for a login that is already outdated', () => {
+    void service.getRealmWalkerUser();
+    service.nullifyActiveUser();
+    void service.getRealmWalkerUser();
+    requests[0].error('Server error');
+    expect(logout).not.toHaveBeenCalled();
+
+    requests[1].error('Server error');
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+
   it('asks again instead of undoing a preference changed meanwhile', () => {
     login();
     service.refresh();

@@ -120,6 +120,7 @@ export class UserService {
       },
       error: (err: any) => {
         console.error('Error on login', err)
+        if (request <= this.lastAppliedRequest) return false; // Must not log out a newer session
         this.logoutAndRedirect()
         return false;
       }
