@@ -39,7 +39,11 @@ The API must be running at `https://localhost:3001/api` (see `src/environments/e
 
 ## Testing
 
-- Test every change in Chrome with a phone viewport on wonderland before handing it back to Alice (Alice, 2026-12-13). Use API calls and tests for logic. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
+- **Always test client changes in a browser or emulator before handing them back (Alice, 2026-12-24).** The order is:
+  1. Unit tests and the Codex code review pass.
+  2. Try the change yourself in Chrome with a phone viewport on wonderland (client at https://localhost:8100, API at https://localhost:3001), or in an emulator. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
+  3. Hand it back to Alice.
+- Use API calls and automated tests for logic as well. Where a change has nothing to see in the app yet, say so and say how it was tested instead.
 
 ## Local development
 
