@@ -15,6 +15,7 @@ import {ConstructionModalComponent} from "./construction-modal/construction-moda
 import {MapMarkerComponent} from "../../components/map-marker/map-marker.component";
 import {CountdownPipe} from "../../countdown.pipe";
 import {RunestoneModalComponent} from "./location-modal/runestone-modal/runestone-modal.component";
+import {HpBarComponent} from "../../components/hp-bar/hp-bar.component";
 import {ItemIconComponent} from "../../components/item-icon/item-icon.component";
 import {LeyLineModalComponent} from "./location-modal/ley-line-modal/ley-line-modal.component";
 import {JournalModalComponent} from "./journal-modal/journal-modal.component";
@@ -49,6 +50,7 @@ import {BattleSiteModalComponent} from "./location-modal/battle-site-modal/battl
         JournalModalComponent,
         MapMarkerComponent,
         CountdownPipe,
+        HpBarComponent,
         ItemIconComponent,
         EventsToolbarComponent,
         EventModalComponent,

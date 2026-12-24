@@ -29,6 +29,11 @@
       </ion-col>
     </ion-row>
   </ion-grid>
+  <app-hp-bar
+    *ngIf="userService.activeUser"
+    [hp]="userService.activeUser.hp"
+    [anchoredAt]="userService.hpAnchoredAt">
+  </app-hp-bar>
   <ion-progress-bar
     *ngIf="userService.activeUser"
     color="secondary"

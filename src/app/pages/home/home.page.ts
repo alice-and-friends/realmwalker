@@ -7,6 +7,7 @@ import {ApiService} from "../../services/api.service";
 import {LocationStatus, LocationType, RealmLocation} from "../../models/realm-location";
 import {DungeonModalComponent} from "./location-modal/dungeon-modal/dungeon-modal.component";
 import {UserService} from "../../services/user.service";
+import {HpRefreshService} from "../../services/hp-refresh.service";
 import {Router} from "@angular/router"
 import {CharacterModalComponent} from "./character-modal/character-modal.component";
 import {AuthService} from "@auth0/auth0-angular";
@@ -49,6 +50,7 @@ export class HomePage implements OnInit, OnDestroy {
   // loadRealmData: any
   timer: any
   positionSubscription: Subscription | undefined
+  private stopHpRefresh: (() => void) | undefined
 
   // Realm data
   activeEvents: RealmEvent[] = []
@@ -65,6 +67,7 @@ export class HomePage implements OnInit, OnDestroy {
     private injector: Injector,
     private modalService: ModalService,
     private viewContainerRef: ViewContainerRef,
+    private hpRefresh: HpRefreshService,
   ) {
     if (!userService.loggedIn) {
       console.error('Not logged in error on home page')
@@ -136,7 +139,17 @@ export class HomePage implements OnInit, OnDestroy {
     });
   }
 
+  // Ionic keeps this page alive under others (e.g. a battle), so HP is only refreshed while it's in front
+  ionViewWillEnter() {
+    this.stopHpRefresh = this.hpRefresh.start();
+  }
+
+  ionViewWillLeave() {
+    this.stopHpRefresh?.();
+  }
+
   ngOnDestroy(): void {
+    this.stopHpRefresh?.();
     clearInterval(this.timer);
     this.positionSubscription?.unsubscribe();
     this.clearMarkers();

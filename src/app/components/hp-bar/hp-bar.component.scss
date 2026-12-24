@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  font-variant-numeric: tabular-nums; // The numbers change all the time: keep their width
+}
+
+.bar {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  background: #3d0f10;
+}
+
+.fill {
+  height: 100%;
+  background: #c62f30;
+  transition: width 0.5s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// One line on a phone: wider than the padded box around it
+.regeneration {
+  margin-inline: -3em;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.numbers {
+  position: absolute;
+  inset: 0;
+  font-size: 9px;
+  line-height: 12px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 2px #000;
+}

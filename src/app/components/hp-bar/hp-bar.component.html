@@ -1,0 +1,17 @@
+<ng-container *ngIf="prediction">
+  <div
+    class="bar"
+    role="progressbar"
+    aria-label="HP"
+    aria-valuemin="0"
+    [attr.aria-valuemax]="prediction.max"
+    [attr.aria-valuenow]="prediction.current"
+    [attr.aria-valuetext]="prediction.current + ' / ' + prediction.max">
+    <div class="fill" [style.width.%]="percent"></div>
+    <span *ngIf="!detailed" class="numbers">{{prediction.current}} / {{prediction.max}}</span>
+  </div>
+  <ng-container *ngIf="detailed">
+    <p>{{prediction.current}} / {{prediction.max}} HP</p>
+    <p *ngIf="regenerationText" class="regeneration">{{regenerationText}}</p>
+  </ng-container>
+</ng-container>
