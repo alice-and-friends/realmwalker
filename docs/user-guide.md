@@ -37,7 +37,7 @@ What a player sees, from a click-through in desktop Chrome on 2026-12-13 (API on
 
 - **Character / Inventory:** name, level, XP bar ("200 XP for next level" at level 1), gold, and the item list with Equipped toggles. A new character starts with Brass Helmet, Leather Armor and Shortsword equipped and 10 gold.
 - **Journal:** runestone discovery count. Nothing else yet.
-- **Settings:** Sound, Item frames, Levels on map, Developer mode, Credits, User ID, **Go to menu screen**, **Log out**.
+- **Settings:** Sound, Item frames, Map tilt, Conditions on map (below or inside the HP bar), Levels on map, Developer mode, Credits, User ID, **Go to menu screen**, **Log out**.
 - **Compendium (`/compendium/...`):** Alice's own developer tool, not a player feature. There's no link to it from the game UI. It lists items, monsters, weapons, equipment, loot and portraits. The items view shows each item's price and bonus, and which monsters drop it, with "add" and remove (red ✕) controls that edit drop tables. Treat those controls as data-changing.
 - **Battle (`/battle/:id`):** the new turn-based battle page, work in progress.
 
