@@ -32,11 +32,16 @@ describe('condition display', () => {
   });
 
   it('has an icon for every known type, and a generic one for others', () => {
-    const icons = ['poison', 'bleeding', 'sundered', 'stunned', 'regeneration', 'new_type', 'constructor']
+    const icons = ['poison', 'bleeding', 'regeneration', 'new_type', 'constructor']
       .map(key => visibleConditions([condition({key})], 0)[0].icon);
-    expect(new Set(icons.slice(0, 6)).size).toBe(6);
-    expect(icons[5]).toContain('unknown');
-    expect(icons[6]).toBe(icons[5]);
+    expect(new Set(icons.slice(0, 4)).size).toBe(4);
+    expect(icons[3]).toContain('unknown');
+    expect(icons[4]).toBe(icons[3]);
+  });
+
+  it('shows an unknown type by the name the API sends', () => {
+    const [shown] = visibleConditions([condition({key: 'new_type', name: 'New type', stacks: 3})], 0);
+    expect(shown).toEqual(jasmine.objectContaining({name: 'New type', stacks: '×3', timeLeft: '40 s'}));
   });
 
   it('gives one place to the count when not all icons fit', () => {

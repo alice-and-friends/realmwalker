@@ -14,8 +14,6 @@ export interface VisibleCondition {
 const ICONS = new Map([
   ['poison', '/assets/icon/damage-type/poison.svg'],
   ['bleeding', '/assets/icon/condition/bleeding.svg'],
-  ['sundered', '/assets/icon/condition/sundered.svg'],
-  ['stunned', '/assets/icon/monster/ghoul.svg'], // A dizzy face
   ['regeneration', '/assets/icon/damage-type/healing.svg'],
 ]);
 const UNKNOWN_ICON = '/assets/icon/condition/unknown.svg';
