@@ -30,7 +30,7 @@ button {
   flex-direction: column;
   min-height: 300px;
   padding:
-    var(--ion-safe-area-top, 0)
+    var(--ion-safe-area-top, 0px)
     calc(12px + var(--ion-safe-area-right, 0px))
     16px
     calc(12px + var(--ion-safe-area-left, 0px));
@@ -156,6 +156,18 @@ button {
 
   &.defeated {
     opacity: 0.25;
+  }
+}
+
+// Small phones, or split screen
+@media (max-height: 560px) {
+  .scene {
+    min-height: 0;
+  }
+
+  .opponent .picture,
+  .player .picture {
+    font-size: 64px;
   }
 }
 
