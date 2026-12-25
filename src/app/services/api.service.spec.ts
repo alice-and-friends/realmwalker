@@ -1,16 +1,74 @@
-import { TestBed } from '@angular/core/testing';
-
-import { ApiService } from './api.service';
+import {HTTP_INTERCEPTORS, HttpErrorResponse} from "@angular/common/http";
+import {HttpClientTestingModule, HttpTestingController} from "@angular/common/http/testing";
+import {TestBed} from '@angular/core/testing';
+import {environment as env} from "../../environments/environment";
+import {PlayerAction} from "../models/player-action";
+import {battleData, turnData} from "../pages/battle/battle-test-data";
+import {ApiService} from './api.service';
+import {LocationService} from "./location.service";
+import {NotificationService} from "./notification.service";
+import {RealmwalkerApiInterceptor} from "./realmwalker-api-interceptor.service";
+import {UserService} from "./user.service";
 
 describe('ApiService', () => {
   let service: ApiService;
+  let http: HttpTestingController;
+  let notifications: jasmine.SpyObj<NotificationService>;
+  const url = env.realmwalkerApi.host + '/v1';
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    spyOn(console, 'error');
+    notifications = jasmine.createSpyObj('NotificationService', ['presentToast']);
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        {provide: NotificationService, useValue: notifications},
+        {provide: UserService, useValue: {}},
+        {provide: LocationService, useValue: {latitude: 1, longitude: 2}},
+        {provide: HTTP_INTERCEPTORS, useClass: RealmwalkerApiInterceptor, multi: true},
+      ],
+    });
     service = TestBed.inject(ApiService);
+    http = TestBed.inject(HttpTestingController);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  afterEach(() => http.verify());
+
+  it('reads a battle', () => {
+    let turn: number | undefined;
+    service.getBattle('b').subscribe(battle => turn = battle.turn);
+    http.expectOne(`${url}/battles/b`).flush({battle: battleData()});
+    expect(turn).toBe(3);
+  });
+
+  it('sends a move with its turn and item', () => {
+    let texts: string[] = [];
+    const action = new PlayerAction({key: 'use_item', name: 'Potion', inventoryItemId: 'i'});
+    service.submitBattleAction('b', 3, action).subscribe(({events}) => texts = events.map(({text}) => text));
+    const {request} = http.expectOne(`${url}/battles/b/actions`);
+    expect(request.method).toBe('POST');
+    expect(request.body).toEqual({action_intent: {action_type_key: 'use_item', inventory_item_id: 'i'}, turn: 3});
+    service.submitBattleAction('b', 3, action).subscribe(({events}) => texts = events.map(({text}) => text));
+    http.match(`${url}/battles/b/actions`).forEach(req => req.flush(turnData()));
+    expect(texts).toEqual(['One.', 'Two.', 'Three.']);
+  });
+
+  it('gives battle errors to the caller whole, without a toast', () => {
+    const errors: HttpErrorResponse[] = [];
+    service.startBattle('d').subscribe({error: error => errors.push(error)});
+    http.expectOne(`${url}/battles`).flush({error: 'already_in_battle', battleId: 'b'}, {status: 409, statusText: 'Conflict'});
+    service.getBattle('b').subscribe({error: error => errors.push(error)});
+    http.expectOne(`${url}/battles/b`).flush({}, {status: 500, statusText: 'Broken'});
+    expect(errors.map(({status}) => status)).toEqual([409, 500]);
+    expect(errors[0].error.battleId).toBe('b');
+    expect(notifications.presentToast).not.toHaveBeenCalled();
+  });
+
+  it('still shows a toast for other requests', () => {
+    let error: any;
+    service.getDungeon('d').subscribe({error: e => error = e});
+    http.expectOne(`${url}/dungeons/d`).flush({}, {status: 500, statusText: 'Broken'});
+    expect(typeof error).toBe('string');
+    expect(notifications.presentToast).toHaveBeenCalledTimes(1);
   });
 });

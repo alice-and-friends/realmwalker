@@ -1,0 +1,323 @@
+$page: #121212;
+
+// Dark in light mode too. Scrolls only in windows too short for the scene.
+.battle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  background: $page;
+  color: #fff;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+}
+
+.scene {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  padding:
+    var(--ion-safe-area-top, 0)
+    calc(12px + var(--ion-safe-area-right, 0px))
+    16px
+    calc(12px + var(--ion-safe-area-left, 0px));
+  background: linear-gradient(#161616, #303030 45%);
+}
+
+.mountains,
+.ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.mountains {
+  top: 27%;
+  bottom: 54%;
+  background: #232323;
+  clip-path: polygon(0 60%, 12% 30%, 22% 52%, 38% 5%, 50% 45%, 60% 28%, 74% 62%, 87% 18%, 100% 50%, 100% 100%, 0 100%);
+}
+
+.ground {
+  top: 45%;
+  bottom: 0;
+  background: linear-gradient(#262626, $page);
+}
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 -12px;
+
+  h1 {
+    flex: 1;
+    margin: 0;
+    font-size: 20px;
+    text-align: center;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 84px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+
+  .flee {
+    justify-content: flex-end;
+  }
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+// Each takes half of the scene, or more if its conditions need it
+.opponent,
+.player {
+  position: relative;
+  flex: 1 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.opponent {
+  padding-top: 8px;
+
+  app-battle-stats {
+    flex: 0 1 210px;
+    min-width: 0;
+  }
+
+  .picture {
+    align-self: flex-end;
+    margin-right: 4%;
+    font-size: clamp(88px, 30.8vw, 120px);
+  }
+}
+
+.player {
+  align-items: flex-end;
+  padding-top: 16px;
+
+  app-battle-stats {
+    flex: 0 1 186px;
+    min-width: 0;
+  }
+
+  .picture {
+    font-size: 88px;
+  }
+}
+
+.picture {
+  position: relative;
+  flex: none;
+  color: #e8e8e8;
+
+  ion-icon {
+    position: relative;
+    display: block;
+  }
+
+  // The shadow on the ground
+  &::before {
+    content: '';
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: -6%;
+    height: 14%;
+    border-radius: 50%;
+    background: #0c0c0c;
+  }
+
+  &.defeated {
+    opacity: 0.25;
+  }
+}
+
+// Always the same height, so nothing jumps
+.area {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: calc(202px + var(--ion-safe-area-bottom, 0px));
+  padding:
+    8px
+    calc(12px + var(--ion-safe-area-right, 0px))
+    calc(12px + var(--ion-safe-area-bottom, 0px))
+    calc(12px + var(--ion-safe-area-left, 0px));
+  overflow-y: auto;
+  background: $page;
+
+  &.box {
+    cursor: pointer;
+  }
+}
+
+.story {
+  flex: none;
+
+  p {
+    margin: 0 0 8px;
+    color: #d0d0d0;
+    font-size: 15px;
+  }
+
+  .text {
+    color: #fff;
+    font-size: 20px;
+  }
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.move,
+.wide {
+  min-height: 54px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #2a2a2a;
+
+  &:active {
+    background: #3a3a3a;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.move {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  text-align: left;
+
+  span {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name {
+    font-size: 16px;
+  }
+
+  .description {
+    color: #b0b0b0;
+    font-size: 12px;
+  }
+}
+
+.wide {
+  flex: none;
+  width: 100%;
+  margin-top: auto;
+  font-size: 16px;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d0d0d0;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  i:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  i:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.progress {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  background: $page;
+
+  .hints {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #b0b0b0;
+    font-size: 14px;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .track {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #333;
+  }
+
+  .fill {
+    height: 100%;
+    border-radius: 3px;
+    background: #d0d0d0;
+    transform-origin: left;
+    animation: fill 3s linear both; // EVENT_MS
+  }
+}
+
+@keyframes fill {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots i {
+    animation: none;
+  }
+}

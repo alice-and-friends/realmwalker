@@ -1,8 +1,16 @@
 import {Component, OnInit} from '@angular/core';
+import {HttpErrorResponse} from "@angular/common/http";
 import {Dungeon} from "../../../../models/dungeon";
 // import {BattlePrediction} from "../../../../models/battle-prediction";
 // import {BattleResultModalComponent} from "./battle-result-modal/battle-result-modal.component";
 import {AbstractLocationModalComponent} from "../location-modal.component";
+
+// Why the server didn't start a battle
+const CANNOT_START: Record<string, string> = {
+  player_down: 'You have no HP left. Recover before you fight.',
+  opponent_down: 'This monster is already down.',
+  opponent_defeated: 'This monster has already been defeated.',
+};
 
 @Component({
   selector: 'app-dungeon-modal',
@@ -38,9 +46,23 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
   battle() {
     this.loading = this.loadingBattle = true
     this.api.startBattle(this.locationId)
-      .subscribe((async (response: any) => {
-        void this.modalService.dismiss(() => void this.router.navigate(['/battle', response.battleId]))
-      }))
+      .subscribe({
+        next: ({battleId}) => this.openBattle(battleId),
+        error: (error: HttpErrorResponse) => {
+          // Fighting someone else already: that battle comes first
+          if (error.status === 409 && error.error?.battleId) return this.openBattle(error.error.battleId);
+
+          this.loading = this.loadingBattle = false
+          const message = error.status === 422
+            ? CANNOT_START[error.error?.reason] ?? 'You can\'t start this battle right now.'
+            : 'Could not start the battle. Try again.'
+          void this.notifications.presentToast(message, {error: true})
+        },
+      })
+  }
+
+  private openBattle(battleId: string) {
+    void this.modalService.dismiss(() => void this.router.navigate(['/battle', battleId]))
   }
 
   // battle() {

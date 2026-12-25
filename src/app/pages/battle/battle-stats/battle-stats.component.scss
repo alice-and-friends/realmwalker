@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  color: #fff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.7); // Readable on any part of the scene
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.numbers {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 4px;
+}
+
+.track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #4a1a1a;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 5px;
+  background: #d03a3a;
+  transition: width 0.5s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 20px;
+}
+
+ion-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(1) drop-shadow(0 1px 2px #000); // White, also for icons with their own colour
+}
+
+.turns {
+  margin-left: auto;
+  color: #d0d0d0;
+  white-space: nowrap;
+}

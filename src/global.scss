@@ -108,6 +108,13 @@ ion-modal.floating-modal {
   }
 }
 
+// Also covers the whole screen where Ionic would show a smaller box (tablets, desktop)
+ion-modal.fullscreen-modal {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+}
+
 ion-button ion-spinner {
   width: 1em;
   height: 1em;

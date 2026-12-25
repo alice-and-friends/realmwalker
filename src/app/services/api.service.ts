@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import {RealmLocation} from "../models/realm-location";
 import {BehaviorSubject, interval, map, Observable, Subscription, tap, timer} from "rxjs";
 import {User, UserPreferences} from "../models/user";
@@ -18,8 +18,9 @@ import {Journal} from "../models/journal";
 import {RealmEvent} from "../models/realm-event";
 import {Renewable} from "../models/renewable";
 import {LootContainer} from "../models/loot-container";
-import {Battle} from "../models/battle";
-import {BattleTurn} from "../models/battle-turn";
+import {Battle, BattleTurnResult} from "../models/battle";
+import {PlayerAction} from "../models/player-action";
+import {CALLER_HANDLES_ERRORS} from "./http-context";
 
 @Injectable({
   providedIn: 'root'
@@ -202,27 +203,34 @@ export class ApiService {
       })
     )
   }
+  // The caller handles the errors of the battle requests, see http-context.ts
   startBattle(dungeonId: string) {
-    return this.http.post<any>(this.url + `/v1/battles`, {
+    return this.http.post<{ battleId: string }>(this.url + `/v1/battles`, {
       battle: {
         'opponent_type': 'Dungeon',
         'opponent_id': dungeonId,
       }
-    })
+    }, this.callerHandlesErrors())
   }
-  getBattle(battleId: string) {
-    return this.http.get<Battle>(this.url + `/v1/battles/${battleId}`).pipe(
-      map(data => {
-        return new Battle(data)
-      })
+  getBattle(battleId: string): Observable<Battle> {
+    return this.http.get<any>(this.url + `/v1/battles/${battleId}`, this.callerHandlesErrors()).pipe(
+      map(data => new Battle(data.battle))
     )
   }
-  takeBattleTurn(battleId: string, turnId: string, body: BattleTurn) {
-    return this.http.patch<Battle>(this.url + `/v1/battles/${battleId}/turn/${turnId}`, body).pipe(
-      map(data => {
-        return new Battle(data)
-      })
+  // Sending the same turn again is safe: the server answers with what happened the first time
+  submitBattleAction(battleId: string, turn: number, action: PlayerAction): Observable<BattleTurnResult> {
+    return this.http.post<any>(this.url + `/v1/battles/${battleId}/actions`, {
+      'action_intent': {
+        'action_type_key': action.key,
+        'inventory_item_id': action.inventoryItemId,
+      },
+      'turn': turn,
+    }, this.callerHandlesErrors()).pipe(
+      map(data => new BattleTurnResult(data))
     )
+  }
+  private callerHandlesErrors() {
+    return {context: new HttpContext().set(CALLER_HANDLES_ERRORS, true)}
   }
   // getBattlePrediction(dungeonId: string) {
   //   return this.http.get<BattlePrediction>(this.url + `/v1/dungeons/${dungeonId}/analyze`).pipe(

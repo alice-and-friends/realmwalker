@@ -1,73 +1,67 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>battle</ion-title>
-    <ion-button size="small" (click)="loadBattle()">
-      <ion-icon name="reload-outline"></ion-icon>
-    </ion-button>
-    <ion-button size="small" (click)="goToMap()">
-      <ion-icon name="exit-outline"></ion-icon>
-    </ion-button>
-  </ion-toolbar>
-</ion-header>
+<div class="battle">
+  <div class="scene">
+    <div class="mountains"></div>
+    <div class="ground"></div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Battle</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <div class="top">
+      <button type="button" class="log" [disabled]="!story.battle" (click)="openLog()">Log</button>
+      <h1><ng-container *ngIf="story.battle">Turn {{story.battle.turn}}</ng-container></h1>
+      <button type="button" class="flee" [disabled]="!story.canPlay(story.battle?.flee)" (click)="story.play(story.battle?.flee)">
+        Flee <ion-icon src="/assets/icon/run.svg" aria-hidden="true"></ion-icon>
+      </button>
+    </div>
 
-  <ng-container *ngIf="battle">
-    <!-- Status Summary -->
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Battle vs {{ battle.opponent?.name }}</ion-card-title>
-        <ion-card-subtitle>Status: {{ battle.status }}</ion-card-subtitle>
-      </ion-card-header>
-    </ion-card>
+    <div *ngIf="story.opponent as opponent" class="opponent">
+      <app-battle-stats [fighter]="opponent"></app-battle-stats>
+      <div class="picture" [class.defeated]="opponent.defeated">
+        <ion-icon [src]="opponent.monsterIcon" aria-hidden="true"></ion-icon>
+      </div>
+    </div>
+    <div *ngIf="story.player as player" class="player">
+      <div class="picture" [class.defeated]="player.defeated">
+        <ion-icon src="/assets/icon/character.svg" aria-hidden="true"></ion-icon>
+      </div>
+      <app-battle-stats [fighter]="player"></app-battle-stats>
+    </div>
+  </div>
 
-    <!-- If it's the player's turn -->
-    <ng-container *ngIf="battle.nextStep === 'your_turn'">
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>It's your turn!</ion-card-title>
-          <ion-card-subtitle>Choose an action</ion-card-subtitle>
-        </ion-card-header>
-        <ion-card-content>
-          <ion-grid>
-            <ion-row>
-              <ion-col size="6" *ngFor="let action of battle.availableActions">
-                <ion-button expand="block" color="primary" (click)="selectAction(action)">
-                  {{ action.label }}
-                </ion-button>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-        </ion-card-content>
-      </ion-card>
+  <!-- A tap anywhere on the box goes on. The button in it does the same for keyboards and screen readers. -->
+  <div class="area" [class.box]="story.state !== 'choosing' && story.state !== 'ended'" (click)="story.tap()">
+    <div class="story" role="status">
+      <p *ngIf="story.text" class="text">{{story.text}}</p>
+      <p *ngIf="story.state === 'waiting' && story.slow">This is taking longer than usual.</p>
+      <p *ngIf="story.state === 'failed'">Your fight is safe. Check your connection and try again.</p>
+    </div>
+
+    <ng-container [ngSwitch]="story.state">
+      <div *ngSwitchCase="'loading'" class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div *ngSwitchCase="'waiting'" class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <div *ngSwitchCase="'choosing'" class="moves">
+        <button
+          type="button"
+          class="move"
+          *ngFor="let action of story.battle?.moves; trackBy: byAction"
+          [disabled]="action.disabled"
+          (click)="story.play(action)">
+          <span class="name">{{action.name}}</span>
+          <span class="description">{{action.description}}</span>
+        </button>
+      </div>
+
+      <button *ngSwitchCase="'failed'" type="button" class="wide" (click)="story.retry()">Try again</button>
+
+      <div *ngSwitchCase="'telling'" class="progress">
+        <div class="hints">
+          <span>{{story.eventIndex + 1}} of {{story.events.length}}</span>
+          <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>
+        </div>
+        <div *ngIf="!story.reducedMotion" class="track">
+          <div *ngFor="let run of story.timerRuns" class="fill"></div>
+        </div>
+      </div>
+
+      <button *ngSwitchCase="'ended'" type="button" class="wide" (click)="goToMap()">Back to the map</button>
     </ng-container>
-
-    <!-- Waiting for opponent -->
-    <ng-container *ngIf="battle.nextStep === 'waiting'">
-      <ion-card color="light">
-        <ion-card-content class="ion-text-center">
-          <ion-spinner name="crescent"></ion-spinner>
-          <p>Waiting for opponent...</p>
-        </ion-card-content>
-      </ion-card>
-    </ng-container>
-
-    <!-- Battle ended -->
-    <ng-container *ngIf="battle.nextStep === 'concluded'">
-      <ion-card color="success">
-        <ion-card-header>
-          <ion-card-title>Battle Concluded</ion-card-title>
-        </ion-card-header>
-        <ion-card-content class="ion-text-center">
-          <p>🎉 You survived the battle!</p>
-          <ion-button expand="block">View Results</ion-button>
-        </ion-card-content>
-      </ion-card>
-    </ng-container>
-  </ng-container>
-</ion-content>
+  </div>
+</div>
