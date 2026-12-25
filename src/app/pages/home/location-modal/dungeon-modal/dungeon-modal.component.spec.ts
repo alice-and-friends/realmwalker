@@ -1,5 +1,5 @@
 import {HttpErrorResponse} from "@angular/common/http";
-import {of, throwError} from "rxjs";
+import {of, Subject, throwError} from "rxjs";
 import {DungeonModalComponent} from "./dungeon-modal.component";
 
 describe('DungeonModalComponent', () => {
@@ -24,26 +24,36 @@ describe('DungeonModalComponent', () => {
   }
 
   it('opens the battle', () => {
-    api.startBattle.and.returnValue(of({battleId: 'battle-1'}));
+    api.startBattle.and.returnValue(of({battleId: 1}));
     modal.battle();
     expect(api.startBattle).toHaveBeenCalledOnceWith('dungeon-1');
-    expect(router.navigate).toHaveBeenCalledOnceWith(['/battle', 'battle-1']);
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/battle', 1]);
   });
 
   it('opens the battle the player is already in', () => {
-    refuse(409, {error: 'already_in_battle', battleId: 'battle-2'});
-    expect(router.navigate).toHaveBeenCalledOnceWith(['/battle', 'battle-2']);
+    refuse(409, {error: 'already_in_battle', battleId: 2});
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/battle', 2]);
     expect(notifications.presentToast).not.toHaveBeenCalled();
   });
 
   it('stays open and says why the battle can\'t start', () => {
-    const messages = ['player_down', 'opponent_down', 'opponent_defeated', 'other'].map(reason => {
+    const messages = ['player_down', 'opponent_down', 'opponent_defeated', 'opponent_expired', 'other'].map(reason => {
       refuse(422, {error: 'cannot_start', reason});
       expect(modal.loading || modal.loadingBattle).toBeFalse();
       return notifications.presentToast.calls.mostRecent().args[0];
     });
-    expect(new Set(messages).size).toBe(4);
+    expect(new Set(messages).size).toBe(5);
     expect(modalService.dismiss).not.toHaveBeenCalled();
+  });
+
+  it('ignores a late answer after closing', () => {
+    const answer = new Subject();
+    api.startBattle.and.returnValue(answer);
+    modal.battle();
+    modal.ngOnDestroy();
+    answer.next({battleId: 1});
+    expect(modalService.dismiss).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('can be tried again after a failure', () => {

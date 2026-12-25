@@ -233,6 +233,11 @@ button {
 
 .move {
   display: flex;
+
+  &:only-child {
+    grid-column: 1 / -1;
+  }
+
   flex-direction: column;
   justify-content: center;
   min-width: 0;

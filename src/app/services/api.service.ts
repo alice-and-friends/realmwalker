@@ -205,7 +205,7 @@ export class ApiService {
   }
   // The caller handles the errors of the battle requests, see http-context.ts
   startBattle(dungeonId: string) {
-    return this.http.post<{ battleId: string }>(this.url + `/v1/battles`, {
+    return this.http.post<{ battleId: number }>(this.url + `/v1/battles`, {
       battle: {
         'opponent_type': 'Dungeon',
         'opponent_id': dungeonId,

@@ -26,7 +26,7 @@ export class BattleStory {
   state: StoryState = 'loading';
   battle: Battle | undefined; // As of the last completely told turn
   player: BattleParticipant | undefined; // The fighters as of the event being told
-  opponent: BattleParticipant | undefined;
+  opponent: BattleParticipant | null | undefined;
   slow = false; // Waiting for longer than usual
   timerRuns: number[] = []; // A new number each time the 3 s start, empty without a timer. Restarts the progress bar.
   eventIndex = 0;
@@ -197,7 +197,7 @@ export class BattleStory {
     this.eventIndex = index;
     const event = this.events[index];
     this.player = this.player!.at(event.player);
-    this.opponent = this.opponent!.at(event.opponent);
+    this.opponent = this.opponent?.at(event.opponent);
     this.updateEventTimer();
   }
 

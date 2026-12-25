@@ -43,13 +43,13 @@ Rules worth knowing before changing it:
 
 | Request | Answer |
 |---|---|
-| `POST /v1/battles` `{ battle: { opponent_type: 'Dungeon', opponent_id } }` | `{ battleId }`, also for an ongoing battle against the same opponent. 409 `already_in_battle` with `battleId`. 422 `cannot_start` with `reason`: `player_down`, `opponent_down` or `opponent_defeated` |
+| `POST /v1/battles` `{ battle: { opponent_type: 'Dungeon', opponent_id } }` | `{ battleId }`, also for an ongoing battle against the same opponent. 409 `already_in_battle` with `battleId`. 422 `cannot_start` with `reason`: `player_down`, `opponent_down`, `opponent_defeated` or `opponent_expired` |
 | `GET /v1/battles/:id` | `{ battle }` |
 | `POST /v1/battles/:id/actions` `{ action_intent: { action_type_key, inventory_item_id }, turn }` | `{ battle, events: [{ text, player: { hp, conditions }, opponent: { hp, conditions } }] }`. 409 `battle_ended` or `stale_turn` with `{ battle }`. 422 `invalid_move`. 404 if it isn't the player's battle |
 
 - `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines }]`
-- Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, turnsLeft }]`. Without an `icon`, the monster's icon comes from its name.
-- Action: `key`, `name`, `description`, `inventoryItemId`, `disabled`. Fleeing is the action with key `flee`.
+- Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, turnsLeft }]`. The conditions have the other fields of `/users/me` too, but in battle only turns count. `opponent` is null once its dungeon is gone. Without an `icon`, the monster's icon comes from its name.
+- Action: `key`, `name`, `description`, `inventoryItemId`, `disabled`. Moves that aren't possible are left out or `disabled`. Fleeing is the action with key `flee`.
 - Monsters only use Unarmed Strike for now (Alice, 2026-12-25).
 
 ## Later

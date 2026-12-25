@@ -113,6 +113,14 @@ describe('BattlePage', () => {
     page.ngOnDestroy();
   }));
 
+  it('shows the player alone when the opponent is gone', fakeAsync(() => {
+    open({opponent: null, status: 'abandoned', endReason: 'abandoned'});
+    expect(element().querySelector('.opponent')).toBeNull();
+    expect(text('.player h2')).toBe('Alice');
+    expect(text('[role=status]')).toBe('The battle is over.');
+    page.ngOnDestroy();
+  }));
+
   it('has no progress bar with reduced motion', fakeAsync(() => {
     reducedMotion = true;
     open();

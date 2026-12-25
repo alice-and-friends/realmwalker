@@ -382,6 +382,16 @@ describe('BattleStory', () => {
       finish();
     }));
 
+    it('works without an opponent, when its dungeon is gone', fakeAsync(() => {
+      start({opponent: null});
+      story.play(move('unarmed_strike'));
+      answer({battle: battleData({opponent: null, status: 'abandoned', endReason: 'abandoned'}), events: [{text: 'Hit.', player: {hp: 60}, opponent: null}]});
+      expect(story.text).toBe('Hit.');
+      tick(EVENT_MS);
+      expect(story.text).toBe('The battle is over.');
+      finish();
+    }));
+
     it('goes straight on when nothing happened', fakeAsync(() => {
       start();
       story.play(move('unarmed_strike'));

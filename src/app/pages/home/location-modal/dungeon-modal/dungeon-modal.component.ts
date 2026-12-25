@@ -1,5 +1,6 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {HttpErrorResponse} from "@angular/common/http";
+import {Subscription} from "rxjs";
 import {Dungeon} from "../../../../models/dungeon";
 // import {BattlePrediction} from "../../../../models/battle-prediction";
 // import {BattleResultModalComponent} from "./battle-result-modal/battle-result-modal.component";
@@ -9,6 +10,7 @@ import {AbstractLocationModalComponent} from "../location-modal.component";
 const CANNOT_START: Record<string, string> = {
   player_down: 'You have no HP left. Recover before you fight.',
   opponent_down: 'This monster is already down.',
+  opponent_expired: 'This monster is gone.',
   opponent_defeated: 'This monster has already been defeated.',
 };
 
@@ -17,13 +19,14 @@ const CANNOT_START: Record<string, string> = {
   templateUrl: './dungeon-modal.component.html',
   styleUrls: ['./dungeon-modal.component.scss'],
 })
-export class DungeonModalComponent extends AbstractLocationModalComponent implements OnInit {
+export class DungeonModalComponent extends AbstractLocationModalComponent implements OnInit, OnDestroy {
   battleResultModal: HTMLIonModalElement | undefined
   changeEquipment!: Function
   openInventory!: Function
   // analysis: BattlePrediction | undefined
   // battleResult: any | undefined
   loadingBattle: boolean = false
+  private startingBattle: Subscription | undefined
 
   async loadData() {
     this.loading = true;
@@ -45,7 +48,7 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
 
   battle() {
     this.loading = this.loadingBattle = true
-    this.api.startBattle(this.locationId)
+    this.startingBattle = this.api.startBattle(this.locationId)
       .subscribe({
         next: ({battleId}) => this.openBattle(battleId),
         error: (error: HttpErrorResponse) => {
@@ -61,7 +64,12 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
       })
   }
 
-  private openBattle(battleId: string) {
+  // A late answer must not close another modal and leave the map
+  ngOnDestroy() {
+    this.startingBattle?.unsubscribe()
+  }
+
+  private openBattle(battleId: number) {
     void this.modalService.dismiss(() => void this.router.navigate(['/battle', battleId]))
   }
 

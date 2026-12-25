@@ -15,12 +15,12 @@ export interface BattleLogTurn {
 }
 
 export class Battle {
-  id!: string
+  id!: number
   status!: BattleStatus
   endReason!: BattleEndReason | null
   turn!: number
   player!: BattleParticipant
-  opponent!: BattleParticipant
+  opponent!: BattleParticipant | null // Null once its dungeon is gone
   availableActions!: PlayerAction[]
   log!: BattleLogTurn[]
 
@@ -30,7 +30,7 @@ export class Battle {
     this.endReason = data.endReason ?? null
     this.turn = data.turn
     this.player = new BattleParticipant(data.player)
-    this.opponent = new BattleParticipant(data.opponent)
+    this.opponent = data.opponent ? new BattleParticipant(data.opponent) : null
     this.availableActions = (data.availableActions || []).map((action: any) => new PlayerAction(action))
     this.log = data.log || []
   }

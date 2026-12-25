@@ -8,7 +8,7 @@ export const flee = {key: 'flee', name: 'Flee', description: 'Run away', invento
 
 export function battleData(values: object = {}) {
   return {
-    id: 'battle-1',
+    id: 1,
     status: 'ongoing',
     endReason: null,
     turn: 3,
