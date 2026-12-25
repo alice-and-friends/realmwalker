@@ -30,13 +30,13 @@ export class BattlePage implements OnDestroy {
     private userService: UserService,
     private deathService: DeathService,
   ) {
+    this.story.requested.subscribe(() => this.releaseDeathDialog ??= this.deathService.hold());
+    this.story.failed.subscribe(() => this.allowDeathDialog());
     this.story.ended.subscribe(({playerDied}) => this.onEnded(playerDied));
   }
 
   // Ionic can keep a page alive after leaving it, so the battle runs only while the page is in front
   ionViewWillEnter() {
-    this.allowDeathDialog();
-    this.releaseDeathDialog = this.deathService.hold(); // Until the story has been told
     this.story.open(this.route.snapshot.paramMap.get('id')!);
   }
 
@@ -82,6 +82,7 @@ export class BattlePage implements OnDestroy {
     void this.router.navigate(['/home']);
   }
 
+  // The death dialog waits while the story tells how the player died.
   // Asks the server about a death, because this can be an old battle, and the player may have respawned since. If it
   // doesn't answer, the map shows the dialog later.
   private onEnded(playerDied: boolean) {

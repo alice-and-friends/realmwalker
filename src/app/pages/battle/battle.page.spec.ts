@@ -1,7 +1,7 @@
 import {CUSTOM_ELEMENTS_SCHEMA} from "@angular/core";
 import {ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick} from '@angular/core/testing';
 import {ActivatedRoute, Router} from "@angular/router";
-import {of, Subject} from "rxjs";
+import {of, Subject, throwError} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
 import {ApiService} from "../../services/api.service";
 import {DeathService} from "../../services/death.service";
@@ -239,6 +239,27 @@ describe('BattlePage', () => {
       expect(release).not.toHaveBeenCalled();
       page.ionViewWillLeave();
       expect(release).toHaveBeenCalledTimes(1);
+    }));
+
+    it('not while the server doesn\'t answer', fakeAsync(() => {
+      api.getBattle.and.returnValue(throwError(() => ({status: 500})));
+      page.ionViewWillEnter();
+      expect(deathService.hold).toHaveBeenCalledTimes(1);
+      expect(release).toHaveBeenCalledTimes(1);
+
+      api.getBattle.and.returnValue(of(new Battle(battleData())));
+      page.story.retry();
+      expect(deathService.hold).toHaveBeenCalledTimes(2);
+      tick(TAP_GUARD_MS);
+      page.story.play(page.story.battle!.availableActions[0]);
+      expect(deathService.hold).toHaveBeenCalledTimes(2);
+      tick(TIMEOUT_MS);
+      expect(page.story.state).toBe('failed');
+      expect(release).toHaveBeenCalledTimes(2);
+      page.story.retry();
+      expect(deathService.hold).toHaveBeenCalledTimes(3);
+      page.ngOnDestroy();
+      expect(release).toHaveBeenCalledTimes(3);
     }));
 
     it('not for long when this battle killed nobody', fakeAsync(() => {

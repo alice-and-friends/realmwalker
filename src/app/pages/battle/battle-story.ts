@@ -31,6 +31,8 @@ export class BattleStory {
   timerRuns: number[] = []; // A new number each time the 3 s start, empty without a timer. Restarts the progress bar.
   eventIndex = 0;
   tapsBlocked = false;
+  readonly requested = new Subject<void>(); // There may be more to tell
+  readonly failed = new Subject<void>(); // Nothing more to tell unless the player tries again
   readonly ended = new Subject<{ playerDied: boolean }>(); // The whole battle has been told, or can't be opened
 
   private battleId: string | undefined; // Undefined while closed
@@ -132,12 +134,13 @@ export class BattleStory {
     this.state = 'loading';
     this.pending = undefined;
     this.notice = notice;
+    this.requested.next();
     this.request?.unsubscribe();
     this.request = this.api.getBattle(this.battleId!).pipe(timeout({first: TIMEOUT_MS})).subscribe({
       next: battle => this.show(battle),
       error: error => {
         if (!isRejection(error)) {
-          this.state = 'failed';
+          this.fail();
           return;
         }
         // Not this player's battle, for example. Trying again won't help.
@@ -152,6 +155,7 @@ export class BattleStory {
     const {action, turn} = this.pending!;
     this.state = 'waiting';
     this.slowTimer = setTimeout(() => this.slow = true, SLOW_AFTER_MS);
+    this.requested.next();
     this.request?.unsubscribe();
     this.request = this.api.submitBattleAction(this.battleId!, turn, action).pipe(timeout({first: TIMEOUT_MS})).subscribe({
       next: result => {
@@ -161,7 +165,7 @@ export class BattleStory {
       error: error => {
         this.stopWaiting();
         if (!isRejection(error)) {
-          this.state = 'failed';
+          this.fail();
         } else if (error.status === 409 && error.error?.battle) { // Ended, or already at another turn
           this.show(new Battle(error.error.battle));
         } else {
@@ -169,6 +173,11 @@ export class BattleStory {
         }
       },
     });
+  }
+
+  private fail() {
+    this.state = 'failed';
+    this.failed.next();
   }
 
   private stopWaiting() {
