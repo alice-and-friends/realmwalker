@@ -1,10 +1,10 @@
 # Combat in the client
 
-Status as of 2026-12-13. Read together with `realmwalker-api/docs/combat.md`.
+Status as of 2026-12-25 (branch `wip/battle-screen`). Read together with `realmwalker-api/docs/combat.md`.
 
 ## Summary
 
-The client has already dropped the old auto-resolved battle and switched to a turn-based battle page. That page was written against the backend's **`turnbased`** branch (March to July 2025, pushed to `origin`). The current backend work is on **`turnbased-take2`** / **`wip/turnbased-combat`**, a fresh restart from `84105a1` that doesn't contain the `turnbased` code. So right now the client and the backend branch in progress don't share a single combat endpoint.
+The client has a turn-based battle screen, `/battle/:id`. It talks to the battle API below, which is built at the same time in `realmwalker-api`. Until that is merged, the screen has only been tested against a mock.
 
 ## Old system (removed from the client)
 
@@ -12,42 +12,52 @@ The client has already dropped the old auto-resolved battle and switched to a tu
 - All of it is commented out in `api.service.ts`, `dungeon-modal.component.ts` and its HTML. `BattleResultModal`, `BattlePrediction` and `BattleResult` still exist but are unused. The backend still serves both endpoints.
 - `BattleResultModal` is worth reusing for the end of a turn-based fight (loot, xp, death and lost gear).
 
-## New system (in progress)
+## The battle screen
 
-Flow today:
-1. `DungeonModal.battle()` calls `POST /v1/battles` with `{ battle: { opponent_type: 'Dungeon', opponent_id } }`, expects `{ battleId }`, closes the modal and navigates to `/battle/:battleId`.
-2. `BattlePage` loads `GET /v1/battles/:id` into a `Battle` model and renders:
-   - player and opponent cards with HP, max HP and condition chips (`name`, `stacks`)
-   - a combat log from `battle.turns[].message`
-   - when `yourTurn`: a radio list of `availableActions` (`id`, `label`, `damageTypes`) and a Submit button
-   - `nextStep === 'waiting'`: a spinner; `nextStep === 'concluded'`: a "Battle concluded" card with a dead "View Results" button
-   - a raw `{{ battle | json }}` dump at the bottom (debug)
-3. Submit calls `POST /v1/battles/:id/submit_action` with `{ player_action: { id } }` and expects a `Battle` back. Target and item are commented out.
+Alice picked wireframe 1L on 2026-12-25. An open scene without panels: the opponent at the top, the player at the bottom, and below it an area of fixed height for the moves. There are no battle animations, only the HP bars move.
 
-Uncommitted changes (on top of `b28dfde` "Test ui for turn based combat") moved from a `PATCH /battles/:id/turn/:turnId` design with `BattleTurn` statuses to this `submit_action` design, and added HP, max HP and conditions to `BattleParticipant`. There's no polling or push, so in PvP the "waiting" state would never update without the reload button. Damage type icons exist in `src/assets/icon/` (last commit).
+Flow:
+1. `DungeonModal.battle()` calls `POST /v1/battles` and opens `/battle/:battleId`. If the player is already in another battle, it opens that one. If the battle can't start, the modal stays open and a toast says why.
+2. `BattlePage` loads the battle. A tap on a move sends it at once.
+3. The answer holds the events of the turn. They are told one at a time, 3 s each, and a tap goes to the next one. HP and conditions change with the event that changes them.
+4. After the last event the returned battle becomes the state: the moves come back, or the battle has ended and **Back to the map** appears.
 
-## How it lines up with the backend
+| Part (`src/app/pages/battle/`) | What it does |
+|---|---|
+| `battle-story.ts` | `BattleStory`: the states (loading, choosing, waiting, failed, telling, ended), all timers and requests. One per page, no DOM |
+| `battle.page.*` | The scene and the move area. Opens and closes the story when the page is entered and left |
+| `battle-stats/` | Name, level, HP bar and conditions of one fighter |
+| `battle-log-modal/` | The full-screen log |
 
-| Client expects | `turnbased` branch (2025, on origin) | `wip/turnbased-combat` (current) |
-|---|---|---|
-| `POST /battles` creates or resumes a battle | Yes: `BattlesController#create`, returns `{ battle_id }` | **No.** No battles routes at all |
-| `GET /battles/:id` with `player`, `opponent`, `yourTurn`, `nextStep`, `availableActions`, `turns` | Yes: `BattleSerializer` (but `turns` is commented out, and participants have no `conditions`) | No |
-| `POST /battles/:id/submit_action` with `player_action.id` | Controller method exists, but the route is commented out and the method references an undefined `action` | No. The equivalent is `POST /actions` with `action_intent: { action_type_key, target_type, target_id, inventory_item_id, battle_id }`, which returns only `{ success: true }` |
-| Available action shape `{ id, label, damageTypes }` | `ActionRegistry` entries (Ruby, code-defined) | `GET /actions` returns `ActionType` records (`key`, `name`, `effect_schemas`) for everyone |
-| Condition `{ name, stacks }` | Not sent | Only a `conditions` column; no format yet |
+Rules worth knowing before changing it:
+- **No answer:** after 5 s it says that it takes long. After 15 s, without a connection or on a 5xx, it offers **Try again**, which sends the *same turn and action*. The server returns the stored result if it had played that turn already, so nothing is played twice.
+- **Refused:** a 409 has the current battle in it, which replaces the state. Other 4xx load the battle again.
+- **The battle requests show their own errors.** They set `CALLER_HANDLES_ERRORS` (`services/http-context.ts`), so the interceptor shows no toast and passes on the whole `HttpErrorResponse`. For all other requests it still passes on only the message.
+- **Pausing:** the story waits while the log is open or the page is hidden. Afterwards the current event gets its full 3 s again.
+- **Tap guard:** when the screen changes by itself, or the story ends, taps are ignored for 0.3 s. They were meant for what was there before.
+- **Reduced motion** (`prefers-reduced-motion`): no timer and no progress bar, the player taps through.
+- **Leaving** stops everything, ignores late answers, and refreshes the user, so the map shows the new HP and conditions.
+- Text such as "You won." is a placeholder.
 
-Note for the API docs: `realmwalker-api/docs/combat.md` says nothing creates a `Battle`. That is true on `wip/turnbased-combat`, but `main` and `turnbased` already have `BattlesController#create` and `#show` with find-or-create, "abandon stale or other ongoing battles", and `locked_transaction`. That code could be ported instead of rewritten.
+## API
 
-## What the client needs once the backend settles
+| Request | Answer |
+|---|---|
+| `POST /v1/battles` `{ battle: { opponent_type: 'Dungeon', opponent_id } }` | `{ battleId }`, also for an ongoing battle against the same opponent. 409 `already_in_battle` with `battleId`. 422 `cannot_start` with `reason`: `player_down`, `opponent_down` or `opponent_defeated` |
+| `GET /v1/battles/:id` | `{ battle }` |
+| `POST /v1/battles/:id/actions` `{ action_intent: { action_type_key, inventory_item_id }, turn }` | `{ battle, events: [{ text, player: { hp, conditions }, opponent: { hp, conditions } }] }`. 409 `battle_ended` or `stale_turn` with `{ battle }`. 422 `invalid_move`. 404 if it isn't the player's battle |
 
-These are suggestions, not agreed work.
+- `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines }]`
+- Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, turnsLeft }]`. Without an `icon`, the monster's icon comes from its name.
+- Action: `key`, `name`, `description`, `inventoryItemId`, `disabled`. Fleeing is the action with key `flee`.
+- Monsters only use Unarmed Strike for now (Alice, 2026-12-25).
 
-1. **Pick one contract.** The simplest fit for the existing page: keep `POST /battles` and `GET /battles/:id` (port from `turnbased`), and submit turns either as `POST /actions` with `battle_id`, or as `POST /battles/:id/actions` wrapping the same `action_intent`. Have the response return the updated battle plus the new action results so the page can animate them.
-2. **Model the action list from `ActionType`**: `key`, `name`, needs-target, needs-item, damage types. Map `selectedActionId` to `action_type_key`.
-3. **Target and item pickers.** Needed for `specify` targets and for potions (`inventory_item_id`). Today only the action is sent.
-4. **Combat log from action results.** Replace `turns[].message` with a typed `ActionRecord` (actor, target, `effect_resolutions`, `logs`, `sequence`), as the TODO in `battle.ts` already suggests.
-5. **Monster turn feedback.** If the server resolves the monster's turn in the same request, show both turns in order.
-6. **End of fight.** Wire "View Results" to `BattleResultModal` or a new results screen (xp, loot, death and lost gear), and handle `abandoned`.
-7. **PvP and waiting.** Polling `GET /battles/:id` while `nextStep === 'waiting'` is enough to start. Later, an Action Cable subscription keyed on battle id and action `sequence`.
-8. **Resume.** Nothing sends the player back to an ongoing battle after an app restart. `POST /battles` find-or-create covers it if the dungeon modal is reopened, but `/home` could also check for an ongoing battle.
-9. **Clean up** the debug JSON dump and the `battle#id` title before any playtest build.
+## Later
+
+Suggestions, not agreed work.
+
+1. **End of fight:** loot, xp, death and lost gear. `BattleResultModal` may be a start.
+2. **Resume:** nothing sends the player back to an ongoing battle after a restart of the app, until they tap **Battle!** again.
+3. **The map after a win:** the defeated monster keeps its marker until the next `GET /v1/home`. In development that doesn't happen on its own (`mapRefreshRate` 0).
+4. **PvP:** needs polling or a push for the other player's turn.
+5. `models/battle-turn.ts` is unused since this screen. It stays for now because Alice has uncommitted changes in it.

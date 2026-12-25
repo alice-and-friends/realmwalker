@@ -25,7 +25,7 @@ What a player sees, from a click-through in desktop Chrome on 2026-12-13 (API on
 
 | Marker | Modal | What you can do |
 |---|---|---|
-| Monster | "Encounter": name, level, type, flavour text | **Change equipment**, **Battle!**. Battle calls `POST /v1/battles` and opens `/battle/:id`. **Known: this doesn't work yet**, because the turn-based combat is work in progress and the current API branch has no `/battles` route (404). See [combat.md](combat.md) |
+| Monster | "Encounter": name, level, type, flavour text | **Change equipment**, **Battle!** opens the battle screen, or the battle you're already in. If the fight can't start, a message says why |
 | Ley line | "Landmark" with title and text | Nothing yet, only **Journey onwards** (close). **Placeholder** for a future mechanic where players compete for resources. Not final design |
 | Runestone | Lore text | **Add to Journal** (counts towards "discovered x/31 runestones") |
 | Renewable | Items growing there | **Take all** |
@@ -33,17 +33,25 @@ What a player sees, from a click-through in desktop Chrome on 2026-12-13 (API on
 | Battle site | Remains of a fight | **Search** when searchable (dead players' gear can end up in a dungeon's inventory) |
 | Base | Your storage | Move items between inventory and storage |
 
+## Battle (`/battle/:id`)
+
+Needs the battle API, which isn't merged yet (2026-12-25). See [combat.md](combat.md).
+
+- The monster is at the top with its level, HP and conditions, and you are at the bottom with yours. Below are your moves, each with a line about what it does. One tap plays a move.
+- What happens is then told line by line. Each line stays for 3 seconds. Tap to skip ahead.
+- **Log** shows every turn so far, and stops the story while it's open. **Flee** ends the battle. Both are at the top.
+- Without a connection the screen says "No answer from the server". **Try again** never plays a turn twice.
+- When it's over: "You won.", "You were defeated." or "You got away.", and **Back to the map**. There's no loot or XP summary yet.
+
 ## Other screens
 
 - **Character / Inventory:** name, level, XP bar ("200 XP for next level" at level 1), gold, and the item list with Equipped toggles. A new character starts with Brass Helmet, Leather Armor and Shortsword equipped and 10 gold.
 - **Journal:** runestone discovery count. Nothing else yet.
 - **Settings:** Sound, Item frames, Map tilt, Conditions on map (below or inside the HP bar), Levels on map, Developer mode, Credits, User ID, **Go to menu screen**, **Log out**.
 - **Compendium (`/compendium/...`):** Alice's own developer tool, not a player feature. There's no link to it from the game UI. It lists items, monsters, weapons, equipment, loot and portraits. The items view shows each item's price and bonus, and which monsters drop it, with "add" and remove (red ✕) controls that edit drop tables. Treat those controls as data-changing.
-- **Battle (`/battle/:id`):** the new turn-based battle page, work in progress.
 
 ## Bugs and rough edges seen
 
-- **Battle!** gives no feedback when the request fails. The button turns into an empty red bar and the modal stays open (on the current API branch the call is a 404; expected for now, see above).
 - No player marker was visible on the map in desktop Chrome, so it's hard to tell where "you" are relative to monsters. Two location sources run side by side. Fixing this is a goal of the Mapbox overhaul (Future work in [../CLAUDE.md](../CLAUDE.md)).
 - At startup the console logs a `GeolocationPositionError`. The first API requests go out before a position is known, so the interceptor warns "not able to get location" and sends them without a `Geolocation` header.
 - A level 14 monster (Awakened Book) sits a few hundred metres from a level 1 player. Part of the planned first-session and onboarding design work. Whether to add difficulty warnings is undecided.

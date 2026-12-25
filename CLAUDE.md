@@ -4,7 +4,7 @@ Orientation for AI assistants (and humans) working in `realmwalker`, the mobile 
 
 More detail:
 - [docs/architecture.md](docs/architecture.md): app structure, boot, auth, how the client talks to the API, map and geolocation.
-- [docs/combat.md](docs/combat.md): combat UI old versus new, and how it lines up (or doesn't) with the backend branches.
+- [docs/combat.md](docs/combat.md): the battle screen, its rules and the battle API.
 - [docs/user-guide.md](docs/user-guide.md): what each screen does from a player's point of view, plus bugs and rough edges seen while playing.
 
 ## Working agreement
@@ -74,7 +74,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 | `models/` | Plain classes built from API JSON (`new Dungeon(data, timeDifference)`). The API sends camelCase thanks to `olive_branch` on the server |
 | `pages/main-menu/` | Start screen, login and location permission setup |
 | `pages/home/` | The map screen and all modals: character/inventory, journal, events, construction, and one modal per location type under `location-modal/` |
-| `pages/battle/` | Full-screen turn-based battle page, route `/battle/:id` (work in progress) |
+| `pages/battle/` | Full-screen turn-based battle, route `/battle/:id`. `BattleStory` holds the logic |
 | `pages/compendium/` | Monsters, items, weapons, equipment, loot, portraits reference pages |
 | `pages/settings/`, `pages/credits/` | Settings drawer, credits |
 | `components/` | `map-marker` (icon per location), `item-icon`, `modal-header`, `events-toolbar`, `loading-indicator` |
@@ -89,7 +89,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
 ## Gotchas
 
-- **The client's combat code targets a different backend branch than the one being worked on.** See [docs/combat.md](docs/combat.md).
+- **The battle screen needs the battle API, which isn't merged yet (2026-12-25).** See [docs/combat.md](docs/combat.md).
 - `environment.ts` sets `mapRefreshRate: 0`, so in development the map never refreshes on its own. Markers reload only on start and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
 - Two independent location sources run at once: `LocationService` (Capacitor, sent to the server) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree.
 - There is no debug or fake location in the client. The server's `?debug` parameter (fixed Oslo location) is not wired up here.

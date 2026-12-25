@@ -31,7 +31,7 @@ Endpoints in use:
 | Inventory | `GET /inventory`, `POST /inventory/set_equipped`, `PATCH /inventory_items/:id` |
 | Locations | `GET /dungeons/:id`, `POST /dungeons/:id/search`; `GET/POST` for `npcs` (buy, sell), `renewables` (collect_all), `runestones` (add_to_journal), `ley_lines` (capture), `base` |
 | Journal, compendium | `GET /journal/runestones`, `GET /compendium/{monsters,items,portraits}` |
-| Combat | `POST /battles`, `GET /battles/:id`, `POST /battles/:id/submit_action` (see combat.md) |
+| Combat | `POST /battles`, `GET /battles/:id`, `POST /battles/:id/actions` (see combat.md) |
 
 ## HP
 
