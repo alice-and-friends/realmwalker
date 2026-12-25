@@ -16,11 +16,13 @@ describe('UserService refresh', () => {
   let requests: Subject<User>[];
   let updates: string[];
   let logout: jasmine.Spy;
+  let respawns: Subject<User>[];
   let service: UserService;
 
   beforeEach(() => {
     requests = [];
     updates = [];
+    respawns = [];
     logout = jasmine.createSpy('logout').and.returnValue(of(undefined));
     const api = {
       me: () => {
@@ -29,6 +31,10 @@ describe('UserService refresh', () => {
         return request;
       },
       updatePreference: () => new Subject(),
+      respawn: () => {
+        respawns.push(new Subject());
+        return respawns[respawns.length - 1];
+      },
     };
     const analytics = {setUserId: () => {}};
     const auth = {logout, isAuthenticated$: of(true)};
@@ -177,6 +183,40 @@ describe('UserService refresh', () => {
 
     expect(service.activeUser?.xpLevelReport.xp).toBe(2);
     expect(requests.length).toBe(3);
+  });
+
+  it('respawns, and ignores refreshes from before that', () => {
+    login();
+    service.refresh();
+    service.respawn().subscribe();
+    service.refresh();
+    respawns[0].next({...user(100), dead: false});
+    expect(service.activeUser?.hp?.current).toBe(100);
+    expect(updates).toEqual(['received']);
+
+    respond(1, {...user(0), dead: true});
+    expect(service.activeUser?.dead).toBeFalse();
+    respond(2, {...user(100), dead: false}); // Asked after the respawn
+    expect(service.activeUser?.dead).toBeFalse();
+  });
+
+  it('passes on that respawning failed, also without an answer', fakeAsync(() => {
+    login();
+    const errors: any[] = [];
+    service.respawn().subscribe({error: error => errors.push(error)});
+    respawns[0].error('No');
+    service.respawn().subscribe({error: error => errors.push(error)});
+    tick(15_000);
+    expect(errors.length).toBe(2);
+    expect(service.activeUser?.hp?.current).toBe(50);
+  }));
+
+  it('does not bring back a user who logged out while respawning', () => {
+    login();
+    service.respawn().subscribe();
+    service.nullifyActiveUser();
+    respawns[0].next(user(100));
+    expect(service.activeUser).toBeUndefined();
   });
 
   it('anchors hp to when the response arrived, not to another user', () => {

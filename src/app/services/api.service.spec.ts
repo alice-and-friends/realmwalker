@@ -53,6 +53,17 @@ describe('ApiService', () => {
     expect(texts).toEqual(['One.', 'Two.', 'Three.']);
   });
 
+  it('respawns, and gives errors to the caller whole', () => {
+    const answers: any[] = [];
+    service.respawn().subscribe(user => answers.push(user.dead));
+    const {request} = http.expectOne(`${url}/users/me/respawn`);
+    expect(request.method).toBe('POST');
+    service.respawn().subscribe({error: error => answers.push(error.status)});
+    const [first, second] = http.match(`${url}/users/me/respawn`);
+    (second ?? first).flush({error: 'in_battle'}, {status: 409, statusText: 'Conflict'});
+    expect(answers).toEqual([409]);
+  });
+
   it('gives battle errors to the caller whole, without a toast', () => {
     const errors: HttpErrorResponse[] = [];
     service.startBattle('d').subscribe({error: error => errors.push(error)});

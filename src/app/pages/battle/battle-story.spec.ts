@@ -4,7 +4,7 @@ import {Subject} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
 import {PlayerAction} from "../../models/player-action";
 import {BattleStory, EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story";
-import {battleData, bleeding, fighters, flee, poison, potion, strike, turnData} from "./battle-test-data";
+import {battleData, bleeding, death, fighters, flee, poison, potion, strike, turnData} from "./battle-test-data";
 
 describe('BattleStory', () => {
   let loads: Subject<Battle>[];
@@ -473,6 +473,43 @@ describe('BattleStory', () => {
       answer();
       tick(EVENT_MS);
       expect(story.text).toBe('Two.');
+      finish();
+    }));
+  });
+
+  describe('the player\'s death', () => {
+    const lost = {status: 'completed', endReason: 'lost', death};
+    let deaths: number;
+
+    beforeEach(() => {
+      deaths = 0;
+      story.playerDied.subscribe(() => deaths++);
+    });
+
+    it('comes after the last event', fakeAsync(() => {
+      start();
+      story.play(move('unarmed_strike'));
+      answer({...turnData(), battle: battleData(lost)});
+      tick(2 * EVENT_MS);
+      expect(story.text).toBe('Three.');
+      expect(deaths).toBe(0);
+      tick(EVENT_MS);
+      expect(story.text).toBe('You were defeated.');
+      expect(deaths).toBe(1);
+      finish();
+    }));
+
+    it('can come with a victory, or be known when the battle is opened', fakeAsync(() => {
+      start({...lost, endReason: 'won'});
+      expect(story.text).toBe('You won.');
+      expect(deaths).toBe(1);
+      finish();
+    }));
+
+    it('is not reported without one', fakeAsync(() => {
+      start({status: 'completed', endReason: 'lost'}); // An API from before death
+      start({status: 'completed', endReason: 'won', death: null});
+      expect(deaths).toBe(0);
       finish();
     }));
   });

@@ -1,0 +1,5 @@
+// A full backpack must not push the button off the screen
+.items-lost {
+  max-height: 5.2em;
+  overflow-y: auto;
+}

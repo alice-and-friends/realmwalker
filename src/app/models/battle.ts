@@ -1,5 +1,6 @@
 import {BattleParticipant} from "./battle-participant";
 import {FLEE, PlayerAction} from "./player-action";
+import {Death} from "./user";
 
 export enum BattleStatus {
   Ongoing = 'ongoing',
@@ -23,6 +24,7 @@ export class Battle {
   opponent!: BattleParticipant | null // Null once its dungeon is gone
   availableActions!: PlayerAction[]
   log!: BattleLogTurn[]
+  death!: Death | null // The player died in this battle. They may have respawned since.
 
   constructor(data: any) {
     this.id = data.id
@@ -33,6 +35,7 @@ export class Battle {
     this.opponent = data.opponent ? new BattleParticipant(data.opponent) : null
     this.availableActions = (data.availableActions || []).map((action: any) => new PlayerAction(action))
     this.log = data.log || []
+    this.death = data.death ?? null
   }
 
   get ended(): boolean {

@@ -1,5 +1,5 @@
 import {Injectable} from "@angular/core";
-import {Subscription, timeout} from "rxjs";
+import {Subject, Subscription, timeout} from "rxjs";
 import {ApiService} from "../../services/api.service";
 import {Battle, BattleEndReason, BattleEvent, BattleLogTurn, BattleTurnResult} from "../../models/battle";
 import {BattleParticipant} from "../../models/battle-participant";
@@ -31,6 +31,7 @@ export class BattleStory {
   timerRuns: number[] = []; // A new number each time the 3 s start, empty without a timer. Restarts the progress bar.
   eventIndex = 0;
   tapsBlocked = false;
+  readonly playerDied = new Subject<void>(); // The story has ended with the player's death
 
   private battleId: string | undefined; // Undefined while closed
   private result: BattleTurnResult | undefined; // The turn being told
@@ -182,6 +183,7 @@ export class BattleStory {
     this.state = battle.ended ? 'ended' : 'choosing';
     this.updateEventTimer();
     this.blockTaps();
+    if (battle.ended && battle.death) this.playerDied.next();
   }
 
   private tell(result: BattleTurnResult) {

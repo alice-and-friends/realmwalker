@@ -73,8 +73,10 @@
   </div>
   <div *ngIf="data.battleResult.userDied" class="ion-margin-top">
     <p *ngIf="data.inventoryChanges?.amuletOfLifeConsumed === false" class="ion-no-margin">You were not wearing an amulet of life.</p>
-    <p class="ion-no-margin">You lost {{-data.xpLevelChange.xpDiff | number}} xp.</p>
+    <p *ngIf="data.inventoryChanges?.amuletUsed as amulet" class="ion-no-margin">Your {{amulet.toLowerCase()}} was used up.</p>
+    <p *ngIf="data.xpLevelChange.xpDiff < 0" class="ion-no-margin">You lost {{-data.xpLevelChange.xpDiff | number}} xp.</p>
     <p *ngIf="data.xpLevelChange.levelDiff < 0" class="ion-no-margin">You were demoted to level {{data.xpLevelChange.currentLevel | number}}.</p>
+    <p *ngIf="data.inventoryChanges?.itemsLost?.length" class="ion-no-margin items-lost">You lost {{itemsLost}}.</p>
   </div>
 
   <!-- FOOTER -->
@@ -89,7 +91,11 @@
   <ng-template #defeatFooter>
     <div class="ion-margin-top">
       <div *ngIf="data.battleResult.userDied; else userEscapedFooter">
-        <ion-button expand="block" fill="solid" color="dark" (click)="returnToMap()">Ok</ion-button>
+        <p *ngIf="error" class="ion-no-margin" role="alert">{{error}}</p>
+        <ion-button expand="block" fill="solid" color="dark" [disabled]="respawning" (click)="respawn()">
+          <ion-spinner *ngIf="respawning; else respawnCTA"></ion-spinner>
+          <ng-template #respawnCTA>Ok</ng-template>
+        </ion-button>
       </div>
       <ng-template #userEscapedFooter>
         <ion-button expand="block" fill="solid" color="dark" (click)="returnToMap()">Journey onwards</ion-button>

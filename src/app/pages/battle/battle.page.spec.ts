@@ -4,13 +4,14 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {of, Subject} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
 import {ApiService} from "../../services/api.service";
+import {DeathService} from "../../services/death.service";
 import {ModalService} from "../../services/modal.service";
 import {UserService} from "../../services/user.service";
 import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.component";
 import {BattleStatsComponent} from "./battle-stats/battle-stats.component";
 import {EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story";
-import {battleData, bleeding, poison, turnData} from "./battle-test-data";
-import {BattlePage} from './battle.page';
+import {battleData, bleeding, death, poison, turnData} from "./battle-test-data";
+import {BattlePage, DEATH_DIALOG_DELAY_MS} from './battle.page';
 
 describe('BattlePage', () => {
   let fixture: ComponentFixture<BattlePage>;
@@ -20,6 +21,8 @@ describe('BattlePage', () => {
   let router: jasmine.SpyObj<Router>;
   let userService: jasmine.SpyObj<UserService>;
   let modalService: jasmine.SpyObj<ModalService>;
+  let deathService: jasmine.SpyObj<DeathService>;
+  let stopDeathWatch: jasmine.Spy;
   let reducedMotion: boolean;
 
   beforeEach(() => {
@@ -32,6 +35,8 @@ describe('BattlePage', () => {
     router = jasmine.createSpyObj('Router', ['navigate']);
     userService = jasmine.createSpyObj('UserService', ['refresh']);
     modalService = jasmine.createSpyObj('ModalService', ['new', 'dismiss']);
+    stopDeathWatch = jasmine.createSpy();
+    deathService = jasmine.createSpyObj('DeathService', {watch: stopDeathWatch});
     TestBed.configureTestingModule({
       declarations: [BattlePage, BattleStatsComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -40,6 +45,7 @@ describe('BattlePage', () => {
         {provide: Router, useValue: router},
         {provide: UserService, useValue: userService},
         {provide: ModalService, useValue: modalService},
+        {provide: DeathService, useValue: deathService},
         {provide: ActivatedRoute, useValue: {snapshot: {paramMap: new Map([['id', 'battle-1']])}}},
       ],
     });
@@ -208,6 +214,31 @@ describe('BattlePage', () => {
       expect(modal.present).not.toHaveBeenCalled();
       expect(modalService.dismiss).toHaveBeenCalledTimes(1);
       expect(modal.remove).toHaveBeenCalled();
+    }));
+  });
+
+  describe('when the player died', () => {
+    const lost = {status: 'completed', endReason: 'lost', death};
+
+    it('asks for the user, then leaves the rest to the death dialog', fakeAsync(() => {
+      open(lost);
+      expect(text('[role=status]')).toBe('You were defeated.');
+      expect(userService.refresh).toHaveBeenCalledTimes(1);
+      expect(deathService.watch).not.toHaveBeenCalled();
+      tick(DEATH_DIALOG_DELAY_MS);
+      expect(deathService.watch).toHaveBeenCalledTimes(1);
+      expect(stopDeathWatch).not.toHaveBeenCalled();
+      page.ionViewWillLeave();
+      expect(stopDeathWatch).toHaveBeenCalledTimes(1);
+    }));
+
+    it('shows nothing here after leaving', fakeAsync(() => {
+      open(lost);
+      click('Back to the map');
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/home']);
+      page.ionViewWillLeave();
+      tick(DEATH_DIALOG_DELAY_MS);
+      expect(deathService.watch).not.toHaveBeenCalled();
     }));
   });
 });

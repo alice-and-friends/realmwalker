@@ -6,12 +6,13 @@ import {AnalyticsService} from "./analytics.service";
 import {Capacitor} from "@capacitor/core";
 import {environment as env} from "../../environments/environment";
 import {AuthService} from "@auth0/auth0-angular";
-import {finalize, firstValueFrom, Subject, timeout} from "rxjs";
+import {finalize, firstValueFrom, Observable, Subject, tap, timeout} from "rxjs";
 import {Browser} from "@capacitor/browser";
 import {hpAnchor} from "./hp-prediction";
 
 // Longer than the wait for a first GPS fix (RealmwalkerApiInterceptor)
 const REFRESH_TIMEOUT_MS = 30_000;
+const RESPAWN_TIMEOUT_MS = 15_000;
 
 @Injectable({
   providedIn: 'root'
@@ -163,6 +164,20 @@ export class UserService {
         this.userUpdates.next('failed');
       }
     });
+  }
+
+  // Brings a dead player back. Safe to try again after an error.
+  respawn(): Observable<User> {
+    const id = this.activeUser?.id;
+    return this.api.respawn().pipe(
+      timeout(RESPAWN_TIMEOUT_MS),
+      tap(user => {
+        if (!this.activeUser || this.activeUser.id !== id) return; // Logged out in the meantime
+        const previous = this.activeUser;
+        this.activeUser = user;
+        this.userReceived(this.lastRequest, previous); // Refreshes still on their way may say dead
+      }),
+    );
   }
 
   private userReceived(request: number, previous: User | undefined) {

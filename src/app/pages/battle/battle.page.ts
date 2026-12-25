@@ -1,10 +1,14 @@
 import {Component, OnDestroy} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 import {PlayerAction} from "../../models/player-action";
+import {DeathService} from "../../services/death.service";
 import {ModalService} from "../../services/modal.service";
 import {UserService} from "../../services/user.service";
 import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.component";
 import {BattleStory} from "./battle-story";
+
+// Time to read how the battle ended before the death dialog covers it
+export const DEATH_DIALOG_DELAY_MS = 1_500;
 
 @Component({
   selector: 'app-battle',
@@ -15,6 +19,8 @@ import {BattleStory} from "./battle-story";
 export class BattlePage implements OnDestroy {
   private logModal: HTMLIonModalElement | undefined;
   private openingLog = false;
+  private deathTimer: ReturnType<typeof setTimeout> | undefined;
+  private stopDeathWatch: (() => void) | undefined;
 
   constructor(
     public story: BattleStory,
@@ -22,7 +28,10 @@ export class BattlePage implements OnDestroy {
     private route: ActivatedRoute,
     private modalService: ModalService,
     private userService: UserService,
-  ) {}
+    private deathService: DeathService,
+  ) {
+    this.story.playerDied.subscribe(() => this.showDeath());
+  }
 
   // Ionic can keep a page alive after leaving it, so the battle runs only while the page is in front
   ionViewWillEnter() {
@@ -31,12 +40,14 @@ export class BattlePage implements OnDestroy {
 
   ionViewWillLeave() {
     this.story.close();
+    this.endDeathWatch();
     if (this.logModal) void this.modalService.dismiss();
     this.userService.refresh(); // The map shows HP and conditions
   }
 
   ngOnDestroy() {
     this.story.close();
+    this.endDeathWatch();
   }
 
   async openLog() {
@@ -67,6 +78,20 @@ export class BattlePage implements OnDestroy {
   goToMap() {
     if (this.story.tapsBlocked) return; // Meant for the story, which has just ended
     void this.router.navigate(['/home']);
+  }
+
+  // Asks the server, because this can be an old battle, and the player may have respawned since. If it doesn't answer,
+  // the map shows the dialog later.
+  private showDeath() {
+    this.endDeathWatch();
+    this.userService.refresh();
+    this.deathTimer = setTimeout(() => this.stopDeathWatch = this.deathService.watch(), DEATH_DIALOG_DELAY_MS);
+  }
+
+  private endDeathWatch() {
+    clearTimeout(this.deathTimer);
+    this.stopDeathWatch?.();
+    this.stopDeathWatch = undefined;
   }
 
   // Several potions share a key

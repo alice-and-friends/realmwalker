@@ -22,6 +22,15 @@ export interface ActiveCondition {
   expiresInSeconds: number | null; // Null if it never expires or its clock is paused (in battle)
   blocksRegeneration: boolean;
 }
+// What dying cost
+export interface Death {
+  xpLost: number;
+  levelBefore: number;
+  levelAfter: number;
+  itemsLost: { name: string, quantity: number }[];
+  amuletUsed: string | null; // Its name
+  diedAt: string;
+}
 export interface User {
   id: string;
   email: string;
@@ -36,5 +45,7 @@ export interface User {
   };
   hp?: Hp; // Missing when the API is older than this field
   conditions?: ActiveCondition[]; // As hp
+  dead?: boolean; // As hp. Until the player respawns. Never during a battle.
+  death?: Death | null; // Can be missing even when dead
   preferences: UserPreferences,
 }
