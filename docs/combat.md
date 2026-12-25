@@ -43,7 +43,7 @@ Rules worth knowing before changing it:
 
 | Request | Answer |
 |---|---|
-| `POST /v1/battles` `{ battle: { opponent_type: 'Dungeon', opponent_id } }` | `{ battleId }`, also for an ongoing battle against the same opponent. 409 `already_in_battle` with `battleId`. 422 `cannot_start` with `reason`: `player_down`, `opponent_down`, `opponent_defeated` or `opponent_expired` |
+| `POST /v1/battles` `{ battle: { opponent_type: 'Dungeon', opponent_id } }` | `{ battleId }`, also for an ongoing battle against the same opponent. 409 `already_in_battle` with the `battleId` of an ongoing battle against another opponent. 422 `cannot_start` with `reason`: `player_down`, `opponent_down`, `opponent_defeated` or `opponent_expired` |
 | `GET /v1/battles/:id` | `{ battle }` |
 | `POST /v1/battles/:id/actions` `{ action_intent: { action_type_key, inventory_item_id }, turn }` | `{ battle, events: [{ text, player: { hp, conditions }, opponent: { hp, conditions } }] }`. 409 `battle_ended` or `stale_turn` with `{ battle }`. 422 `invalid_move`. 404 if it isn't the player's battle |
 
