@@ -48,6 +48,6 @@ What a player sees, from a click-through in desktop Chrome on 2026-12-13 (API on
 - At startup the console logs a `GeolocationPositionError`. The first API requests go out before a position is known, so the interceptor warns "not able to get location" and sends them without a `Geolocation` header.
 - A level 14 monster (Awakened Book) sits a few hundred metres from a level 1 player. Part of the planned first-session and onboarding design work. Whether to add difficulty warnings is undecided.
 - The encounter modal shows no distance and no "too far away" state.
-- The character sheet shows no HP, conditions or ability scores. HP is new in the turn-based combat system and its design is still open, so showing it waits on that.
+- The character sheet shows HP, but no conditions or ability scores. Conditions show on the map header only.
 - Mapbox logs `Source layer "hillshade" does not exist on source "composite"` on load (custom style problem). The app also loads three Mapbox versions. Both belong to the Mapbox overhaul.
 - Zooming out is capped early (`minZoom` 10, and the map starts at 15.5), so you only see a small area of the 10 km you've been sent.

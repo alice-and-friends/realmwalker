@@ -118,4 +118,3 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - `minZoom` 10 and start zoom 15.5 show much less than the 10 km the server sends.
   - `map.service.ts` imports `mapbox-gl` as CommonJS, which Angular warns about on every build.
 - **Design the first-session experience and onboarding** (Alice, 2026-12-13). For example, a new level 1 player can spawn next to a level 14 monster. How to handle that is open: Alice hasn't decided whether difficulty warnings are wanted.
-- **Show HP on the character sheet** once the new combat system lands. HP is new in that system, and how HP works is still an open design question, so this waits on that.
