@@ -9,8 +9,8 @@ The client has a turn-based battle screen, `/battle/:id`. It talks to the battle
 ## Old system (removed from the client)
 
 - `DungeonModal` used to call `GET /dungeons/:id/analyze` (odds breakdown: assessment, base chance, modifiers) and `POST /dungeons/:id/battle` (one roll), then showed `BattleResultModal` with xp, loot and death results.
-- All of it is commented out in `api.service.ts`, `dungeon-modal.component.ts` and its HTML. `BattleResultModal`, `BattlePrediction` and `BattleResult` still exist but are unused. The backend still serves both endpoints.
-- `BattleResultModal` is worth reusing for the end of a turn-based fight (loot, xp, death and lost gear).
+- All of it is commented out in `api.service.ts`, `dungeon-modal.component.ts` and its HTML. `BattleResultModal` and `BattleResult` are used again, but only for death (see below). `BattlePrediction` still exists but is unused. The backend still serves both endpoints.
+- The parts of `BattleResultModal` for a victory and an escape are worth reusing for the end of a turn-based fight (loot, xp).
 
 ## The battle screen
 
@@ -39,6 +39,17 @@ Rules worth knowing before changing it:
 - **Leaving** stops everything, ignores late answers, and refreshes the user, so the map shows the new HP and conditions.
 - Text such as "You won." is a placeholder.
 
+## Death and respawning
+
+Alice wants to keep how death worked before the combat rework: the penalties are applied, a dialog tells the player, they acknowledge it, and they respawn with full HP (2026-12-25). It needs the API branch `wip/death-respawn`, whose `docs/death.md` has the rules. With an API that sends none of the new fields, nothing changes.
+
+- **Who is dead:** only the server decides (`dead` in `GET /v1/users/me`). 0 HP alone doesn't open the dialog.
+- **`DeathService`** (`services/death.service.ts`) shows the dialog, one at a time. `watch()` opens it now or as soon as a refresh says that the user is dead. The map watches while it's in front. `BattlePage` watches from 1.5 s after a battle that killed the player, so that "You were defeated." can be read first. A battle can be won and still kill the player.
+- **An old battle keeps its `death`** after the player has respawned. That's why `BattlePage` refreshes the user instead of showing `battle.death`.
+- **The dialog** is `BattleResultModal`. It leaves out what the death didn't cost. **Ok** respawns, and is the only way out: no backdrop, swipe, Escape or hardware back. It isn't in `ModalService`, because anyone who closes the latest modal there would close this one.
+- **After respawning**, or when a refresh shows the player alive, the dialog and all other modals close and the map opens. If respawning fails, the dialog stays open for another try, which is safe to repeat.
+- **Refreshes sent before the answer to a respawn are ignored** (`UserService.respawn`), because they may still say dead.
+
 ## API
 
 | Request | Answer |
@@ -46,8 +57,10 @@ Rules worth knowing before changing it:
 | `POST /v1/battles` `{ battle: { opponent_type: 'Dungeon', opponent_id } }` | `{ battleId }`, also for an ongoing battle against the same opponent. 409 `already_in_battle` with the `battleId` of an ongoing battle against another opponent. 422 `cannot_start` with `reason`: `player_down`, `opponent_down`, `opponent_defeated` or `opponent_expired` |
 | `GET /v1/battles/:id` | `{ battle }` |
 | `POST /v1/battles/:id/actions` `{ action_intent: { action_type_key, inventory_item_id }, turn }` | `{ battle, events: [{ text, player: { hp, conditions }, opponent: { hp, conditions } }] }`. 409 `battle_ended` or `stale_turn` with `{ battle }`. 422 `invalid_move`. 404 if it isn't the player's battle |
+| `POST /v1/users/me/respawn` | The user, as in `GET /v1/users/me`. Changes nothing for someone alive. 409 `in_battle` during a battle |
 
-- `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines }]`
+- `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines }]`, `death` (null if the player survived)
+- `death`, here and in `GET /v1/users/me` next to `dead`: `xpLost`, `levelBefore`, `levelAfter`, `itemsLost: [{ name, quantity }]`, `amuletUsed` (its name or null), `diedAt`
 - Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, turnsLeft }]`. The conditions have the other fields of `/users/me` too, but in battle only turns count. `opponent` is null once its dungeon is gone. Without an `icon`, the monster's icon comes from its name.
 - Action: `key`, `name`, `description`, `inventoryItemId`, `disabled`. Moves that aren't possible are left out or `disabled`. Fleeing is the action with key `flee`.
 - Monsters only use Unarmed Strike for now (Alice, 2026-12-25).
@@ -56,7 +69,7 @@ Rules worth knowing before changing it:
 
 Suggestions, not agreed work.
 
-1. **End of fight:** loot, xp, death and lost gear. `BattleResultModal` may be a start.
+1. **End of a won fight:** loot and xp. `BattleResultModal` may be a start. It also says "Defeat" when the player won but died.
 2. **Resume:** nothing sends the player back to an ongoing battle after a restart of the app, until they tap **Battle!** again.
 3. **The map after a win:** the defeated monster keeps its marker until the next `GET /v1/home`. In development that doesn't happen on its own (`mapRefreshRate` 0).
 4. **PvP:** needs polling or a push for the other player's turn.
