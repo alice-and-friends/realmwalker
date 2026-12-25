@@ -81,6 +81,11 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** The developer info box would cover the controls at the bottom of the battle screen, so it's left out there. */
+  get showDeveloperInfo(): boolean {
+    return !!this.userService.activeUser?.preferences?.developer && !/^\/battle(?:[/?#]|$)/.test(this.router.url);
+  }
+
   ngOnDestroy() {
     if (this.serverTimeSub) {
       this.serverTimeSub.unsubscribe();

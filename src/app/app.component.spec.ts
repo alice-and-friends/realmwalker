@@ -1,21 +1,58 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { AuthService } from '@auth0/auth0-angular';
+import { NEVER, of } from 'rxjs';
 
 import { AppComponent } from './app.component';
+import { AnalyticsService } from './services/analytics.service';
+import { ApiService } from './services/api.service';
+import { LocationService } from './services/location.service';
+import { UserService } from './services/user.service';
 
 describe('AppComponent', () => {
+  let fixture: ComponentFixture<AppComponent>;
+  let router: { url: string, events: typeof NEVER };
+  let preferences: { developer: boolean };
 
   beforeEach(async () => {
+    router = { url: '/home', events: NEVER };
+    preferences = { developer: true };
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        { provide: AnalyticsService, useValue: {} },
+        { provide: ApiService, useValue: { serverTime$: NEVER, clientTime$: NEVER, timeDifference: 0 } },
+        { provide: AuthService, useValue: { isLoading$: of(false) } },
+        { provide: LocationService, useValue: { latitude: 1, longitude: 2 } },
+        { provide: UserService, useValue: { activeUser: { preferences } } },
+        { provide: Router, useValue: router },
+      ],
     }).compileComponents();
+    fixture = TestBed.createComponent(AppComponent);
   });
+
+  function developerInfo(url: string): boolean {
+    router.url = url;
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent.includes('TimeDiff');
+  }
 
   it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('shows developers the info box, except in battles', () => {
+    expect(developerInfo('/home')).toBeTrue();
+    expect(developerInfo('/battle/12')).toBeFalse();
+    expect(developerInfo('/battle/12?from=map')).toBeFalse();
+    expect(developerInfo('/home')).toBeTrue();
+    expect(developerInfo('/battles')).toBeTrue();
+  });
+
+  it('does not show the info box to other players', () => {
+    preferences.developer = false;
+    expect(developerInfo('/home')).toBeFalse();
+  });
 });
