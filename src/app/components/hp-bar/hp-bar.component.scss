@@ -6,6 +6,20 @@
 .bar {
   position: relative;
   height: 12px;
+
+  &.compact {
+    height: 14px;
+  }
+
+  // The same height with and without conditions, so it doesn't jump
+  &.with-conditions {
+    height: 20px;
+  }
+}
+
+.track {
+  position: relative;
+  height: 100%;
   overflow: hidden;
   background: #3d0f10;
 }
@@ -20,19 +34,83 @@
   }
 }
 
+.numbers,
+.icons,
+.not-healing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  text-shadow: 0 0 2px #000;
+}
+
+.numbers {
+  justify-content: center;
+  font-weight: bold;
+}
+
+// Sizes as in condition-display.ts (iconsThatFit)
+.icons {
+  right: 50%;
+  gap: 4px;
+  padding-left: 6px;
+}
+
+.icon {
+  display: flex;
+}
+
+.not-healing {
+  left: auto;
+  padding-right: 6px;
+}
+
+ion-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  filter: brightness(0) invert(1); // White, also for icons with their own colour
+}
+
+// Hangs under the header, over the map. Touches go through to the map and its markers.
+.chips {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: var(--conditions-right, 0);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  pointer-events: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px 5px 8px;
+    border: 1px solid #595959;
+    border-radius: 16px;
+    background: #1e1e1e;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .time-left {
+    color: #a6a6a6;
+  }
+}
+
 // One line on a phone: wider than the padded box around it
 .regeneration {
   margin-inline: -3em;
   font-size: 12px;
   white-space: nowrap;
-}
-
-.numbers {
-  position: absolute;
-  inset: 0;
-  font-size: 9px;
-  line-height: 12px;
-  text-align: center;
-  color: #fff;
-  text-shadow: 0 0 2px #000;
 }

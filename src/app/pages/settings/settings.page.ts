@@ -5,7 +5,13 @@ import {Router} from "@angular/router";
 import {AnalyticsService} from "../../services/analytics.service";
 import {ModalService} from "../../services/modal.service";
 import {SoundAsset, SoundService} from "../../services/sound.service";
-import {DeviceSettingsService, MAP_TILT_OPTIONS, MapTilt} from "../../services/device-settings.service";
+import {
+  CONDITION_DISPLAY_OPTIONS,
+  ConditionDisplay,
+  DeviceSettingsService,
+  MAP_TILT_OPTIONS,
+  MapTilt,
+} from "../../services/device-settings.service";
 import {MapService} from "../../services/map.service";
 
 @Component({
@@ -18,6 +24,8 @@ export class SettingsPage {
   activeUser: User | undefined;
   mapTilt: MapTilt;
   mapTiltOptions = MAP_TILT_OPTIONS;
+  conditionDisplay: ConditionDisplay;
+  conditionDisplayOptions = CONDITION_DISPLAY_OPTIONS;
 
   constructor(
     public userService: UserService,
@@ -30,12 +38,19 @@ export class SettingsPage {
   ) {
     this.activeUser = userService.activeUser
     this.mapTilt = deviceSettings.mapTilt
+    this.conditionDisplay = deviceSettings.conditionDisplay
   }
 
   onMapTiltChange(event: any) {
     this.mapTilt = event.detail.value;
     this.deviceSettings.mapTilt = this.mapTilt;
     this.mapService.setPitch(this.deviceSettings.mapTiltDegrees);
+  }
+
+  // The map page reads the setting live
+  onConditionDisplayChange(event: any) {
+    this.conditionDisplay = event.detail.value;
+    this.deviceSettings.conditionDisplay = this.conditionDisplay;
   }
 
   onCheckboxChange(settingKey: string, event: any) {

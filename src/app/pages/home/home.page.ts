@@ -7,6 +7,7 @@ import {ApiService} from "../../services/api.service";
 import {LocationStatus, LocationType, RealmLocation} from "../../models/realm-location";
 import {DungeonModalComponent} from "./location-modal/dungeon-modal/dungeon-modal.component";
 import {UserService} from "../../services/user.service";
+import {DeviceSettingsService} from "../../services/device-settings.service";
 import {HpRefreshService} from "../../services/hp-refresh.service";
 import {Router} from "@angular/router"
 import {CharacterModalComponent} from "./character-modal/character-modal.component";
@@ -68,6 +69,7 @@ export class HomePage implements OnInit, OnDestroy {
     private modalService: ModalService,
     private viewContainerRef: ViewContainerRef,
     private hpRefresh: HpRefreshService,
+    public deviceSettings: DeviceSettingsService,
   ) {
     if (!userService.loggedIn) {
       console.error('Not logged in error on home page')

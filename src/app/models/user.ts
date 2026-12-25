@@ -13,6 +13,15 @@ export interface Hp {
   progress: number; // Fraction (0 to 1) towards the next point
   nextChangeInSeconds: number | null; // Until a condition next ticks or expires
 }
+// One per condition type active on the player (several sources are added up)
+export interface ActiveCondition {
+  key: string;
+  name: string;
+  harmful: boolean;
+  stacks: number;
+  expiresInSeconds: number | null; // Null if it never expires or its clock is paused (in battle)
+  blocksRegeneration: boolean;
+}
 export interface User {
   id: string;
   email: string;
@@ -26,5 +35,6 @@ export interface User {
     nextLevelProgress: number,
   };
   hp?: Hp; // Missing when the API is older than this field
+  conditions?: ActiveCondition[]; // As hp
   preferences: UserPreferences,
 }

@@ -1,0 +1,49 @@
+import {ActiveCondition} from "../models/user";
+import {formatTimeLeft, iconsThatFit, visibleConditions} from "./condition-display";
+
+function condition(values: Partial<ActiveCondition> = {}): ActiveCondition {
+  return {key: 'poison', name: 'Poisoned', harmful: true, stacks: 1, expiresInSeconds: 40, blocksRegeneration: false, ...values};
+}
+
+describe('condition display', () => {
+  it('formats the time left, rounded up', () => {
+    expect([0.2, 24, 58.5, 59.5, 60, 61, 120, 190].map(formatTimeLeft))
+      .toEqual(['1 s', '24 s', '59 s', '1 min', '1 min', '2 min', '2 min', '4 min']);
+  });
+
+  it('tolerates an API without conditions', () => {
+    expect(visibleConditions(undefined, 0)).toEqual([]);
+  });
+
+  it('shows stacks only above 1', () => {
+    expect(visibleConditions([condition(), condition({stacks: 2})], 0).map(({stacks}) => stacks)).toEqual([null, '×2']);
+  });
+
+  it('counts down from when the response arrived, and drops a condition at zero', () => {
+    const conditions = [condition(), condition({key: 'bleeding', expiresInSeconds: 90})];
+    expect(visibleConditions(conditions, 16_000).map(({timeLeft}) => timeLeft)).toEqual(['24 s', '2 min']);
+    expect(visibleConditions(conditions, 40_000).map(({key}) => key)).toEqual(['bleeding']);
+    expect(visibleConditions(conditions, -5_000).length).toBe(2);
+  });
+
+  it('keeps a condition without time left: permanent, or paused in battle', () => {
+    const [shown] = visibleConditions([condition({expiresInSeconds: null})], 3_600_000);
+    expect(shown.timeLeft).toBeNull();
+  });
+
+  it('has an icon for every known type, and a generic one for others', () => {
+    const icons = ['poison', 'bleeding', 'sundered', 'stunned', 'regeneration', 'new_type', 'constructor']
+      .map(key => visibleConditions([condition({key})], 0)[0].icon);
+    expect(new Set(icons.slice(0, 6)).size).toBe(6);
+    expect(icons[5]).toContain('unknown');
+    expect(icons[6]).toBe(icons[5]);
+  });
+
+  it('gives one place to the count when not all icons fit', () => {
+    expect(iconsThatFit(5, 390)).toBe(5); // 8 places
+    expect(iconsThatFit(8, 390)).toBe(8);
+    expect(iconsThatFit(9, 390)).toBe(7);
+    expect(iconsThatFit(1, 100)).toBe(1);
+    expect(iconsThatFit(4, 100)).toBe(0);
+  });
+});

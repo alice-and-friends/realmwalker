@@ -32,7 +32,11 @@
   <app-hp-bar
     *ngIf="userService.activeUser"
     [hp]="userService.activeUser.hp"
-    [anchoredAt]="userService.hpAnchoredAt">
+    [anchoredAt]="userService.hpAnchoredAt"
+    [conditions]="userService.activeUser.conditions"
+    [conditionsReceivedAt]="userService.activeUserReceivedAt"
+    [conditionDisplay]="deviceSettings.conditionDisplay"
+    [style.--conditions-right]="activeEvents.length ? '44px' : null">
   </app-hp-bar>
   <ion-progress-bar
     *ngIf="userService.activeUser"
