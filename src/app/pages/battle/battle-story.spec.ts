@@ -477,13 +477,13 @@ describe('BattleStory', () => {
     }));
   });
 
-  describe('the player\'s death', () => {
+  describe('its end', () => {
     const lost = {status: 'completed', endReason: 'lost', death};
-    let deaths: number;
+    let ends: boolean[]; // Whether the player died
 
     beforeEach(() => {
-      deaths = 0;
-      story.playerDied.subscribe(() => deaths++);
+      ends = [];
+      story.ended.subscribe(({playerDied}) => ends.push(playerDied));
     });
 
     it('comes after the last event', fakeAsync(() => {
@@ -492,24 +492,24 @@ describe('BattleStory', () => {
       answer({...turnData(), battle: battleData(lost)});
       tick(2 * EVENT_MS);
       expect(story.text).toBe('Three.');
-      expect(deaths).toBe(0);
+      expect(ends).toEqual([]);
       tick(EVENT_MS);
       expect(story.text).toBe('You were defeated.');
-      expect(deaths).toBe(1);
+      expect(ends).toEqual([true]);
       finish();
     }));
 
-    it('can come with a victory, or be known when the battle is opened', fakeAsync(() => {
+    it('can be a victory that killed the player, or be known when the battle is opened', fakeAsync(() => {
       start({...lost, endReason: 'won'});
       expect(story.text).toBe('You won.');
-      expect(deaths).toBe(1);
+      expect(ends).toEqual([true]);
       finish();
     }));
 
-    it('is not reported without one', fakeAsync(() => {
+    it('is no death without one', fakeAsync(() => {
       start({status: 'completed', endReason: 'lost'}); // An API from before death
       start({status: 'completed', endReason: 'won', death: null});
-      expect(deaths).toBe(0);
+      expect(ends).toEqual([false, false]);
       finish();
     }));
   });

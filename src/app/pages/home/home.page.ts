@@ -8,7 +8,6 @@ import {LocationStatus, LocationType, RealmLocation} from "../../models/realm-lo
 import {DungeonModalComponent} from "./location-modal/dungeon-modal/dungeon-modal.component";
 import {UserService} from "../../services/user.service";
 import {DeviceSettingsService} from "../../services/device-settings.service";
-import {DeathService} from "../../services/death.service";
 import {HpRefreshService} from "../../services/hp-refresh.service";
 import {Router} from "@angular/router"
 import {CharacterModalComponent} from "./character-modal/character-modal.component";
@@ -53,7 +52,6 @@ export class HomePage implements OnInit, OnDestroy {
   timer: any
   positionSubscription: Subscription | undefined
   private stopHpRefresh: (() => void) | undefined
-  private stopDeathWatch: (() => void) | undefined
 
   // Realm data
   activeEvents: RealmEvent[] = []
@@ -72,7 +70,6 @@ export class HomePage implements OnInit, OnDestroy {
     private viewContainerRef: ViewContainerRef,
     private hpRefresh: HpRefreshService,
     public deviceSettings: DeviceSettingsService,
-    private deathService: DeathService,
   ) {
     if (!userService.loggedIn) {
       console.error('Not logged in error on home page')
@@ -147,17 +144,14 @@ export class HomePage implements OnInit, OnDestroy {
   // Ionic keeps this page alive under others (e.g. a battle), so HP is only refreshed while it's in front
   ionViewWillEnter() {
     this.stopHpRefresh = this.hpRefresh.start();
-    this.stopDeathWatch = this.deathService.watch();
   }
 
   ionViewWillLeave() {
     this.stopHpRefresh?.();
-    this.stopDeathWatch?.();
   }
 
   ngOnDestroy(): void {
     this.stopHpRefresh?.();
-    this.stopDeathWatch?.();
     clearInterval(this.timer);
     this.positionSubscription?.unsubscribe();
     this.clearMarkers();

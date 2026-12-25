@@ -9,6 +9,7 @@ import {Browser} from "@capacitor/browser";
 import {environment as env} from "../environments/environment";
 import {NavigationEnd, Router} from "@angular/router";
 import {AnalyticsService} from "./services/analytics.service";
+import {DeathService} from "./services/death.service";
 
 @Component({
   selector: 'app-root',
@@ -20,6 +21,7 @@ export class AppComponent implements OnInit, OnDestroy {
   clientTime?: Date;
   private serverTimeSub?: Subscription;
   private clientTimeSub?: Subscription;
+  private stopDeathWatch?: () => void;
   callbackUri = `${env.auth0.appId}://${env.auth0.domain}/capacitor/${env.auth0.appId}/callback`;
 
   constructor(
@@ -29,10 +31,13 @@ export class AppComponent implements OnInit, OnDestroy {
     public location: LocationService,
     public userService: UserService,
     private ngZone: NgZone,
-    private router: Router
+    private router: Router,
+    private deathService: DeathService,
   ) {}
 
   async ngOnInit() {
+    this.stopDeathWatch = this.deathService.watch();
+
     // Time keeping
     this.serverTimeSub = this.api.serverTime$.subscribe(time => {
       this.serverTime = time;
@@ -87,6 +92,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.stopDeathWatch?.();
     if (this.serverTimeSub) {
       this.serverTimeSub.unsubscribe();
     }

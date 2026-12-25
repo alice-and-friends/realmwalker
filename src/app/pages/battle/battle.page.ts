@@ -20,7 +20,7 @@ export class BattlePage implements OnDestroy {
   private logModal: HTMLIonModalElement | undefined;
   private openingLog = false;
   private deathTimer: ReturnType<typeof setTimeout> | undefined;
-  private stopDeathWatch: (() => void) | undefined;
+  private releaseDeathDialog: (() => void) | undefined;
 
   constructor(
     public story: BattleStory,
@@ -30,24 +30,26 @@ export class BattlePage implements OnDestroy {
     private userService: UserService,
     private deathService: DeathService,
   ) {
-    this.story.playerDied.subscribe(() => this.showDeath());
+    this.story.ended.subscribe(({playerDied}) => this.onEnded(playerDied));
   }
 
   // Ionic can keep a page alive after leaving it, so the battle runs only while the page is in front
   ionViewWillEnter() {
+    this.allowDeathDialog();
+    this.releaseDeathDialog = this.deathService.hold(); // Until the story has been told
     this.story.open(this.route.snapshot.paramMap.get('id')!);
   }
 
   ionViewWillLeave() {
     this.story.close();
-    this.endDeathWatch();
+    this.allowDeathDialog();
     if (this.logModal) void this.modalService.dismiss();
     this.userService.refresh(); // The map shows HP and conditions
   }
 
   ngOnDestroy() {
     this.story.close();
-    this.endDeathWatch();
+    this.allowDeathDialog();
   }
 
   async openLog() {
@@ -80,18 +82,18 @@ export class BattlePage implements OnDestroy {
     void this.router.navigate(['/home']);
   }
 
-  // Asks the server, because this can be an old battle, and the player may have respawned since. If it doesn't answer,
-  // the map shows the dialog later.
-  private showDeath() {
-    this.endDeathWatch();
-    this.userService.refresh();
-    this.deathTimer = setTimeout(() => this.stopDeathWatch = this.deathService.watch(), DEATH_DIALOG_DELAY_MS);
+  // Asks the server about a death, because this can be an old battle, and the player may have respawned since. If it
+  // doesn't answer, the map shows the dialog later.
+  private onEnded(playerDied: boolean) {
+    if (playerDied) this.userService.refresh();
+    clearTimeout(this.deathTimer);
+    this.deathTimer = setTimeout(() => this.allowDeathDialog(), DEATH_DIALOG_DELAY_MS);
   }
 
-  private endDeathWatch() {
+  private allowDeathDialog() {
     clearTimeout(this.deathTimer);
-    this.stopDeathWatch?.();
-    this.stopDeathWatch = undefined;
+    this.releaseDeathDialog?.();
+    this.releaseDeathDialog = undefined;
   }
 
   // Several potions share a key

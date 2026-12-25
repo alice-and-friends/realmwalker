@@ -12,12 +12,17 @@ import {UserService} from "./user.service";
 // Above modals (100) and page navigation (0)
 const BACK_BUTTON_PRIORITY = 110;
 
-// Shows the death dialog while the active user is dead. The only way out of it is to respawn.
+const OVERLAYS = ['ion-modal', 'ion-alert', 'ion-popover', 'ion-action-sheet'];
+const OVERLAY_OPENED = ['ionModalDidPresent', 'ionAlertDidPresent', 'ionPopoverDidPresent', 'ionActionSheetDidPresent'];
+
+// Shows the death dialog while the active user is dead, on any page and instead of whatever is open there. The only
+// way out of it is to respawn.
 @Injectable({
   providedIn: 'root'
 })
 export class DeathService {
   private showing = false; // From before the dialog is created until it is gone, so there is only one
+  private holds = new Set<object>();
 
   constructor(
     private userService: UserService,
@@ -30,9 +35,22 @@ export class DeathService {
   // Opens the dialog now or as soon as the user turns out to be dead. Returns the function that stops watching, which
   // leaves an open dialog open.
   watch(): () => void {
-    const updates = this.userService.userUpdates$.subscribe(() => this.check());
+    const subscription = this.userService.userUpdates$.subscribe(() => this.check());
+    subscription.add(this.userService.deaths$.subscribe(() => {
+      this.holds.clear(); // The player tried to go on, so there is nothing left to wait for
+      this.check();
+    }));
     this.check();
-    return () => updates.unsubscribe();
+    return () => subscription.unsubscribe();
+  }
+
+  // Keeps the dialog back, for a page that has yet to tell how the player died. Returns the function that lets it open.
+  hold(): () => void {
+    const hold = {};
+    this.holds.add(hold);
+    return () => {
+      if (this.holds.delete(hold)) this.check();
+    };
   }
 
   private get dead(): boolean {
@@ -40,7 +58,7 @@ export class DeathService {
   }
 
   private check() {
-    if (this.dead && !this.showing) void this.show();
+    if (this.dead && !this.showing && !this.holds.size) void this.show();
   }
 
   private async show() {
@@ -58,7 +76,12 @@ export class DeathService {
         modal.remove();
         return;
       }
-      await this.presentUntilAlive(modal);
+      const stopClosing = this.closeOthers(modal);
+      try {
+        await this.presentUntilAlive(modal);
+      } finally {
+        stopClosing();
+      }
       await this.modalService.dismissAll();
       await this.router.navigate(['/home']);
     } catch (error) {
@@ -66,6 +89,19 @@ export class DeathService {
     } finally {
       this.showing = false;
     }
+  }
+
+  // Closes everything that is open, and what was about to open. Returns the function that stops that. The dialog doesn't
+  // wait for it, so nothing that fails to close can keep it from opening.
+  private closeOthers(dialog: HTMLElement): () => void {
+    const close = (overlay: any) => {
+      if (overlay === dialog) return;
+      Promise.resolve(overlay.dismiss?.()).catch(error => console.error('Could not close', overlay, error));
+    };
+    const onOpened = (event: Event) => close(event.target);
+    OVERLAY_OPENED.forEach(name => document.addEventListener(name, onOpened));
+    document.querySelectorAll(OVERLAYS.join()).forEach(close);
+    return () => OVERLAY_OPENED.forEach(name => document.removeEventListener(name, onOpened));
   }
 
   private async presentUntilAlive(modal: HTMLIonModalElement) {

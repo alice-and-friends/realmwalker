@@ -31,7 +31,7 @@ export class BattleStory {
   timerRuns: number[] = []; // A new number each time the 3 s start, empty without a timer. Restarts the progress bar.
   eventIndex = 0;
   tapsBlocked = false;
-  readonly playerDied = new Subject<void>(); // The story has ended with the player's death
+  readonly ended = new Subject<{ playerDied: boolean }>(); // The whole battle has been told, or can't be opened
 
   private battleId: string | undefined; // Undefined while closed
   private result: BattleTurnResult | undefined; // The turn being told
@@ -143,6 +143,7 @@ export class BattleStory {
         // Not this player's battle, for example. Trying again won't help.
         this.battle = this.player = this.opponent = undefined;
         this.state = 'ended';
+        this.ended.next({playerDied: false});
       },
     });
   }
@@ -183,7 +184,7 @@ export class BattleStory {
     this.state = battle.ended ? 'ended' : 'choosing';
     this.updateEventTimer();
     this.blockTaps();
-    if (battle.ended && battle.death) this.playerDied.next();
+    if (battle.ended) this.ended.next({playerDied: !!battle.death});
   }
 
   private tell(result: BattleTurnResult) {

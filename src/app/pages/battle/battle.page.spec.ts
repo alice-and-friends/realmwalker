@@ -22,7 +22,7 @@ describe('BattlePage', () => {
   let userService: jasmine.SpyObj<UserService>;
   let modalService: jasmine.SpyObj<ModalService>;
   let deathService: jasmine.SpyObj<DeathService>;
-  let stopDeathWatch: jasmine.Spy;
+  let release: jasmine.Spy;
   let reducedMotion: boolean;
 
   beforeEach(() => {
@@ -35,8 +35,8 @@ describe('BattlePage', () => {
     router = jasmine.createSpyObj('Router', ['navigate']);
     userService = jasmine.createSpyObj('UserService', ['refresh']);
     modalService = jasmine.createSpyObj('ModalService', ['new', 'dismiss']);
-    stopDeathWatch = jasmine.createSpy();
-    deathService = jasmine.createSpyObj('DeathService', {watch: stopDeathWatch});
+    release = jasmine.createSpy();
+    deathService = jasmine.createSpyObj('DeathService', {hold: release});
     TestBed.configureTestingModule({
       declarations: [BattlePage, BattleStatsComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -217,28 +217,36 @@ describe('BattlePage', () => {
     }));
   });
 
-  describe('when the player died', () => {
+  describe('holds back the death dialog', () => {
     const lost = {status: 'completed', endReason: 'lost', death};
 
-    it('asks for the user, then leaves the rest to the death dialog', fakeAsync(() => {
+    it('until the end has been read, and asks for the user', fakeAsync(() => {
       open(lost);
       expect(text('[role=status]')).toBe('You were defeated.');
       expect(userService.refresh).toHaveBeenCalledTimes(1);
-      expect(deathService.watch).not.toHaveBeenCalled();
-      tick(DEATH_DIALOG_DELAY_MS);
-      expect(deathService.watch).toHaveBeenCalledTimes(1);
-      expect(stopDeathWatch).not.toHaveBeenCalled();
+      expect(deathService.hold).toHaveBeenCalledTimes(1);
+      tick(DEATH_DIALOG_DELAY_MS - TAP_GUARD_MS - 1);
+      expect(release).not.toHaveBeenCalled();
+      tick(1);
+      expect(release).toHaveBeenCalledTimes(1);
       page.ionViewWillLeave();
-      expect(stopDeathWatch).toHaveBeenCalledTimes(1);
+      expect(release).toHaveBeenCalledTimes(1);
     }));
 
-    it('shows nothing here after leaving', fakeAsync(() => {
-      open(lost);
-      click('Back to the map');
-      expect(router.navigate).toHaveBeenCalledOnceWith(['/home']);
+    it('during the battle, but not after leaving', fakeAsync(() => {
+      open();
+      tick(60_000);
+      expect(release).not.toHaveBeenCalled();
       page.ionViewWillLeave();
+      expect(release).toHaveBeenCalledTimes(1);
+    }));
+
+    it('not for long when this battle killed nobody', fakeAsync(() => {
+      open({status: 'completed', endReason: 'won'});
       tick(DEATH_DIALOG_DELAY_MS);
-      expect(deathService.watch).not.toHaveBeenCalled();
+      expect(userService.refresh).not.toHaveBeenCalled();
+      expect(release).toHaveBeenCalledTimes(1);
+      page.ngOnDestroy();
     }));
   });
 });

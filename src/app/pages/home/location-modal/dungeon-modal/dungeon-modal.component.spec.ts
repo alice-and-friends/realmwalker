@@ -46,6 +46,13 @@ describe('DungeonModalComponent', () => {
     expect(modalService.dismiss).not.toHaveBeenCalled();
   });
 
+  it('leaves a dead player to the death dialog', () => {
+    refuse(409, {error: 'player_dead', death: null});
+    expect(modal.loading || modal.loadingBattle).toBeFalse();
+    expect(notifications.presentToast).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
   it('ignores a late answer after closing', () => {
     const answer = new Subject();
     api.startBattle.and.returnValue(answer);

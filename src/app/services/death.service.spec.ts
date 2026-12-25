@@ -4,6 +4,7 @@ import {DeathService} from "./death.service";
 
 describe('DeathService', () => {
   let updates: Subject<'received' | 'failed'>;
+  let deaths: Subject<void>;
   let userService: any;
   let modals: any[];
   let created: Subject<void> | undefined; // Set to hold back create()
@@ -14,7 +15,8 @@ describe('DeathService', () => {
 
   beforeEach(() => {
     updates = new Subject();
-    userService = {userUpdates$: updates, activeUser: {dead: false}};
+    deaths = new Subject();
+    userService = {userUpdates$: updates, deaths$: deaths, activeUser: {dead: false}};
     modals = [];
     calls = [];
     created = undefined;
@@ -53,6 +55,7 @@ describe('DeathService', () => {
     expect(modals[0].present).toHaveBeenCalledTimes(1);
     expect(options.backdropDismiss).toBeFalse();
     expect(options.canDismiss).toBeFalse();
+    receive({dead: false}); // Leaves no listeners behind
   }));
 
   it('opens when a refresh shows a death, once', fakeAsync(() => {
@@ -64,6 +67,7 @@ describe('DeathService', () => {
     receive({dead: true});
     expect(modals.length).toBe(1);
     expect(modals[0].dismiss).not.toHaveBeenCalled();
+    receive({dead: false}); // Leaves no listeners behind
     stop();
   }));
 
@@ -76,6 +80,7 @@ describe('DeathService', () => {
     expect(backButton.unsubscribe).toHaveBeenCalledTimes(1);
     receive({dead: true});
     expect(modals.length).toBe(2);
+    receive({dead: false}); // Leaves no listeners behind
   }));
 
   it('closes also after the page that opened it has gone', fakeAsync(() => {
@@ -99,6 +104,74 @@ describe('DeathService', () => {
     expect(modals[0].remove).toHaveBeenCalledTimes(1);
     expect(calls).toEqual([]);
   }));
+
+  describe('with other things open', () => {
+    let overlays: any[];
+
+    function overlay(tag: string) {
+      const element: any = document.createElement(tag);
+      Object.defineProperty(element, 'dismiss', {value: jasmine.createSpy(tag).and.resolveTo(true)}); // Read-only in Ionic
+      document.body.append(element);
+      overlays.push(element);
+      return element;
+    }
+
+    beforeEach(() => overlays = []);
+    afterEach(() => overlays.forEach(element => element.remove()));
+
+    it('closes them, whether or not that works', fakeAsync(() => {
+      spyOn(console, 'error');
+      ['ion-modal', 'ion-alert', 'ion-popover', 'ion-action-sheet'].forEach(overlay);
+      overlays[0].dismiss.and.rejectWith('No');
+      overlays[1].dismiss.and.returnValue(new Promise(() => {}));
+      service.watch();
+      expect(overlays[0].dismiss).not.toHaveBeenCalled();
+      receive({dead: true});
+      overlays.forEach(({dismiss}) => expect(dismiss).toHaveBeenCalledTimes(1));
+      expect(modals[0].present).toHaveBeenCalledTimes(1);
+      receive({dead: false}); // Leaves no listeners behind
+    }));
+
+    it('closes what opens late, until the player is alive', fakeAsync(() => {
+      service.watch();
+      receive({dead: true});
+      const late = overlay('ion-modal');
+      late.dispatchEvent(new Event('ionModalDidPresent', {bubbles: true}));
+      expect(late.dismiss).toHaveBeenCalledTimes(1);
+      receive({dead: false});
+      late.dispatchEvent(new Event('ionModalDidPresent', {bubbles: true}));
+      expect(late.dismiss).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  describe('held back', () => {
+    it('opens once every hold is gone', fakeAsync(() => {
+      service.watch();
+      const releases = [service.hold(), service.hold()];
+      receive({dead: true});
+      releases[0]();
+      releases[0]();
+      flushMicrotasks();
+      expect(modals.length).toBe(0);
+      releases[1]();
+      flushMicrotasks();
+      expect(modals.length).toBe(1);
+      receive({dead: false}); // Leaves no listeners behind
+    }));
+
+    it('opens at once, and once, when requests are refused', fakeAsync(() => {
+      service.watch();
+      const release = service.hold();
+      receive({dead: true});
+      deaths.next();
+      deaths.next();
+      flushMicrotasks();
+      release();
+      flushMicrotasks();
+      expect(modals.length).toBe(1);
+      receive({dead: false}); // Leaves no listeners behind
+    }));
+  });
 
   it('does nothing with an API that knows no death', fakeAsync(() => {
     service.watch();

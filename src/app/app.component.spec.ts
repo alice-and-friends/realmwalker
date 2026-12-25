@@ -7,6 +7,7 @@ import { NEVER, of } from 'rxjs';
 import { AppComponent } from './app.component';
 import { AnalyticsService } from './services/analytics.service';
 import { ApiService } from './services/api.service';
+import { DeathService } from './services/death.service';
 import { LocationService } from './services/location.service';
 import { UserService } from './services/user.service';
 
@@ -14,10 +15,12 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let router: { url: string, events: typeof NEVER };
   let preferences: { developer: boolean };
+  let stopDeathWatch: jasmine.Spy;
 
   beforeEach(async () => {
     router = { url: '/home', events: NEVER };
     preferences = { developer: true };
+    stopDeathWatch = jasmine.createSpy();
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -28,6 +31,7 @@ describe('AppComponent', () => {
         { provide: LocationService, useValue: { latitude: 1, longitude: 2 } },
         { provide: UserService, useValue: { activeUser: { preferences } } },
         { provide: Router, useValue: router },
+        { provide: DeathService, useValue: { watch: () => stopDeathWatch } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(AppComponent);
@@ -41,6 +45,15 @@ describe('AppComponent', () => {
 
   it('should create the app', () => {
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('watches for the death of the player on every page', () => {
+    const watch = spyOn(TestBed.inject(DeathService), 'watch').and.callThrough();
+    fixture.detectChanges();
+    expect(watch).toHaveBeenCalledTimes(1);
+    expect(stopDeathWatch).not.toHaveBeenCalled();
+    fixture.destroy();
+    expect(stopDeathWatch).toHaveBeenCalledTimes(1);
   });
 
   it('shows developers the info box, except in battles', () => {

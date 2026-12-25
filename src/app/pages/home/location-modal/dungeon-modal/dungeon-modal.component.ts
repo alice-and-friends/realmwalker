@@ -4,6 +4,7 @@ import {Subscription} from "rxjs";
 import {Dungeon} from "../../../../models/dungeon";
 // import {BattlePrediction} from "../../../../models/battle-prediction";
 // import {BattleResultModalComponent} from "./battle-result-modal/battle-result-modal.component";
+import {isPlayerDead} from "../../../../services/http-context";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 
 // Why the server didn't start a battle
@@ -56,6 +57,7 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
           if (error.status === 409 && error.error?.battleId) return this.openBattle(error.error.battleId);
 
           this.loading = this.loadingBattle = false
+          if (isPlayerDead(error)) return
           const message = error.status === 422
             ? CANNOT_START[error.error?.reason] ?? 'You can\'t start this battle right now.'
             : 'Could not start the battle. Try again.'

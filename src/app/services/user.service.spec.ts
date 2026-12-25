@@ -1,6 +1,6 @@
 import {fakeAsync, tick} from "@angular/core/testing";
 import {of, Subject} from "rxjs";
-import {User} from "../models/user";
+import {Death, User} from "../models/user";
 import {UserService} from "./user.service";
 
 function user(current: number, id = 'jane'): User {
@@ -198,6 +198,52 @@ describe('UserService refresh', () => {
     expect(service.activeUser?.dead).toBeFalse();
     respond(2, {...user(100), dead: false}); // Asked after the respawn
     expect(service.activeUser?.dead).toBeFalse();
+  });
+
+  describe('told by a refused request that the player is dead', () => {
+    const death = {xpLost: 5} as Death;
+    let deaths: number;
+
+    beforeEach(() => {
+      deaths = 0;
+      service.deaths$.subscribe(() => deaths++);
+    });
+
+    it('believes it over refreshes from before that', () => {
+      login();
+      service.refresh();
+      service.playerDied(death, service.life);
+      expect(service.activeUser?.dead).toBeTrue();
+      expect(service.activeUser?.death).toBe(death);
+      expect(service.activeUser?.hp).toEqual({current: 0, max: 100, regenPerHour: 0, progress: 0, nextChangeInSeconds: null});
+      expect(updates).toEqual(['received']);
+      expect(deaths).toBe(1);
+
+      respond(1, user(1));
+      expect(service.activeUser?.dead).toBeTrue();
+    });
+
+    it('keeps the summary it has if none comes along', () => {
+      login();
+      service.activeUser!.death = death;
+      service.playerDied(undefined, service.life);
+      expect(service.activeUser?.death).toBe(death);
+    });
+
+    it('ignores it when the player has respawned or logged out since that request', () => {
+      login();
+      const life = service.life;
+      service.respawn().subscribe();
+      respawns[0].next({...user(100), dead: false});
+      service.playerDied(death, life);
+      expect(service.activeUser?.dead).toBeFalse();
+
+      const nextLife = service.life;
+      service.nullifyActiveUser();
+      service.playerDied(death, nextLife);
+      expect(service.activeUser).toBeUndefined();
+      expect(deaths).toBe(0);
+    });
   });
 
   it('passes on that respawning failed, also without an answer', fakeAsync(() => {

@@ -5,6 +5,7 @@ import {environment as env} from "../../environments/environment";
 import {PlayerAction} from "../models/player-action";
 import {battleData, turnData} from "../pages/battle/battle-test-data";
 import {ApiService} from './api.service';
+import {isPlayerDead} from "./http-context";
 import {LocationService} from "./location.service";
 import {NotificationService} from "./notification.service";
 import {RealmwalkerApiInterceptor} from "./realmwalker-api-interceptor.service";
@@ -13,17 +14,19 @@ import {UserService} from "./user.service";
 describe('ApiService', () => {
   let service: ApiService;
   let http: HttpTestingController;
+  let userService: any;
   let notifications: jasmine.SpyObj<NotificationService>;
   const url = env.realmwalkerApi.host + '/v1';
 
   beforeEach(() => {
     spyOn(console, 'error');
     notifications = jasmine.createSpyObj('NotificationService', ['presentToast']);
+    userService = {life: 7, playerDied: jasmine.createSpy('playerDied')};
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         {provide: NotificationService, useValue: notifications},
-        {provide: UserService, useValue: {}},
+        {provide: UserService, useValue: userService},
         {provide: LocationService, useValue: {latitude: 1, longitude: 2}},
         {provide: HTTP_INTERCEPTORS, useClass: RealmwalkerApiInterceptor, multi: true},
       ],
@@ -73,6 +76,33 @@ describe('ApiService', () => {
     expect(errors.map(({status}) => status)).toEqual([409, 500]);
     expect(errors[0].error.battleId).toBe('b');
     expect(notifications.presentToast).not.toHaveBeenCalled();
+  });
+
+  it('reports a dead player from any request, without a toast or success', () => {
+    const success = jasmine.createSpy('success');
+    const errors: any[] = [];
+    const death = {xpLost: 3};
+    service.collectRenewableItems('r').subscribe({next: success, error: error => errors.push(error)});
+    const collect = http.expectOne(`${url}/renewables/r/collect_all`);
+    userService.life = 8; // Respawned since the request
+    collect.flush({error: 'player_dead', death}, {status: 409, statusText: 'Conflict'});
+    expect(userService.playerDied).toHaveBeenCalledOnceWith(death, 7);
+
+    service.startBattle('d').subscribe({next: success, error: error => errors.push(error)});
+    http.expectOne(`${url}/battles`).flush({error: 'player_dead', death: null}, {status: 409, statusText: 'Conflict'});
+    expect(userService.playerDied).toHaveBeenCalledWith(null, 8);
+    expect(errors.length).toBe(2);
+    expect(isPlayerDead(errors[1])).toBeTrue();
+    expect(success).not.toHaveBeenCalled();
+    expect(notifications.presentToast).not.toHaveBeenCalled();
+  });
+
+  it('takes other conflicts for what they are', () => {
+    service.startBattle('d').subscribe({error: () => {}});
+    http.expectOne(`${url}/battles`).flush({error: 'already_in_battle'}, {status: 409, statusText: 'Conflict'});
+    service.collectRenewableItems('r').subscribe({error: () => {}});
+    http.expectOne(`${url}/renewables/r/collect_all`).flush(null, {status: 409, statusText: 'Conflict'});
+    expect(userService.playerDied).not.toHaveBeenCalled();
   });
 
   it('still shows a toast for other requests', () => {
