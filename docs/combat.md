@@ -61,3 +61,4 @@ Suggestions, not agreed work.
 3. **The map after a win:** the defeated monster keeps its marker until the next `GET /v1/home`. In development that doesn't happen on its own (`mapRefreshRate` 0).
 4. **PvP:** needs polling or a push for the other player's turn.
 5. `models/battle-turn.ts` is unused since this screen. It stays for now because Alice has uncommitted changes in it.
+6. **Background variants:** Alice wants to try a few different ones later, maybe following the moon cycle, since some events depend on it (2026-12-25). The background is only CSS: `.scene`, `.mountains` and `.ground` in `battle.page.scss`. To settle first: the server's "Full moon" event is the 13th to the 15th of each calendar month (`Event::FULL_MOON`), not the real moon. A moon drawn from the real phase would often not match the event. The battle API sends no events, but `GET /v1/home` sends the active ones (`events.active`), including "Night time".
