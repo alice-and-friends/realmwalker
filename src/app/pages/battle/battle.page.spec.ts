@@ -31,7 +31,7 @@ describe('BattlePage', () => {
     api.submitBattleAction.and.returnValue(answer);
     router = jasmine.createSpyObj('Router', ['navigate']);
     userService = jasmine.createSpyObj('UserService', ['refresh']);
-    modalService = jasmine.createSpyObj('ModalService', ['new']);
+    modalService = jasmine.createSpyObj('ModalService', ['new', 'dismiss']);
     TestBed.configureTestingModule({
       declarations: [BattlePage, BattleStatsComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -150,15 +150,17 @@ describe('BattlePage', () => {
   }));
 
   describe('the log', () => {
-    let dismissed: () => void;
+    let dismissed: (() => void) | undefined;
     let modal: any;
 
     beforeEach(() => {
+      dismissed = undefined;
       modal = {
         present: jasmine.createSpy('present').and.resolveTo(),
         onDidDismiss: () => new Promise<void>(resolve => dismissed = resolve),
-        dismiss: jasmine.createSpy('dismiss').and.callFake(async () => dismissed()),
+        remove: jasmine.createSpy('remove'),
       };
+      modalService.dismiss.and.callFake(async () => dismissed?.());
       modalService.new.and.resolveTo(modal);
     });
 
@@ -176,7 +178,7 @@ describe('BattlePage', () => {
       tick(60_000);
       expect(page.story.text).toBe('One.');
 
-      dismissed();
+      dismissed!();
       tick(EVENT_MS);
       expect(page.story.text).toBe('Two.');
       page.ngOnDestroy();
@@ -187,7 +189,7 @@ describe('BattlePage', () => {
       click('Log');
       flushMicrotasks();
       page.ionViewWillLeave();
-      expect(modal.dismiss).toHaveBeenCalled();
+      expect(modalService.dismiss).toHaveBeenCalledTimes(1);
     }));
 
     it('does not open after leaving', fakeAsync(() => {
@@ -196,6 +198,8 @@ describe('BattlePage', () => {
       page.ionViewWillLeave();
       flushMicrotasks();
       expect(modal.present).not.toHaveBeenCalled();
+      expect(modalService.dismiss).toHaveBeenCalledTimes(1);
+      expect(modal.remove).toHaveBeenCalled();
     }));
   });
 });

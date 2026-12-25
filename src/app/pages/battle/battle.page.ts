@@ -31,7 +31,7 @@ export class BattlePage implements OnDestroy {
 
   ionViewWillLeave() {
     this.story.close();
-    void this.logModal?.dismiss();
+    if (this.logModal) void this.modalService.dismiss();
     this.userService.refresh(); // The map shows HP and conditions
   }
 
@@ -49,7 +49,11 @@ export class BattlePage implements OnDestroy {
         cssClass: 'fullscreen-modal',
         componentProps: {log: this.story.log},
       });
-      if (!this.story.isOpen) return; // Left in the meantime
+      if (!this.story.isOpen) { // Left in the meantime
+        await this.modalService.dismiss(); // Off the list of modals. Never presented, so it needs removing too.
+        modal.remove();
+        return;
+      }
       this.logModal = modal;
       await modal.present();
       await modal.onDidDismiss();
