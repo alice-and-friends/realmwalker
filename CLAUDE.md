@@ -91,6 +91,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 ## Gotchas
 
 - **The battle screen needs the battle API, which isn't merged yet (2026-12-25).** See [docs/combat.md](docs/combat.md).
+- **Angular 21 defaults to zoneless change detection, but this app still relies on Zone.js.** `main.ts` passes `provideZoneChangeDetection()` and `src/test.ts` does the same for the unit tests. Any other bootstrap, such as a local test entry point with stubbed login, must pass it too: `bootstrapModule(Module, {applicationProviders: [provideZoneChangeDetection()]})`. Without it, modals open empty, views stop updating and the console fills with NG0100 errors (seen on 2026-12-26).
 - `environment.ts` sets `mapRefreshRate: 0`, so in development the map never refreshes on a timer. Markers reload only when the map comes to the front (start, or back from another page such as a battle) and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
 - Two independent location sources run at once: `LocationService` (Capacitor, sent to the server) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree.
 - There is no debug or fake location in the client. The server's `?debug` parameter (fixed Oslo location) is not wired up here.
