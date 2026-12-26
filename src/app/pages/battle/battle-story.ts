@@ -1,7 +1,7 @@
 import {Injectable} from "@angular/core";
 import {Subject, Subscription, timeout} from "rxjs";
 import {ApiService} from "../../services/api.service";
-import {Battle, BattleEndReason, BattleEvent, BattleLogTurn, BattleTurnResult} from "../../models/battle";
+import {Battle, BattleEvent, BattleLogTurn, BattleTurnResult} from "../../models/battle";
 import {BattleParticipant} from "../../models/battle-participant";
 import {FLEE, PlayerAction} from "../../models/player-action";
 
@@ -13,12 +13,6 @@ export const TAP_GUARD_MS = 300;
 
 // loading -> choosing -> waiting -> telling -> choosing or ended. A request without an answer leads to failed.
 export type StoryState = 'loading' | 'choosing' | 'waiting' | 'failed' | 'telling' | 'ended';
-
-const END_TEXTS: Partial<Record<BattleEndReason, string>> = {
-  won: 'You won.',
-  lost: 'You were defeated.',
-  fled: 'You got away.',
-};
 
 // Runs a battle for BattlePage: sends the player's moves, and tells what happened one event at a time
 @Injectable()
@@ -33,7 +27,9 @@ export class BattleStory {
   tapsBlocked = false;
   readonly requested = new Subject<void>(); // There may be more to tell
   readonly failed = new Subject<void>(); // Nothing more to tell unless the player tries again
-  readonly ended = new Subject<{ playerDied: boolean }>(); // The whole battle has been told, or can't be opened
+  readonly decided = new Subject<void>(); // The last turn has been played, but not told yet
+  readonly ended = new Subject<void>(); // The whole battle has been told, or can't be opened
+  endedHere = false; // The player saw the end just now, rather than opening a battle from before
 
   private battleId: string | undefined; // Undefined while closed
   private result: BattleTurnResult | undefined; // The turn being told
@@ -64,7 +60,7 @@ export class BattleStory {
     this.battle = this.player = this.opponent = this.result = this.pending = undefined;
     this.state = 'loading';
     this.notice = '';
-    this.logOpen = this.tapsBlocked = this.slow = false;
+    this.logOpen = this.tapsBlocked = this.slow = this.endedHere = false;
     this.timerRuns = [];
   }
 
@@ -83,7 +79,7 @@ export class BattleStory {
       case 'waiting': return this.pending!.action.key === FLEE ? 'You turn to run' : `You use ${this.pending!.action.name}`;
       case 'failed': return 'No answer from the server';
       case 'telling': return this.events[this.eventIndex].text;
-      case 'ended': return this.battle ? END_TEXTS[this.battle.endReason!] ?? 'The battle is over.' : 'This battle can\'t be opened.';
+      case 'ended': return ''; // BattlePage shows the ending instead
     }
   }
 
@@ -146,7 +142,7 @@ export class BattleStory {
         // Not this player's battle, for example. Trying again won't help.
         this.battle = this.player = this.opponent = undefined;
         this.state = 'ended';
-        this.ended.next({playerDied: false});
+        this.ended.next();
       },
     });
   }
@@ -193,10 +189,14 @@ export class BattleStory {
     this.state = battle.ended ? 'ended' : 'choosing';
     this.updateEventTimer();
     this.blockTaps();
-    if (battle.ended) this.ended.next({playerDied: !!battle.death});
+    if (battle.ended) this.ended.next();
   }
 
   private tell(result: BattleTurnResult) {
+    if (result.battle.ended) {
+      this.endedHere = true;
+      this.decided.next();
+    }
     if (!result.events.length) return this.show(result.battle);
     this.result = result;
     this.pending = undefined;

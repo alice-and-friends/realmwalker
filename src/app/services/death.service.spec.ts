@@ -1,5 +1,6 @@
 import {fakeAsync, flushMicrotasks} from "@angular/core/testing";
 import {Subject} from "rxjs";
+import {DeathModalComponent} from "../components/ending/death-modal/death-modal.component";
 import {DeathService} from "./death.service";
 
 describe('DeathService', () => {
@@ -49,9 +50,11 @@ describe('DeathService', () => {
   }
 
   it('opens for a user who is already dead', fakeAsync(() => {
-    userService.activeUser = {dead: true};
+    userService.activeUser = {dead: true, death: {xpLost: 3}};
     service.watch();
     flushMicrotasks();
+    expect(options.component).toBe(DeathModalComponent);
+    expect(options.componentProps).toEqual({death: {xpLost: 3}});
     expect(modals[0].present).toHaveBeenCalledTimes(1);
     expect(options.backdropDismiss).toBeFalse();
     expect(options.canDismiss).toBeFalse();

@@ -4,6 +4,8 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {of, Subject, throwError} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
 import {ApiService} from "../../services/api.service";
+import {EndingModule} from "../../components/ending/ending.module";
+import {HpRefreshService} from "../../services/hp-refresh.service";
 import {DeathService} from "../../services/death.service";
 import {ModalService} from "../../services/modal.service";
 import {UserService} from "../../services/user.service";
@@ -11,7 +13,9 @@ import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.compo
 import {BattleStatsComponent} from "./battle-stats/battle-stats.component";
 import {EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story";
 import {battleData, bleeding, death, poison, turnData} from "./battle-test-data";
-import {BattlePage, DEATH_DIALOG_DELAY_MS} from './battle.page';
+import {PlayerStatusComponent} from "./player-status/player-status.component";
+import {XpGainedComponent} from "./xp-gained/xp-gained.component";
+import {BattlePage, RECENT_MS} from './battle.page';
 
 describe('BattlePage', () => {
   let fixture: ComponentFixture<BattlePage>;
@@ -19,7 +23,10 @@ describe('BattlePage', () => {
   let answer: Subject<BattleTurnResult>;
   let api: jasmine.SpyObj<ApiService>;
   let router: jasmine.SpyObj<Router>;
-  let userService: jasmine.SpyObj<UserService>;
+  let userService: any;
+  let updates: Subject<'received' | 'failed'>;
+  let hpRefresh: jasmine.SpyObj<HpRefreshService>;
+  let stopHpRefresh: jasmine.Spy;
   let modalService: jasmine.SpyObj<ModalService>;
   let deathService: jasmine.SpyObj<DeathService>;
   let release: jasmine.Spy;
@@ -33,12 +40,16 @@ describe('BattlePage', () => {
     api = jasmine.createSpyObj('ApiService', ['getBattle', 'submitBattleAction']);
     api.submitBattleAction.and.returnValue(answer);
     router = jasmine.createSpyObj('Router', ['navigate']);
-    userService = jasmine.createSpyObj('UserService', ['refresh']);
+    updates = new Subject();
+    userService = {refresh: jasmine.createSpy('refresh'), userUpdates$: updates, activeUser: undefined, hpAnchoredAt: 0, activeUserReceivedAt: 0};
+    stopHpRefresh = jasmine.createSpy('stopHpRefresh');
+    hpRefresh = jasmine.createSpyObj('HpRefreshService', {start: stopHpRefresh});
     modalService = jasmine.createSpyObj('ModalService', ['new', 'dismiss']);
     release = jasmine.createSpy();
     deathService = jasmine.createSpyObj('DeathService', {hold: release});
     TestBed.configureTestingModule({
-      declarations: [BattlePage, BattleStatsComponent],
+      imports: [EndingModule],
+      declarations: [BattlePage, BattleStatsComponent, PlayerStatusComponent, XpGainedComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         {provide: ApiService, useValue: api},
@@ -46,6 +57,7 @@ describe('BattlePage', () => {
         {provide: UserService, useValue: userService},
         {provide: ModalService, useValue: modalService},
         {provide: DeathService, useValue: deathService},
+        {provide: HpRefreshService, useValue: hpRefresh},
         {provide: ActivatedRoute, useValue: {snapshot: {paramMap: new Map([['id', 'battle-1']])}}},
       ],
     });
@@ -120,10 +132,9 @@ describe('BattlePage', () => {
   }));
 
   it('shows the player alone when the opponent is gone', fakeAsync(() => {
-    open({opponent: null, status: 'abandoned', endReason: 'abandoned'});
+    open({opponent: null});
     expect(element().querySelector('.opponent')).toBeNull();
     expect(text('.player h2')).toBe('Alice');
-    expect(text('[role=status]')).toBe('The battle is over.');
     page.ngOnDestroy();
   }));
 
@@ -149,18 +160,6 @@ describe('BattlePage', () => {
     expect(calls.length).toBe(2);
     expect(calls[1]).toEqual(calls[0]);
     page.ngOnDestroy();
-  }));
-
-  it('leads back to the map when it is over, and refreshes the user on leaving', fakeAsync(() => {
-    open({status: 'completed', endReason: 'won', opponent: {...battleData().opponent, hp: 0}});
-    expect(text('[role=status]')).toBe('You won.');
-    expect(all('.defeated').length).toBe(1);
-    expect(all('.move').length).toBe(0);
-    click('Back to the map');
-    expect(router.navigate).toHaveBeenCalledOnceWith(['/home']);
-    expect(userService.refresh).not.toHaveBeenCalled();
-    page.ionViewWillLeave();
-    expect(userService.refresh).toHaveBeenCalledTimes(1);
   }));
 
   describe('the log', () => {
@@ -217,22 +216,176 @@ describe('BattlePage', () => {
     }));
   });
 
-  describe('holds back the death dialog', () => {
-    const lost = {status: 'completed', endReason: 'lost', death};
+  describe('its ending', () => {
+    const rewards = {xpGained: 120, levelBefore: 4, levelAfter: 4};
+    const poisoned = {key: 'poison', name: 'Poisoned', harmful: true, stacks: 1, expiresInSeconds: 28, blocksRegeneration: false};
 
-    it('until the end has been read, and asks for the user', fakeAsync(() => {
-      open(lost);
-      expect(text('[role=status]')).toBe('You were defeated.');
-      expect(userService.refresh).toHaveBeenCalledTimes(1);
-      expect(deathService.hold).toHaveBeenCalledTimes(1);
-      tick(DEATH_DIALOG_DELAY_MS - TAP_GUARD_MS - 1);
-      expect(release).not.toHaveBeenCalled();
+    // The last turn, up to its only event
+    function playLast(values: object) {
+      open();
+      click('Unarmed Strike');
+      answer.next(new BattleTurnResult({
+        battle: battleData({status: 'completed', player: {...battleData().player, hp: 44}, ...values}),
+        events: [{text: 'The last blow.'}],
+      }));
+      fixture.detectChanges();
+    }
+
+    function toTheEnd() {
+      tick(EVENT_MS + TAP_GUARD_MS);
+      fixture.detectChanges();
+    }
+
+    function receive(user: object = {}) {
+      userService.activeUser = {
+        dead: false,
+        hp: {current: 41, max: 100, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
+        conditions: [],
+        xpLevelReport: {level: 4, nextLevelProgress: 60},
+        ...user,
+      };
+      userService.activeUserReceivedAt = userService.hpAnchoredAt = Date.now();
+      updates.next('received');
+      fixture.detectChanges();
+    }
+
+    const title = () => text('app-ending h1');
+    const outcome = () => all('.outcome > *').map(({tagName}) => tagName.toLowerCase());
+
+    it('replaces the battle once the last event has had its time', fakeAsync(() => {
+      playLast({endReason: 'won', rewards});
+      expect(userService.refresh).toHaveBeenCalledTimes(1); // Already, so the numbers are there in time
+      receive();
+      tick(EVENT_MS - 1);
+      fixture.detectChanges();
+      expect(text('[role=status]')).toBe('The last blow.');
+      expect(title()).toBeUndefined();
       tick(1);
-      expect(release).toHaveBeenCalledTimes(1);
-      page.ionViewWillLeave();
-      expect(release).toHaveBeenCalledTimes(1);
+      fixture.detectChanges();
+      expect(title()).toBe('Victory!');
+      expect(document.activeElement?.textContent).toBe('Victory!');
+      expect(element().querySelector('.battle')).toBeNull();
+      expect(text('.quote-box')).toBe('With valor and determination, you have conquered the beast.');
+      expect(text('app-xp-gained')).toBe('You gained 120 xpLevel 4');
+      expect(element().querySelector<HTMLElement>('app-xp-gained .fill')!.style.width).toBe('60%');
+      expect(text('app-player-status .hp')).toBe('41 / 100');
+      expect(outcome()).toEqual(['app-xp-gained', 'app-player-status']);
+      expect(hpRefresh.start).toHaveBeenCalledTimes(1);
+      expect(userService.refresh).toHaveBeenCalledTimes(1);
+      page.ngOnDestroy();
+      fixture.destroy();
     }));
 
+    it('leads to the map without waiting for the server, and stays until the page has gone', fakeAsync(() => {
+      playLast({endReason: 'fled'});
+      toTheEnd();
+      expect(title()).toBe('You got away');
+      expect(text('app-player-status .hp')).toBe('44 / 100'); // As the battle left it
+      expect(element().querySelector('app-xp-gained')).toBeNull();
+      click('Journey onwards');
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/home']);
+      page.ionViewWillLeave();
+      fixture.detectChanges();
+      expect(title()).toBe('You got away');
+      expect(stopHpRefresh).toHaveBeenCalled();
+      expect(userService.refresh).toHaveBeenCalledTimes(2);
+      page.ionViewDidLeave();
+      expect(page.story.isOpen).toBeFalse();
+      fixture.destroy();
+    }));
+
+    it('ignores a tap that was meant for the story', fakeAsync(() => {
+      playLast({endReason: 'won'});
+      tick(EVENT_MS);
+      fixture.detectChanges();
+      click('Journey onwards');
+      expect(router.navigate).not.toHaveBeenCalled();
+      page.ngOnDestroy();
+      fixture.destroy();
+    }));
+
+    it('puts conditions before the xp, and leaves them there', fakeAsync(() => {
+      playLast({endReason: 'won', rewards});
+      receive({conditions: [poisoned]});
+      toTheEnd();
+      expect(outcome()).toEqual(['app-player-status', 'app-xp-gained']);
+      receive();
+      expect(outcome()).toEqual(['app-player-status', 'app-xp-gained']);
+      page.ngOnDestroy();
+      fixture.destroy();
+    }));
+
+    it('uses nothing of today for an old battle', fakeAsync(() => {
+      open({status: 'completed', endReason: 'won', rewards, endedAt: new Date(Date.now() - RECENT_MS).toISOString()});
+      receive({conditions: [poisoned]});
+      expect(title()).toBe('Victory!');
+      expect(text('.outcome')).toBe('You gained 120 xp');
+      expect(outcome()).toEqual(['app-xp-gained']);
+      expect(button('Journey onwards')).toBeDefined();
+      page.ngOnDestroy();
+    }));
+
+    it('shows HP and conditions of a battle that ended moments ago', fakeAsync(() => {
+      open({status: 'completed', endReason: 'fled', endedAt: new Date(Date.now() - 5_000).toISOString()});
+      expect(outcome()).toEqual([]);
+      receive({conditions: [poisoned]});
+      expect(text('app-player-status li')).toBe('Poisoned28 s');
+      page.ngOnDestroy();
+      fixture.destroy();
+    }));
+
+    it('looks like the death dialog after a defeat, which is let in at once', fakeAsync(() => {
+      playLast({endReason: 'lost', death});
+      receive({dead: true});
+      expect(release).not.toHaveBeenCalled();
+      tick(EVENT_MS);
+      fixture.detectChanges();
+      expect(release).toHaveBeenCalledTimes(1);
+      expect(title()).toBe('Defeat');
+      expect(text('app-ending .text')).toBe('You are dead.');
+      expect(text('app-death-losses')).toContain('You lost 40 xp.');
+      expect(button('Journey onwards')).toBeUndefined();
+      receive({dead: false}); // Respawned. Still the same until the map opens.
+      expect(text('app-ending .text')).toBe('You are dead.');
+      page.ngOnDestroy();
+    }));
+
+    it('has a way out of a defeat when the server doesn\'t answer', fakeAsync(() => {
+      playLast({endReason: 'lost', death});
+      toTheEnd();
+      expect(button('Journey onwards')).toBeUndefined();
+      updates.next('failed');
+      fixture.detectChanges();
+      expect(text('app-ending .text')).toBe('You are dead.');
+      expect(button('Journey onwards')).toBeDefined();
+      page.ngOnDestroy();
+    }));
+
+    it('says of an old defeat only what happened', fakeAsync(() => {
+      open({status: 'completed', endReason: 'lost', death});
+      expect(text('app-ending .text')).toBe('You were defeated.');
+      expect(userService.refresh).toHaveBeenCalledTimes(1); // The player can still be dead
+      receive();
+      expect(text('app-ending .text')).toBe('You were defeated.');
+      expect(element().querySelector('.quote-box')).toBeNull();
+      expect(text('app-death-losses')).toContain('You lost Torch.');
+      expect(button('Journey onwards')).toBeDefined();
+      page.ngOnDestroy();
+    }));
+
+    it('is plain for an abandoned battle, and for one that can\'t be opened', fakeAsync(() => {
+      open({status: 'abandoned', endReason: 'abandoned', opponent: null});
+      expect(title()).toBe('The battle is over');
+      expect(button('Journey onwards')).toBeDefined();
+      api.getBattle.and.returnValue(throwError(() => ({status: 404})));
+      page.ionViewWillEnter();
+      fixture.detectChanges();
+      expect(title()).toBe('This battle can\'t be opened');
+      page.ngOnDestroy();
+    }));
+  });
+
+  describe('holds back the death dialog', () => {
     it('during the battle, but not after leaving', fakeAsync(() => {
       open();
       tick(60_000);
@@ -260,14 +413,6 @@ describe('BattlePage', () => {
       expect(deathService.hold).toHaveBeenCalledTimes(3);
       page.ngOnDestroy();
       expect(release).toHaveBeenCalledTimes(3);
-    }));
-
-    it('not for long when this battle killed nobody', fakeAsync(() => {
-      open({status: 'completed', endReason: 'won'});
-      tick(DEATH_DIALOG_DELAY_MS);
-      expect(userService.refresh).not.toHaveBeenCalled();
-      expect(release).toHaveBeenCalledTimes(1);
-      page.ngOnDestroy();
     }));
   });
 });

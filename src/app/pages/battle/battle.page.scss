@@ -34,27 +34,6 @@ button {
     calc(12px + var(--ion-safe-area-right, 0px))
     16px
     calc(12px + var(--ion-safe-area-left, 0px));
-  background: linear-gradient(#161616, #303030 45%);
-}
-
-.mountains,
-.ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-}
-
-.mountains {
-  top: 27%;
-  bottom: 54%;
-  background: #232323;
-  clip-path: polygon(0 60%, 12% 30%, 22% 52%, 38% 5%, 50% 45%, 60% 28%, 74% 62%, 87% 18%, 100% 50%, 100% 100%, 0 100%);
-}
-
-.ground {
-  top: 45%;
-  bottom: 0;
-  background: linear-gradient(#262626, $page);
 }
 
 .top {
@@ -331,6 +310,13 @@ button {
 
 @keyframes fill {
   from { transform: scaleX(0); }
+}
+
+// Below the ending
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

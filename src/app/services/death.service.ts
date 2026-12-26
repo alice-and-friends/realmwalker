@@ -1,11 +1,8 @@
 import {Injectable} from "@angular/core";
 import {Router} from "@angular/router";
 import {ModalController, Platform} from "@ionic/angular";
-import {BattleResult} from "../models/battle-result";
-import {Death} from "../models/user";
-import {
-  BattleResultModalComponent
-} from "../pages/home/location-modal/dungeon-modal/battle-result-modal/battle-result-modal.component";
+import {fadeInAnimation, fadeOutAnimation} from "../animations/fade.animation";
+import {DeathModalComponent} from "../components/ending/death-modal/death-modal.component";
 import {ModalService} from "./modal.service";
 import {UserService} from "./user.service";
 
@@ -66,11 +63,16 @@ export class DeathService {
     try {
       // Not through ModalService: whoever closes the latest modal there must not close this one
       const modal = await this.modalController.create({
-        component: BattleResultModalComponent,
-        cssClass: 'floating-modal',
+        component: DeathModalComponent,
+        cssClass: 'fullscreen-modal',
+        htmlAttributes: {'aria-label': 'Defeat'},
+        // Fades, so it doesn't move over the end of a battle, which looks the same
+        animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        enterAnimation: fadeInAnimation,
+        leaveAnimation: fadeOutAnimation,
         backdropDismiss: false,
         canDismiss: false,
-        componentProps: {data: deathResult(this.userService.activeUser?.death)},
+        componentProps: {death: this.userService.activeUser?.death},
       });
       if (!this.dead) {
         modal.remove();
@@ -120,25 +122,4 @@ export class DeathService {
       backButton.unsubscribe();
     }
   }
-}
-
-// For the dialog, which can show every way a battle ends
-export function deathResult(death: Death | null | undefined): BattleResult {
-  return {
-    battleResult: {userWon: false, userDied: true, monsterDied: false},
-    inventoryChanges: death ? {
-      inventoryLost: undefined,
-      equipmentLost: undefined,
-      amuletOfLossConsumed: death.amuletUsed === 'Amulet of Loss',
-      amuletOfLifeConsumed: death.amuletUsed === 'Amulet of Life',
-      loot: undefined,
-      itemsLost: death.itemsLost.map(({name, quantity}) => quantity > 1 ? `${quantity} × ${name}` : name),
-      amuletUsed: death.amuletUsed,
-    } : undefined,
-    xpLevelChange: {
-      xpDiff: -(death?.xpLost ?? 0),
-      levelDiff: death ? death.levelAfter - death.levelBefore : 0,
-      currentLevel: death?.levelAfter ?? 0,
-    },
-  };
 }

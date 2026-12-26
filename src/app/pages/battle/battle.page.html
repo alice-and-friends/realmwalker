@@ -1,7 +1,6 @@
-<div class="battle">
+<div *ngIf="!endingKind" class="battle">
   <div class="scene">
-    <div class="mountains"></div>
-    <div class="ground"></div>
+    <app-battle-background></app-battle-background>
 
     <div class="top">
       <button type="button" class="log" [disabled]="!story.battle" (click)="openLog()">Log</button>
@@ -26,7 +25,7 @@
   </div>
 
   <!-- A tap anywhere on the box goes on. The button in it does the same for keyboards and screen readers. -->
-  <div class="area" [class.box]="story.state !== 'choosing' && story.state !== 'ended'" (click)="story.tap()">
+  <div class="area" [class.box]="story.state !== 'choosing'" (click)="story.tap()">
     <div class="story" role="status">
       <p *ngIf="story.text" class="text">{{story.text}}</p>
       <p *ngIf="story.state === 'waiting' && story.slow">This is taking longer than usual.</p>
@@ -60,8 +59,28 @@
           <div *ngFor="let run of story.timerRuns" class="fill"></div>
         </div>
       </div>
-
-      <button *ngSwitchCase="'ended'" type="button" class="wide" (click)="goToMap()">Back to the map</button>
     </ng-container>
   </div>
 </div>
+
+<app-ending *ngIf="endingKind as kind" [kind]="kind">
+  <app-death-losses *ngIf="kind === 'died' || kind === 'lost'" [death]="story.battle?.death"></app-death-losses>
+
+  <div *ngIf="kind === 'won' || kind === 'fled'" class="outcome">
+    <ng-container *ngIf="!statusFirst" [ngTemplateOutlet]="xp"></ng-container>
+    <app-player-status *ngIf="status" [status]="status"></app-player-status>
+    <ng-container *ngIf="statusFirst" [ngTemplateOutlet]="xp"></ng-container>
+    <ng-template #xp>
+      <app-xp-gained
+        *ngIf="story.battle?.rewards as rewards"
+        [rewards]="rewards"
+        [report]="xpReport"
+        [detailed]="story.endedHere">
+      </app-xp-gained>
+    </ng-template>
+  </div>
+
+  <ng-container ngProjectAs="[footer]">
+    <button *ngIf="canGoOn" type="button" (click)="goToMap()">Journey onwards</button>
+  </ng-container>
+</app-ending>

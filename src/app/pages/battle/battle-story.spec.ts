@@ -85,17 +85,16 @@ describe('BattleStory', () => {
       story.open('battle-1');
       last(loads).error(new HttpErrorResponse({status: 404}));
       expect(story.state).toBe('ended');
-      expect(story.text).toBe('This battle can\'t be opened.');
+      expect(story.battle).toBeUndefined();
       finish();
     }));
 
-    it('shows how an already ended battle ended', fakeAsync(() => {
-      const texts = ['won', 'lost', 'fled', 'abandoned', null].map(endReason => {
+    it('goes straight to the end of a battle from before', fakeAsync(() => {
+      ['won', 'lost', 'fled', 'abandoned', null].forEach(endReason => {
         start({status: endReason === 'abandoned' ? 'abandoned' : 'completed', endReason});
         expect(story.state).toBe('ended');
-        return story.text;
+        expect(story.endedHere).toBeFalse();
       });
-      expect(texts).toEqual(['You won.', 'You were defeated.', 'You got away.', 'The battle is over.', 'The battle is over.']);
       finish();
     }));
   });
@@ -204,7 +203,7 @@ describe('BattleStory', () => {
       expect(last(sent).turn).toBe(9);
       reject(409, {error: 'battle_ended', battle: battleData({status: 'completed', endReason: 'lost'})});
       expect(story.state).toBe('ended');
-      expect(story.text).toBe('You were defeated.');
+      expect(story.endedHere).toBeFalse(); // Who knows when it did
       finish();
     }));
 
@@ -388,7 +387,7 @@ describe('BattleStory', () => {
       answer({battle: battleData({opponent: null, status: 'abandoned', endReason: 'abandoned'}), events: [{text: 'Hit.', player: {hp: 60}, opponent: null}]});
       expect(story.text).toBe('Hit.');
       tick(EVENT_MS);
-      expect(story.text).toBe('The battle is over.');
+      expect(story.state).toBe('ended');
       finish();
     }));
 
@@ -410,17 +409,17 @@ describe('BattleStory', () => {
       expect(story.state).toBe('telling');
       tick(EVENT_MS);
       expect(story.state).toBe('ended');
+      expect(story.endedHere).toBeTrue();
+      expect(story.battle!.endReason).toBe(endReason as any);
     }
 
     it('tells a win first', fakeAsync(() => {
       playLast('unarmed_strike', 'won', {text: 'It falls.', ...fighters(62, 0)});
-      expect(story.text).toBe('You won.');
       finish();
     }));
 
     it('tells a loss first', fakeAsync(() => {
       playLast('unarmed_strike', 'lost', {text: 'You fall.', ...fighters(0, 49, [poison, bleeding])});
-      expect(story.text).toBe('You were defeated.');
       finish();
     }));
 
@@ -430,7 +429,6 @@ describe('BattleStory', () => {
       expect(story.text).toBe('You turn to run');
       finish();
       playLast('flee', 'fled', {text: 'You run.', ...fighters(62, 49)});
-      expect(story.text).toBe('You got away.');
       finish();
     }));
   });
@@ -479,37 +477,34 @@ describe('BattleStory', () => {
 
   describe('its end', () => {
     const lost = {status: 'completed', endReason: 'lost', death};
-    let ends: boolean[]; // Whether the player died
+    let calls: string[];
 
     beforeEach(() => {
-      ends = [];
-      story.ended.subscribe(({playerDied}) => ends.push(playerDied));
+      calls = [];
+      story.decided.subscribe(() => calls.push('decided'));
+      story.ended.subscribe(() => calls.push('ended'));
     });
 
-    it('comes after the last event', fakeAsync(() => {
+    it('is known with the answer, and comes after the last event', fakeAsync(() => {
       start();
       story.play(move('unarmed_strike'));
       answer({...turnData(), battle: battleData(lost)});
-      tick(2 * EVENT_MS);
+      expect(calls).toEqual(['decided']);
+      tick(3 * EVENT_MS - 1);
       expect(story.text).toBe('Three.');
-      expect(ends).toEqual([]);
-      tick(EVENT_MS);
-      expect(story.text).toBe('You were defeated.');
-      expect(ends).toEqual([true]);
+      expect(calls).toEqual(['decided']);
+      tick(1);
+      expect(calls).toEqual(['decided', 'ended']);
       finish();
     }));
 
-    it('can be a victory that killed the player, or be known when the battle is opened', fakeAsync(() => {
-      start({...lost, endReason: 'won'});
-      expect(story.text).toBe('You won.');
-      expect(ends).toEqual([true]);
-      finish();
-    }));
-
-    it('is no death without one', fakeAsync(() => {
-      start({status: 'completed', endReason: 'lost'}); // An API from before death
-      start({status: 'completed', endReason: 'won', death: null});
-      expect(ends).toEqual([false, false]);
+    it('is not decided by a turn that doesn\'t end it, nor by opening it later', fakeAsync(() => {
+      start();
+      story.play(move('unarmed_strike'));
+      answer();
+      expect(calls).toEqual([]);
+      start(lost);
+      expect(calls).toEqual(['ended']);
       finish();
     }));
   });

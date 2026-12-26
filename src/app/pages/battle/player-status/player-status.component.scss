@@ -1,0 +1,81 @@
+:host {
+  position: relative;
+  display: block;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums; // The numbers change all the time: keep their width
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.hp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track {
+  flex: 1;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #4a1a1a;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 5px;
+  background: #d03a3a;
+  transition: width 0.5s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+ion-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(1); // White, also for icons with their own colour
+}
+
+.time-left {
+  color: #b8b8b8;
+}
+
+.warning {
+  margin: 16px 0 0;
+  padding-left: 12px;
+  border-left: 3px solid #fff;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+// For screen readers only
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,14 +1,20 @@
-import {Component, OnDestroy} from '@angular/core';
+import {Component, OnDestroy, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
+import {Subscription} from "rxjs";
+import {EndingComponent, EndingKind} from "../../components/ending/ending.component";
+import {BattleParticipant} from "../../models/battle-participant";
 import {PlayerAction} from "../../models/player-action";
+import {User} from "../../models/user";
 import {DeathService} from "../../services/death.service";
+import {HpRefreshService} from "../../services/hp-refresh.service";
 import {ModalService} from "../../services/modal.service";
 import {UserService} from "../../services/user.service";
 import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.component";
 import {BattleStory} from "./battle-story";
+import {PlayerStatus} from "./player-status/player-status.component";
 
-// Time to read how the battle ended before the death dialog covers it
-export const DEATH_DIALOG_DELAY_MS = 1_500;
+// Until this long after a battle, the player's HP and conditions of now still belong on its ending
+export const RECENT_MS = 5 * 60 * 1_000;
 
 @Component({
   selector: 'app-battle',
@@ -19,8 +25,15 @@ export const DEATH_DIALOG_DELAY_MS = 1_500;
 export class BattlePage implements OnDestroy {
   private logModal: HTMLIonModalElement | undefined;
   private openingLog = false;
-  private deathTimer: ReturnType<typeof setTimeout> | undefined;
   private releaseDeathDialog: (() => void) | undefined;
+
+  // For the ending
+  status: PlayerStatus | undefined;
+  statusFirst = false; // With a condition it comes before the xp, and stays there once the condition is over
+  xpReport: User['xpLevelReport'] | undefined;
+  // What the server says about the player since the battle ended. Stays dead: respawning leaves this page.
+  private player: 'asking' | 'alive' | 'dead' | 'unknown' = 'asking';
+  private following: Subscription | undefined;
 
   constructor(
     public story: BattleStory,
@@ -29,10 +42,16 @@ export class BattlePage implements OnDestroy {
     private modalService: ModalService,
     private userService: UserService,
     private deathService: DeathService,
+    private hpRefresh: HpRefreshService,
   ) {
     this.story.requested.subscribe(() => this.releaseDeathDialog ??= this.deathService.hold());
     this.story.failed.subscribe(() => this.allowDeathDialog());
-    this.story.ended.subscribe(({playerDied}) => this.onEnded(playerDied));
+    this.story.decided.subscribe(() => this.followPlayer());
+    this.story.ended.subscribe(() => this.onEnded());
+  }
+
+  @ViewChild(EndingComponent) set ending(ending: EndingComponent | undefined) {
+    ending?.focusHeading();
   }
 
   // Ionic can keep a page alive after leaving it, so the battle runs only while the page is in front
@@ -41,15 +60,41 @@ export class BattlePage implements OnDestroy {
   }
 
   ionViewWillLeave() {
-    this.story.close();
+    if (!this.endingKind) this.story.close(); // The ending stays while the page slides away
+    this.stopFollowing();
     this.allowDeathDialog();
     if (this.logModal) void this.modalService.dismiss();
     this.userService.refresh(); // The map shows HP and conditions
   }
 
+  ionViewDidLeave() {
+    this.story.close();
+  }
+
   ngOnDestroy() {
     this.story.close();
+    this.stopFollowing();
     this.allowDeathDialog();
+  }
+
+  // How the battle ended, once that has been told. A defeat looks like the death dialog that is about to cover it, unless
+  // it is from before the player respawned.
+  get endingKind(): EndingKind | null {
+    const {state, battle, endedHere} = this.story;
+    if (state !== 'ended') return null;
+    if (!battle) return 'unavailable';
+
+    switch (battle.endReason) {
+      case 'won':
+      case 'fled': return battle.endReason;
+      case 'lost': return this.player === 'dead' || endedHere && this.player !== 'alive' ? 'died' : 'lost';
+      default: return 'over';
+    }
+  }
+
+  // Not for a dead player, who has the death dialog. Without an answer about that, the map shows the dialog later.
+  get canGoOn(): boolean {
+    return this.endingKind !== 'died' || this.player === 'unknown' || this.player === 'dead' && !this.userService.activeUser?.dead;
   }
 
   async openLog() {
@@ -82,17 +127,56 @@ export class BattlePage implements OnDestroy {
     void this.router.navigate(['/home']);
   }
 
-  // The death dialog waits while the story tells how the player died.
-  // Asks the server about a death, because this can be an old battle, and the player may have respawned since. If it
-  // doesn't answer, the map shows the dialog later.
-  private onEnded(playerDied: boolean) {
-    if (playerDied) this.userService.refresh();
-    clearTimeout(this.deathTimer);
-    this.deathTimer = setTimeout(() => this.allowDeathDialog(), DEATH_DIALOG_DELAY_MS);
+  // The death dialog waits while the story tells how the player died
+  private onEnded() {
+    if (!this.following) this.followPlayer();
+    this.updateEnding();
+    this.allowDeathDialog();
+  }
+
+  // Conditions go on in real time as soon as the last turn has been played, and can kill the player. Asks the server
+  // about a death too, because this can be an old battle, and the player may have respawned since.
+  private followPlayer() {
+    this.stopFollowing();
+    this.player = this.userService.activeUser?.dead ? 'dead' : 'asking';
+    this.statusFirst = false;
+    this.following = this.userService.userUpdates$.subscribe(update => {
+      if (update === 'received' && this.player !== 'dead') {
+        this.player = this.userService.activeUser?.dead ? 'dead' : 'alive';
+      } else if (this.player === 'asking') {
+        this.player = 'unknown';
+      }
+      this.updateEnding();
+    });
+    this.userService.refresh();
+    this.following.add(this.hpRefresh.start());
+  }
+
+  private stopFollowing() {
+    this.following?.unsubscribe();
+    this.following = undefined;
+  }
+
+  private updateEnding() {
+    const {battle, endedHere, state} = this.story;
+    if (state !== 'ended' || !battle) return;
+
+    const user = this.player === 'alive' || this.player === 'dead' ? this.userService.activeUser : undefined;
+    this.xpReport = endedHere && user?.xpLevelReport.level === battle.rewards?.levelAfter ? user?.xpLevelReport : undefined;
+    if (user?.hp && (endedHere || isRecent(battle.endedAt))) {
+      this.status = {
+        hp: user.hp,
+        anchoredAt: this.userService.hpAnchoredAt,
+        conditions: user.conditions ?? [],
+        receivedAt: this.userService.activeUserReceivedAt,
+      };
+    } else {
+      this.status = endedHere ? statusAtTheEnd(battle.player) : undefined;
+    }
+    this.statusFirst ||= !!this.status?.conditions.length;
   }
 
   private allowDeathDialog() {
-    clearTimeout(this.deathTimer);
     this.releaseDeathDialog?.();
     this.releaseDeathDialog = undefined;
   }
@@ -101,4 +185,20 @@ export class BattlePage implements OnDestroy {
   byAction(_index: number, action: PlayerAction): string {
     return `${action.key} ${action.inventoryItemId}`;
   }
+}
+
+function isRecent(endedAt: string | null): boolean {
+  return !!endedAt && Date.now() - Date.parse(endedAt) < RECENT_MS;
+}
+
+// Until the server has answered. The battle knows no times, so nothing counts.
+function statusAtTheEnd({hp, maxHp, conditions}: BattleParticipant): PlayerStatus {
+  return {
+    hp: {current: hp, max: maxHp, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
+    anchoredAt: 0,
+    conditions: conditions.map(({key, name, stacks}) => (
+      {key, name, stacks, harmful: true, expiresInSeconds: null, blocksRegeneration: false}
+    )),
+    receivedAt: 0,
+  };
 }

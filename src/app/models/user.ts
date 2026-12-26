@@ -12,6 +12,7 @@ export interface Hp {
   regenPerHour: number; // In effect right now: 0 in battle, at 0 HP, at max HP and while a condition blocks it
   progress: number; // Fraction (0 to 1) towards the next point
   nextChangeInSeconds: number | null; // Until a condition next ticks or expires
+  diesInSeconds?: number | null; // Until the active conditions kill the player if nothing else happens. Null if they won't. Missing when the API is older.
 }
 // One per condition type active on the player (several sources are added up)
 export interface ActiveCondition {

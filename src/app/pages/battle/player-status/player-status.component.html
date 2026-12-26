@@ -1,0 +1,24 @@
+<h2>You</h2>
+<div class="hp">
+  <div
+    class="track"
+    role="progressbar"
+    aria-label="HP"
+    aria-valuemin="0"
+    [attr.aria-valuemax]="hp.max"
+    [attr.aria-valuenow]="hp.current"
+    [attr.aria-valuetext]="hp.current + ' / ' + hp.max">
+    <div class="fill" [style.width.%]="percent"></div>
+  </div>
+  <span aria-hidden="true">{{hp.current}} / {{hp.max}}</span>
+</div>
+<ul *ngIf="conditions.length" aria-label="Conditions">
+  <li *ngFor="let condition of conditions; trackBy: byKey">
+    <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
+    <span>{{condition.name}}</span>
+    <span *ngIf="condition.stacks">{{condition.stacks}}</span>
+    <span *ngIf="condition.timeLeft" class="time-left">{{condition.timeLeft}}</span>
+  </li>
+</ul>
+<p *ngIf="warning" class="warning" aria-hidden="true">{{warning}}</p>
+<div class="announcement" role="status">{{announcement}}</div>
