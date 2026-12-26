@@ -28,7 +28,7 @@ Flow:
 | `battle-loot/` | The loot of a win |
 | `player-status/`, `xp-gained/` | HP, conditions and the death warning, and the xp, on the ending |
 | `battle-stats/` | Name, level, HP bar and conditions of one fighter |
-| `battle-log-modal/` | The full-screen log |
+| `battle-log-modal/` | The full-screen log. Always dark, also in light mode (Alice, 2026-12-26), so the colors and their shadow work |
 
 **Colors of damage types** (Alice, 2026-12-26). Numbers, type and condition words, and condition icons have the color of their damage type, each number that of its own.
 - `src/theme/damage-types.scss` has all colors and the shadow, and is the only place that does. Put `class="damage-type"` and `[attr.data-damage-type]` on an element, and its text and icons follow. Type icons and condition icons are drawn in `currentColor` for this.

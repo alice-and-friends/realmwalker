@@ -1,3 +1,13 @@
+// Always dark, like the battle screen, also when the device is in light mode. Ionic's parts in here read these.
+:host {
+  --ion-background-color: #121212;
+  --ion-toolbar-background: #1f1f1f;
+  --ion-text-color: #fff;
+  --ion-color-medium: #989aa2;
+  color: #fff;
+  color-scheme: dark;
+}
+
 h2 {
   margin: 16px 0 4px;
   font-size: 16px;
