@@ -21,6 +21,7 @@ describe('HomePage', () => {
       initializeMap: () => new Promise(() => {}), // The map itself never loads here
       addMarker: jasmine.createSpy().and.returnValue({setLngLat: jasmine.createSpy()}),
       removeMarker: jasmine.createSpy(),
+      fitToContainer: jasmine.createSpy(),
     };
     instance = {drawIcon: jasmine.createSpy()};
     const viewContainerRef = {
@@ -50,6 +51,13 @@ describe('HomePage', () => {
     page.ionViewWillLeave();
     page.ionViewWillEnter();
     expect(requests.length).toBe(2);
+  });
+
+  it('fits the map to the screen once it is visible again', () => {
+    page.ionViewWillEnter();
+    expect(mapService.fitToContainer).not.toHaveBeenCalled(); // Still hidden
+    page.ionViewDidEnter();
+    expect(mapService.fitToContainer).toHaveBeenCalledTimes(1);
   });
 
   it('updates the marker of a beaten monster in place', () => {
