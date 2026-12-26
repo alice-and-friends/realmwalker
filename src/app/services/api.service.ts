@@ -217,8 +217,8 @@ export class ApiService {
       })
     )
   }
-  takeBattleTurn(battleId: string, turnId: string, body: BattleTurn) {
-    return this.http.patch<Battle>(this.url + `/v1/battles/${battleId}/turn/${turnId}`, body).pipe(
+  submitBattleAction(battleId: string, body: object) {
+    return this.http.post<Battle>(this.url + `/v1/battles/${battleId}/submit_action`, body).pipe(
       map(data => {
         return new Battle(data)
       })
@@ -279,8 +279,9 @@ export class ApiService {
     );
   }
 
-  getCompendium(page: 'monsters'|'items'|'portraits') {
-    return this.http.get<any[]>(this.url + `/v1/compendium/${page}`)
+  getCompendium(page: 'monsters'|'items'|'portraits', params={}) {
+    const searchParams = new URLSearchParams(params);
+    return this.http.get<any[]>(this.url + `/v1/compendium/${page}`, {params: params})
       .pipe(
         map((data: any[]) => data.map((item: any) => {
           switch(page) {

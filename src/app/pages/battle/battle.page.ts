@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 import {ApiService} from "../../services/api.service";
 import {Battle} from "../../models/battle";
-import {BattleTurnStatus} from "../../models/battle-turn";
+import {finalize} from "rxjs";
 
 @Component({
   selector: 'app-battle',
@@ -10,8 +10,10 @@ import {BattleTurnStatus} from "../../models/battle-turn";
   styleUrls: ['./battle.page.scss'],
 })
 export class BattlePage implements OnInit {
+  public loading: boolean = true
   battleId: string | null = null
   battle?: Battle
+  selectedActionId?: string;
 
   constructor(private router: Router, private route: ActivatedRoute, private api: ApiService) {}
 
@@ -21,25 +23,43 @@ export class BattlePage implements OnInit {
   }
 
   async loadBattle() {
-    this.api.getBattle(this.battleId!).subscribe((battle) => {
-      this.battle = battle;
-    })
+    this.loading = true;
+
+    this.api.getBattle(this.battleId!)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        })
+      )
+      .subscribe({
+        next: (battle) => {
+          this.battle = battle;
+        },
+        error: (err) => {
+          console.error('Failed to load battle:', err);
+        }
+      });
   }
 
   async goToMap() {
     void this.router.navigate(['/home'])
   }
 
-  actionMenuAvailable() {
-    let currentTurn = this.battle?.currentTurn
-    return (currentTurn && currentTurn.status === BattleTurnStatus.WaitingOnActor && currentTurn.actor.isCurrentUser)
-  }
-
   availableActions() {
-    return this.battle?.currentTurn?.availableActions || []
+    return this.battle?.availableActions || []
   }
 
-  selectAction(action: any) {
-    console.log(action)
+  submitSelectedAction() {
+    if (!this.selectedActionId) return;
+
+    this.api.submitBattleAction(this.battleId!, {
+      'player_action': {
+        'id': this.selectedActionId,
+        // 'target_id': null,
+        // 'inventory_item_id': null,
+      }
+    }).subscribe((battle) => {
+      this.battle = battle;
+    })
   }
 }

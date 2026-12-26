@@ -10,21 +10,21 @@ export enum BattleStatus {
 export class Battle {
   id!: string
   status!: BattleStatus
-  turns!: BattleTurn[]
-  currentTurn?: BattleTurn
+  turns!: any // TODO: Implement 'ActionRecord' class or similar, BattleTurn[]
+  nextStep?: string
+  yourTurn!: boolean
   availableActions?: any
-  nextStep?: any
   player!: BattleParticipant
   opponent!: BattleParticipant
 
   constructor(data: any) {
     this.id = data.id
     this.status = data.status
-    this.availableActions = data.availableActions
+    this.player = new BattleParticipant(data.player)
+    this.opponent = new BattleParticipant(data.opponent)
     this.nextStep = data.nextStep
-    this.turns = data.turns.map((turn: any) => new BattleTurn(turn));
-    if (data.currentTurn) {
-      this.currentTurn = new BattleTurn(data.currentTurn)
-    }
+    this.yourTurn = data.yourTurn
+    this.availableActions = data.availableActions
+    this.turns = data.turns // .map((turn: any) => new BattleTurn(turn));
   }
 }

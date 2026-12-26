@@ -1,6 +1,6 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>battle</ion-title>
+    <ion-title>battle#{{battleId}}</ion-title>
     <ion-button size="small" (click)="loadBattle()">
       <ion-icon name="reload-outline"></ion-icon>
     </ion-button>
@@ -10,7 +10,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content *ngIf="!loading; else loadingScreen" [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Battle</ion-title>
@@ -18,36 +18,82 @@
   </ion-header>
 
   <ng-container *ngIf="battle">
-    <!-- Status Summary -->
+    <!-- Battle Status -->
     <ion-card>
       <ion-card-header>
-        <ion-card-title>Battle vs {{ battle.opponent?.name }}</ion-card-title>
+        <ion-card-title>Battle vs {{ battle.opponent.name }}</ion-card-title>
         <ion-card-subtitle>Status: {{ battle.status }}</ion-card-subtitle>
+        <ion-card-subtitle>Turn: {{ battle.turns.length + 1 }}</ion-card-subtitle>
       </ion-card-header>
     </ion-card>
 
-    <!-- If it's the player's turn -->
-    <ng-container *ngIf="battle.nextStep === 'your_turn'">
+    <!-- Player Summary -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ battle.player.name }} (You)</ion-card-title>
+        <ion-card-subtitle>❤️ HP: {{ battle.player.hp }}/{{ battle.player.maxHp }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content *ngIf="battle.player?.conditions?.length">
+        <ion-chip *ngFor="let cond of battle.player.conditions">
+          {{ cond.name }} ({{ cond.stacks }})
+        </ion-chip>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Opponent Summary -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ battle.opponent.name }}</ion-card-title>
+        <ion-card-subtitle>❤️ HP: {{ battle.opponent.hp }}/{{ battle.opponent.maxHp }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content *ngIf="battle.opponent.conditions?.length">
+        <ion-chip color="danger" *ngFor="let cond of battle.opponent.conditions">
+          {{ cond.name }} ({{ cond.stacks }})
+        </ion-chip>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Combat Log -->
+    <ion-card *ngIf="battle.turns?.length">
+      <ion-card-header>
+        <ion-card-title>Combat Log</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let entry of battle.turns">
+            {{ entry.message }}
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Player Turn -->
+    <ng-container *ngIf="battle.yourTurn">
       <ion-card>
         <ion-card-header>
           <ion-card-title>It's your turn!</ion-card-title>
           <ion-card-subtitle>Choose an action</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          <ion-grid>
-            <ion-row>
-              <ion-col size="6" *ngFor="let action of battle.availableActions">
-                <ion-button expand="block" color="primary" (click)="selectAction(action)">
+          <ion-radio-group [(ngModel)]="selectedActionId">
+            <ion-list>
+              <ion-item *ngFor="let action of battle.availableActions">
+                <ion-label>
                   {{ action.label }}
-                </ion-button>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
+                  <span *ngIf="action.damageTypes?.length">({{ action.damageTypes.join(', ') }})</span>
+                </ion-label>
+                <ion-radio slot="start" [value]="action.id"></ion-radio>
+              </ion-item>
+            </ion-list>
+          </ion-radio-group>
+          <ion-button expand="block" color="success" [disabled]="!selectedActionId" (click)="submitSelectedAction()">
+            ▶️ Submit Turn
+          </ion-button>
         </ion-card-content>
       </ion-card>
     </ng-container>
 
-    <!-- Waiting for opponent -->
+    <!-- Waiting for Opponent -->
     <ng-container *ngIf="battle.nextStep === 'waiting'">
       <ion-card color="light">
         <ion-card-content class="ion-text-center">
@@ -57,7 +103,7 @@
       </ion-card>
     </ng-container>
 
-    <!-- Battle ended -->
+    <!-- Battle Concluded -->
     <ng-container *ngIf="battle.nextStep === 'concluded'">
       <ion-card color="success">
         <ion-card-header>
@@ -70,4 +116,14 @@
       </ion-card>
     </ng-container>
   </ng-container>
+
+  <ng-container>
+    {{battle | json}}
+  </ng-container>
 </ion-content>
+
+<ng-template #loadingScreen>
+  <ion-content [fullscreen]="true">
+    loading {{loading}}
+  </ion-content>
+</ng-template>
