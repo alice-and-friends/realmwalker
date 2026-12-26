@@ -125,6 +125,70 @@ describe('UserService refresh', () => {
     expect(requests.length).toBe(3);
   });
 
+  describe('when logging in fails', () => {
+    function failLogin(error: any) {
+      void service.getRealmWalkerUser();
+      requests[requests.length - 1].error(error);
+    }
+
+    [{status: 0}, {status: 500}, {status: 503}, {status: 429}, {error: 'timeout'}, new TypeError('Failed to fetch')].forEach(error => {
+      it(`keeps the login and can try again after ${error instanceof Error ? error.message : JSON.stringify(error)}`, () => {
+        failLogin(error);
+        expect(logout).not.toHaveBeenCalled();
+        expect(service.loginFailed).toBeTrue();
+        expect(service.loggingIn).toBeFalse();
+
+        service.retryLogin();
+        service.retryLogin();
+        expect(requests.length).toBe(2);
+        expect(service.loggingIn).toBeTrue();
+        expect(service.loginFailed).toBeTrue(); // Until there is an answer
+
+        respond(1, user(50));
+        expect(service.loggedIn).toBeTrue();
+        expect(service.loginFailed).toBeFalse();
+        expect(service.loggingIn).toBeFalse();
+      });
+    });
+
+    [{status: 401}, {error: 'login_required'}, {error: 'invalid_grant'}, {error: 'missing_refresh_token'}].forEach(error => {
+      it(`logs out after ${JSON.stringify(error)}`, () => {
+        failLogin(error);
+        expect(logout).toHaveBeenCalledTimes(1);
+        expect(service.loginFailed).toBeFalse();
+      });
+    });
+
+    it('gives up on a server that never answers', fakeAsync(() => {
+      void service.getRealmWalkerUser();
+      tick(30_000);
+      expect(service.loginFailed).toBeTrue();
+      expect(logout).not.toHaveBeenCalled();
+    }));
+
+    it('waits for a newer attempt', () => {
+      void service.getRealmWalkerUser();
+      void service.getRealmWalkerUser();
+      requests[0].error({status: 401});
+      expect(logout).not.toHaveBeenCalled();
+      expect(service.loginFailed).toBeFalse();
+      expect(service.loggingIn).toBeTrue();
+    });
+
+    it('keeps the pages of a player who is known already', () => {
+      login();
+      failLogin({status: 500});
+      expect(service.loginFailed).toBeFalse();
+      expect(service.loggedIn).toBeTrue();
+    });
+
+    it('is over after logging out', () => {
+      failLogin({status: 500});
+      service.nullifyActiveUser();
+      expect(service.loginFailed).toBeFalse();
+    });
+  });
+
   it('gives up on a request that never answers', fakeAsync(() => {
     login();
     service.refresh();
@@ -158,10 +222,10 @@ describe('UserService refresh', () => {
     void service.getRealmWalkerUser();
     service.nullifyActiveUser();
     void service.getRealmWalkerUser();
-    requests[0].error('Server error');
+    requests[0].error({status: 401});
     expect(logout).not.toHaveBeenCalled();
 
-    requests[1].error('Server error');
+    requests[1].error({status: 401});
     expect(logout).toHaveBeenCalledTimes(1);
   });
 

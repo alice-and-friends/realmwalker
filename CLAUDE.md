@@ -111,7 +111,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - Login runs from three places: `UserService.init()` (an `APP_INITIALIZER`), the native deep-link handler in `app.component.ts`, and `MainMenuPage.nativeLogin()`. Nothing re-runs it from a single auth-state subscription.
   - `MainMenuPage.nativeLogin()` checks `if (this.auth.isAuthenticated$)`. That tests the Observable object itself, so the check is always true.
   - `UserService.getRealmWalkerUser()` returns `true`/`false` from inside `subscribe()`, so `autoLogin()` never actually reports success or failure.
-  - If `GET /v1/users/me` fails for any reason, including network or certificate errors, the client logs the user out of Auth0 entirely. An API outage therefore looks like being logged out.
+  - The API answers an invalid or expired token with a 500 instead of a 401 (`:err.status` in its `ApiController#authorize`, noticed 2026-12-26). The client then offers to try again, which can't help, so `NoAnswerComponent` also has "Log out".
   - "Connected to game server" on the main menu means "`/users/me` succeeded", not that the server is reachable.
   - `features/callback/` is an empty component, and web login redirects to the site origin, not to it.
   - Old attempts live on the branches `login2`, `login4` and `main_login`.

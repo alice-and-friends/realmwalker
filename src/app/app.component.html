@@ -3,7 +3,11 @@
     <h1>Loading...</h1>
   </div>
   <ng-template #ready>
-    <ion-router-outlet></ion-router-outlet>
+    <!-- Without the pages, so they start afresh, at the same address, once the server has answered -->
+    <app-no-answer *ngIf="userService.loginFailed; else pages"></app-no-answer>
+    <ng-template #pages>
+      <ion-router-outlet></ion-router-outlet>
+    </ng-template>
   </ng-template>
   <div *ngIf="location.permissionError" class="debug">
     <div>permissionError=true</div>

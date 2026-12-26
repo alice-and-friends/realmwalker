@@ -14,6 +14,9 @@ import {hpAnchor} from "./hp-prediction";
 const REFRESH_TIMEOUT_MS = 30_000;
 const RESPAWN_TIMEOUT_MS = 15_000;
 
+// From Auth0, when it can't give a token without the player logging in. Anything else (offline, a timeout) can pass.
+const LOGIN_LOST = ['login_required', 'consent_required', 'interaction_required', 'mfa_required', 'missing_refresh_token', 'invalid_grant'];
+
 @Injectable({
   providedIn: 'root'
 })
@@ -21,6 +24,8 @@ export class UserService {
   private initialized = false;
   private platform = Capacitor.getPlatform();
   public loggedIn = false;
+  public loggingIn = false; // Waiting for the game server to say who the player is
+  public loginFailed = false; // It didn't, and trying again may help. Then the app shows NoAnswerComponent.
   public activeUser: User | undefined;
   public activeUserReceivedAt = 0; // Date.now() when activeUser last arrived from the server
 
@@ -39,6 +44,7 @@ export class UserService {
   // GET /users/me requests are numbered, so a late response can't replace a newer one
   private lastRequest = 0;
   private lastAppliedRequest = 0;
+  private lastLogin = 0; // The last of them that was for logging in
   private refreshing = false;
   private refreshAgain = false;
   private localChanges = 0; // Parts of activeUser updated from other responses
@@ -67,6 +73,8 @@ export class UserService {
     this.refreshAgain = false;
     this.life++;
     this.loggedIn = false;
+    this.loggingIn = false;
+    this.loginFailed = false;
   }
 
   async autoLogin() {
@@ -116,7 +124,9 @@ export class UserService {
   async getRealmWalkerUser() {
     console.log('Authorizing user against game api...')
     const request = ++this.lastRequest;
-    this.api.me().subscribe({
+    this.lastLogin = request;
+    this.loggingIn = true;
+    this.api.me({callerHandlesErrors: true}).pipe(timeout(REFRESH_TIMEOUT_MS)).subscribe({
       next: (response: any) => {
         if (request <= this.lastAppliedRequest) return false; // Logged out, or a newer one arrived first
         const previous = this.activeUser;
@@ -124,15 +134,27 @@ export class UserService {
         this.userReceived(request, previous);
         console.info('User authorized:', this.activeUser)
         this.loggedIn = true;
+        this.loggingIn = false;
+        this.loginFailed = false;
         return true;
       },
       error: (err: any) => {
         console.error('Error on login', err)
         if (request <= this.lastAppliedRequest) return false; // Must not log out a newer session
-        this.logoutAndRedirect()
+        if (request !== this.lastLogin) return false; // A newer attempt is still running
+        if (isLoginRejected(err)) {
+          this.logoutAndRedirect()
+          return false;
+        }
+        this.loggingIn = false;
+        this.loginFailed = !this.activeUser;
         return false;
       }
     });
+  }
+
+  retryLogin() {
+    if (this.loginFailed && !this.loggingIn) void this.getRealmWalkerUser();
   }
 
   // Fetches the active user again. Only one refresh runs at a time. If one is already running, another follows it,
@@ -233,4 +255,9 @@ export class UserService {
       }
     })
   }
+}
+
+// Only a new login can help
+function isLoginRejected(error: any): boolean {
+  return error?.status === 401 || LOGIN_LOST.includes(error?.error);
 }

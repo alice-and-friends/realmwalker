@@ -16,11 +16,13 @@ describe('AppComponent', () => {
   let router: { url: string, events: typeof NEVER };
   let preferences: { developer: boolean };
   let stopDeathWatch: jasmine.Spy;
+  let userService: { activeUser: any, loginFailed: boolean };
 
   beforeEach(async () => {
     router = { url: '/home', events: NEVER };
     preferences = { developer: true };
     stopDeathWatch = jasmine.createSpy();
+    userService = { activeUser: { preferences }, loginFailed: false };
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -29,7 +31,7 @@ describe('AppComponent', () => {
         { provide: ApiService, useValue: { serverTime$: NEVER, clientTime$: NEVER, timeDifference: 0 } },
         { provide: AuthService, useValue: { isLoading$: of(false) } },
         { provide: LocationService, useValue: { latitude: 1, longitude: 2 } },
-        { provide: UserService, useValue: { activeUser: { preferences } } },
+        { provide: UserService, useValue: userService },
         { provide: Router, useValue: router },
         { provide: DeathService, useValue: { watch: () => stopDeathWatch } },
       ],
@@ -67,5 +69,18 @@ describe('AppComponent', () => {
   it('does not show the info box to other players', () => {
     preferences.developer = false;
     expect(developerInfo('/home')).toBeFalse();
+  });
+
+  it('shows that the server did not answer in place of the pages', () => {
+    const shown = (name: string) => !!fixture.nativeElement.querySelector(name);
+    userService.loginFailed = true;
+    fixture.detectChanges();
+    expect(shown('app-no-answer')).toBeTrue();
+    expect(shown('ion-router-outlet')).toBeFalse();
+
+    userService.loginFailed = false;
+    fixture.detectChanges();
+    expect(shown('app-no-answer')).toBeFalse();
+    expect(shown('ion-router-outlet')).toBeTrue();
   });
 });

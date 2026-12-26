@@ -8,6 +8,7 @@ import { AuthHttpInterceptor } from '@auth0/auth0-angular';
 
 import { environment as env } from '../environments/environment';
 import { AppComponent } from './app.component';
+import { NoAnswerComponent } from './components/no-answer/no-answer.component';
 import { AppRoutingModule } from './app-routing.module';
 import {RealmwalkerApiInterceptor} from "./services/realmwalker-api-interceptor.service";
 import {NotificationService} from "./services/notification.service";
@@ -24,7 +25,7 @@ export function initLocationService(locationService: LocationService) {
 }
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, NoAnswerComponent],
   imports: [
     BrowserModule,
     IonicModule.forRoot({

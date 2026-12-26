@@ -6,6 +6,7 @@ Status as of 2026-12-13. Branch `main`, last commit `293d718` "Damage type icons
 
 1. `AppModule` registers two `APP_INITIALIZER`s:
    - `UserService.init()` tries an automatic login. If Auth0 says the user is authenticated, it calls `GET /v1/users/me` and stores the result as `activeUser`.
+     - Only a 401, or Auth0 saying that a new login is needed, logs the player out. After anything else (no connection, no answer within 30 s, a 5xx) `AppComponent` shows `NoAnswerComponent` in place of the pages: "Try again" asks again. The address stays, and the page there starts afresh once the server has answered.
    - `LocationService.init()` checks location permission. If it's already granted, it reads one position and starts `watchPosition`.
 2. The default route `''` redirects to `/main-menu`. The main menu handles login (Auth0, with a native browser flow on iOS and Android) and the location permission request.
 3. `/home` (the map) requires `AuthGuard` and `locationGuard`. The latter bounces to `/` when `LocationService` has no latitude and longitude yet.

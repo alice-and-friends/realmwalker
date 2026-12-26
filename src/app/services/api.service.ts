@@ -88,8 +88,8 @@ export class ApiService {
       })
     );
   }
-  me(): Observable<User> {
-    return this.http.get<User>(this.url + '/v1/users/me');
+  me(options: { callerHandlesErrors?: boolean } = {}): Observable<User> {
+    return this.http.get<User>(this.url + '/v1/users/me', options.callerHandlesErrors ? this.callerHandlesErrors() : {});
   }
   // Safe to repeat: the server changes nothing for someone who is alive. The caller handles the errors.
   respawn(): Observable<User> {
