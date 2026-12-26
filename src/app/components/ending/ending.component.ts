@@ -26,7 +26,7 @@ const ENDINGS: Record<EndingKind, EndingText> = {
   lost: {title: 'Defeat', icon: 'tombstone', text: 'You were defeated.'},
   over: {title: 'The battle is over'},
   unavailable: {title: 'This battle can\'t be opened'},
-  unfinished: {title: 'Unfinished battle'},
+  unfinished: {title: 'Ongoing battle'},
   abandon: {title: 'Abandon this battle?'},
 };
 

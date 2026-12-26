@@ -52,7 +52,7 @@ describe('UnfinishedBattleComponent', () => {
 
   it('tells about the battle without loading it', () => {
     show();
-    ['Unfinished battle', 'You\'re fighting an Iron Boar.', '40 / 100', 'Poisoned', 'paused'].forEach(part => expect(text()).toContain(part));
+    ['Ongoing battle', 'You\'re fighting an Iron Boar.', '40 / 100', 'Poisoned', 'paused'].forEach(part => expect(text()).toContain(part));
     expect(icon()).toBe('/assets/icon/light-sabers.svg');
     expect(api.getBattle).not.toHaveBeenCalled();
   });
@@ -80,7 +80,7 @@ describe('UnfinishedBattleComponent', () => {
     click('Abandon battle');
     expect(text()).toContain('Abandon this battle?');
     click('Keep fighting');
-    expect(text()).toContain('Unfinished battle');
+    expect(text()).toContain('Ongoing battle');
     expect(api.abandonBattle).not.toHaveBeenCalled();
   });
 
