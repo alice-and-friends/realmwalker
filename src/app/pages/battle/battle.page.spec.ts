@@ -386,6 +386,15 @@ describe('BattlePage', () => {
       page.ngOnDestroy();
     }));
 
+    it('knows a defeat the player is still dead of from one before another death', fakeAsync(() => {
+      open({status: 'completed', endReason: 'lost', death});
+      receive({dead: true, death: {...death, diedAt: '2026-12-26T09:00:00Z'}});
+      expect(text('app-ending .text')).toBe('You were defeated.');
+      receive({dead: true, death});
+      expect(text('app-ending .text')).toBe('You are dead.');
+      page.ngOnDestroy();
+    }));
+
     it('is plain for an abandoned battle, and for one that can\'t be opened', fakeAsync(() => {
       open({status: 'abandoned', endReason: 'abandoned', opponent: null});
       expect(title()).toBe('The battle is over');

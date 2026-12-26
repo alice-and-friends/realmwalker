@@ -82,16 +82,23 @@ export class BattlePage implements OnDestroy {
   // How the battle ended, once that has been told. A defeat looks like the death dialog that is about to cover it, unless
   // it is from before the player respawned.
   get endingKind(): EndingKind | null {
-    const {state, battle, endedHere} = this.story;
+    const {state, battle} = this.story;
     if (state !== 'ended') return null;
     if (!battle) return 'unavailable';
 
     switch (battle.endReason) {
       case 'won':
       case 'fled': return battle.endReason;
-      case 'lost': return this.player === 'dead' || endedHere && this.player !== 'alive' ? 'died' : 'lost';
+      case 'lost': return this.stillDead ? 'died' : 'lost';
       default: return 'over';
     }
+  }
+
+  // Of this battle, and not of something later
+  private get stillDead(): boolean {
+    if (this.story.endedHere) return this.player !== 'alive';
+    const diedAt = this.story.battle?.death?.diedAt;
+    return this.player === 'dead' && !!diedAt && diedAt === this.userService.activeUser?.death?.diedAt;
   }
 
   // Not for a dead player, who gets the death dialog. Without an answer about that, the map shows the dialog later.
