@@ -27,6 +27,7 @@ export class BattleSiteModalComponent extends AbstractLocationModalComponent imp
   }
 
   searchDungeon() {
+    if (this.loading) return; // Tapped twice
     this.loading = true;
     this.api.searchDungeon(this.locationId).subscribe({
       next: ({loot, dungeon}) => {
@@ -34,7 +35,11 @@ export class BattleSiteModalComponent extends AbstractLocationModalComponent imp
         this.loot = loot;
         this.loading = false;
       },
-      error: error => this.onRequestError(error, {gone: GONE, failed: 'Could not search this battle site. Try again.'}),
+      error: error => {
+        // Searched already, e.g. when the answer to the first try got lost. The window then says so.
+        if (error.status === 403) return void this.loadData();
+        this.onRequestError(error, {gone: GONE, failed: 'Could not search this battle site. Try again.'});
+      },
     })
   }
 }

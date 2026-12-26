@@ -21,7 +21,7 @@
     </ion-button>
 
     <!-- LOOT -->
-    <div *ngIf="locationObject.alreadySearched">
+    <div *ngIf="locationObject.alreadySearched && !loot">
       <p>You've searched this area before</p>
     </div>
     <div *ngIf="loot">
