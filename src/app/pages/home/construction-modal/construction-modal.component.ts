@@ -3,7 +3,7 @@ import {AnalyticsService} from "../../../services/analytics.service";
 import {ModalService} from "../../../services/modal.service";
 
 @Component({
-    selector: 'app-battle-result-modal',
+    selector: 'app-construction-modal',
     templateUrl: './construction-modal.component.html',
     styleUrls: ['./construction-modal.component.scss'],
     standalone: false

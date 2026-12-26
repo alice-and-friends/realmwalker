@@ -3,7 +3,7 @@ import {
   HttpRequest,
   HttpHandler,
   HttpEvent,
-  HttpInterceptor, HttpResponse, HttpErrorResponse
+  HttpInterceptor, HttpErrorResponse
 } from '@angular/common/http';
 import {catchError, from, Observable, of, switchMap, throwError} from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -20,9 +20,6 @@ export class RealmwalkerApiInterceptor implements HttpInterceptor {
 
   requestShouldBeIntercepted(req: HttpRequest<any>) {
     return req.url!.includes(env.realmwalkerApi.host);
-  }
-  responseShouldBeIntercepted(event: HttpResponse<any>) {
-    return event.url!.includes(env.realmwalkerApi.host);
   }
 
   handleError(errorResponse: HttpErrorResponse) {
@@ -72,18 +69,6 @@ export class RealmwalkerApiInterceptor implements HttpInterceptor {
         }
         if (this.requestShouldBeIntercepted(req) && isLoginRejected(error)) this.userService.loginRejected(life);
         return req.context.get(CALLER_HANDLES_ERRORS) ? throwError(() => error) : this.handleError(error);
-      }),
-      map(response => {
-        if (response instanceof HttpResponse && this.responseShouldBeIntercepted(response)) {
-
-          // Check for changes in xp or level
-          if (response.body && response.body.xpLevelChange) {
-
-            // Update user object
-            this.userService.updateXpLevelReport(response.body.xpLevelReport);
-          }
-        }
-        return response;
       }),
     );
   }

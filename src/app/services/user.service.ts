@@ -282,12 +282,6 @@ export class UserService {
     this.userUpdates.next('received');
   }
 
-  // For responses of other requests that include the new xp and level
-  updateXpLevelReport(xpLevelReport: User['xpLevelReport']) {
-    this.activeUser!.xpLevelReport = xpLevelReport;
-    this.localChanges++;
-  }
-
   updatePreference(key: string, value: string|number|boolean) {
     // @ts-ignore
     this.activeUser!.preferences[key] = value; // Optimistic update

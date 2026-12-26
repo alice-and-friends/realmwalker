@@ -3,8 +3,6 @@ import {HttpErrorResponse} from "@angular/common/http";
 import {Subscription} from "rxjs";
 import {Dungeon} from "../../../../models/dungeon";
 import {LocationStatus} from "../../../../models/realm-location";
-// import {BattlePrediction} from "../../../../models/battle-prediction";
-// import {BattleResultModalComponent} from "./battle-result-modal/battle-result-modal.component";
 import {isPlayerDead} from "../../../../services/http-context";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 
@@ -23,11 +21,8 @@ const CANNOT_START: Record<string, string> = {
     standalone: false
 })
 export class DungeonModalComponent extends AbstractLocationModalComponent implements OnInit, OnDestroy {
-  battleResultModal: HTMLIonModalElement | undefined
   changeEquipment!: Function
   openInventory!: Function
-  // analysis: BattlePrediction | undefined
-  // battleResult: any | undefined
   loadingBattle: boolean = false
   private startingBattle: Subscription | undefined
 
@@ -43,16 +38,6 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
   get defeated(): boolean {
     return this.locationObject?.status === LocationStatus.Defeated
   }
-
-  // async analyze() {
-  //   this.loading = true
-  //   this.api.getBattlePrediction(this.locationId)
-  //     .subscribe(async (data: BattlePrediction) => {
-  //       await this.modal.setCurrentBreakpoint(0.85)
-  //       this.analysis = data;
-  //     })
-  //     .add(() => this.loading = false)
-  // }
 
   battle() {
     this.loading = this.loadingBattle = true
@@ -87,32 +72,4 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
   private openBattle(battleId: number) {
     void this.modalService.dismiss(() => void this.router.navigate(['/battle', battleId]))
   }
-
-  // battle() {
-  //   this.analytics.events.battle({location: this.locationObject, monster: this.locationObject.monster})
-  //   this.loading = true
-  //   this.api.battle(this.locationId)
-  //     .subscribe(async (battleResult: any) => {
-  //       this.battleResult = battleResult;
-  //
-  //       // Display battle results
-  //       this.battleResultModal = await this.modalService.new({
-  //         component: BattleResultModalComponent,
-  //         cssClass: 'floating-modal',
-  //         showBackdrop: true,
-  //         backdropDismiss: false,
-  //         componentProps: {
-  //           monsterName: this.locationObject!.monster.name,
-  //           data: this.battleResult,
-  //           dismissParentModal: this.returnToMap,
-  //           openInventory: this.openInventory,
-  //         }
-  //       });
-  //       await this.battleResultModal.present();
-  //     })
-  //     .add(() => {
-  //       this.loading = false
-  //       this.refreshMap();
-  //     })
-  // }
 }

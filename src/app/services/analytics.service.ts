@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { environment as env } from '../../environments/environment';
 import {Capacitor} from "@capacitor/core";
 import {RealmLocation} from "../models/realm-location";
-import {Monster} from "../models/monster";
 
 
 interface AnalyticsEventParams {
@@ -14,10 +13,6 @@ interface AnalyticsEventParams {
   locationName?: string;
   locationLevel?: string|number|undefined;
   locationType?: string|number|undefined;
-
-  monsterId?: string|number;
-  monsterName?: string;
-  monsterLevel?: string|number|undefined;
 }
 
 @Injectable({
@@ -88,16 +83,6 @@ class AnalyticsEvents {
       locationLevel: params.location.level,
     });
   }
-  // battle(params: { location: RealmLocation, monster: Monster }): void {
-  //   this.analytics.trackEvent('battle', {
-  //     locationId: params.location.id,
-  //     locationName: params.location.name,
-  //     locationLevel: params.location.level,
-  //     monsterId: params.monster.id,
-  //     monsterName: params.monster.name,
-  //     monsterLevel: params.monster.level,
-  //   });
-  // }
   buildBase(): void {
     this.analytics.trackEvent('build_base');
   }

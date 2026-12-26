@@ -375,16 +375,6 @@ describe('UserService refresh', () => {
     expect(requests.length).toBe(3);
   });
 
-  it('asks again instead of undoing xp gained meanwhile', () => {
-    login();
-    service.refresh();
-    service.updateXpLevelReport({xp: 2} as User['xpLevelReport']);
-    respond(1, user(60));
-
-    expect(service.activeUser?.xpLevelReport.xp).toBe(2);
-    expect(requests.length).toBe(3);
-  });
-
   it('respawns, and ignores refreshes from before that', () => {
     login();
     service.refresh();

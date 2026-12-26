@@ -70,7 +70,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
 | Folder | What's there |
 |---|---|
-| `services/` | `ApiService` (every HTTP call), `RealmwalkerApiInterceptor` (adds `Geolocation` header, error toasts), `LocationService` (device GPS), `MapService` (Mapbox wrapper), `UserService` (login, current user, preferences), `ModalService`, `NotificationService`, `SoundService`, `StorageService`, `AnalyticsService` |
+| `services/` | `ApiService` (every HTTP call), `RealmwalkerApiInterceptor` (adds `Geolocation` header, error toasts), `LocationService` (device GPS), `MapService` (Mapbox wrapper), `UserService` (login, current user, preferences), `ModalService`, `NotificationService`, `SoundService`, `AnalyticsService` |
 | `models/` | Plain classes built from API JSON (`new Dungeon(data, timeDifference)`). The API sends camelCase thanks to `olive_branch` on the server |
 | `pages/main-menu/` | Start screen, login and location permission setup |
 | `pages/home/` | The map screen and all modals: character/inventory, journal, events, construction, and one modal per location type under `location-modal/` |
@@ -78,7 +78,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 | `pages/battle/` | Full-screen turn-based battle, route `/battle/:id`. `BattleStory` holds the logic |
 | `pages/compendium/` | Monsters, items, weapons, equipment, loot, portraits reference pages |
 | `pages/settings/`, `pages/credits/` | Settings drawer, credits |
-| `components/` | `map-marker` (icon per location), `item-icon`, `modal-header`, `events-toolbar`, `loading-indicator` |
+| `components/` | `map-marker` (icon per location), `item-icon`, `modal-header`, `events-toolbar` |
 | `features/callback/` | Auth0 redirect callback |
 
 ## Conventions
@@ -104,7 +104,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - Ionic 9 officially supports Capacitor 7+ and iOS 16+. The app is still on Capacitor 6 with an iOS 15 deployment target. Codex found no concrete break, but it is outside Ionic's support matrix. Dropping iOS 15 is Alice's call.
   - `IonicModule` is deprecated in Ionic 9 (console warning). Move to `provideIonicAngular()`.
   - Optional modernisation, deliberately skipped to keep the upgrade small: `@if`/`@for` control flow (`ng generate @angular/core:control-flow`), standalone components, `inject()`, the esbuild `application` builder. The matching angular-eslint rules are turned off in `.eslintrc.json`.
-  - Two pre-existing lint errors remain (`loading-indicator` empty lifecycle method, `sound.directive` selector casing).
+  - One pre-existing lint error remains (`sound.directive` selector casing).
   - Mapbox GL JS v3 needs WebGL2. iOS 15+ Safari and Chromium 89+ WebViews have it.
 
 - **Overhaul the auth flow** (Alice, 2026-12-13). Things noticed so far, all unchanged:

@@ -27,7 +27,7 @@ Routes: `main-menu`, `home`, `battle/:id`, `compendium/...`, `settings`, `credit
 - Base URL: `environment.realmwalkerApi.host` (`https://localhost:3001/api` in development). All calls are under `/v1/...` and live in `services/api.service.ts`.
 - Two HTTP interceptors run on every request:
   - Auth0's `AuthHttpInterceptor` adds `Authorization: Bearer <access token>` for URLs matching `${host}/*`.
-  - `RealmwalkerApiInterceptor` adds `Geolocation: "<latitude> <longitude>"` from `LocationService` (latitude first, matching the server). It shows a toast for network errors and 5xx responses, and copies `xpLevelReport` onto the active user when a response includes `xpLevelChange`.
+  - `RealmwalkerApiInterceptor` adds `Geolocation: "<latitude> <longitude>"` from `LocationService` (latitude first, matching the server). It shows a toast for network errors and 5xx responses.
 - Responses come back in camelCase. Requests are sent in snake_case by hand (`{ battle: { opponent_type, opponent_id } }`), and `olive_branch` on the server also accepts camelCase.
 - Server time: `GET /v1/time` and `serverTime` in the `/home` response update `ApiService.timeDifference`. Models use it for countdowns (expiring dungeons, renewables, events).
 - Everything is request and response. There is no WebSocket or Action Cable client.

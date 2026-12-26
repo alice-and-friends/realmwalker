@@ -6,8 +6,6 @@ import {User, UserPreferences} from "../models/user";
 import {environment as env} from "../../environments/environment";
 import {Dungeon} from "../models/dungeon";
 import {Npc} from "../models/npc";
-import {BattlePrediction} from "../models/battle-prediction";
-import {BattleResult} from "../models/battle-result";
 import {Inventory} from "../models/inventory";
 import {Base} from "../models/base";
 import {Monster} from "../models/monster";
@@ -251,25 +249,6 @@ export class ApiService {
   private callerHandlesErrors() {
     return {context: new HttpContext().set(CALLER_HANDLES_ERRORS, true)}
   }
-  // getBattlePrediction(dungeonId: string) {
-  //   return this.http.get<BattlePrediction>(this.url + `/v1/dungeons/${dungeonId}/analyze`).pipe(
-  //     map(data => {
-  //       return new BattlePrediction(data)
-  //     })
-  //   )
-  // }
-  // battle(dungeonId: string) {
-  //   return this.http.post<BattleResult>(this.url + `/v1/dungeons/${dungeonId}/battle`, {
-  //     // TODO: Battle options?
-  //   }).pipe(
-  //     map((data: any) => {
-  //       if (data.inventoryChanges?.loot) {
-  //         data.inventoryChanges.loot = new LootContainer(data.inventoryChanges.loot)
-  //       }
-  //       return data;
-  //     })
-  //   )
-  // }
   searchDungeon(dungeonId: string) {
     return this.http.post(this.url + `/v1/dungeons/${dungeonId}/search`, {}).pipe(
       map((data: any) => {
@@ -307,7 +286,6 @@ export class ApiService {
   }
 
   getCompendium(page: 'monsters'|'items'|'portraits', params={}) {
-    const searchParams = new URLSearchParams(params);
     return this.http.get<any[]>(this.url + `/v1/compendium/${page}`, {params: params})
       .pipe(
         map((data: any[]) => data.map((item: any) => {

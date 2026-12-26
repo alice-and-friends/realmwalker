@@ -9,7 +9,7 @@ The client has a turn-based battle screen, `/battle/:id`. It talks to the battle
 ## Old system (removed from the client)
 
 - `DungeonModal` used to call `GET /dungeons/:id/analyze` (odds breakdown: assessment, base chance, modifiers) and `POST /dungeons/:id/battle` (one roll), then showed `BattleResultModal` with xp, loot and death results.
-- All of it is commented out in `api.service.ts`, `dungeon-modal.component.ts` and its HTML. `BattleResultModal` is gone: its texts and icons live on in the endings (see below). The models `BattleResult` and `BattlePrediction` still exist but are unused. The backend still serves both endpoints.
+- All of it is gone, in the backend too (2026-12-26). The texts and icons of `BattleResultModal` live on in the endings (see below).
 
 ## The battle screen
 
@@ -87,6 +87,5 @@ Suggestions, not agreed work.
 2. **Resume:** nothing sends the player back to an ongoing battle after a restart of the app, until they tap **Battle!** again.
 3. **The map after a win:** the map loads `GET /v1/home` again every time it comes to the front, and the marker of a dungeon that is now `defeated` becomes a battle site (`MapMarkerComponent.drawIcon()`). This needs the API to mark the dungeon as defeated when a battle is won. An `active` dungeon with 0 HP keeps its monster marker; "Battle!" is then refused (`opponent_down`), which closes the modal and reloads the map.
 4. **PvP:** needs polling or a push for the other player's turn.
-5. `models/battle-turn.ts` is unused since this screen. It stays for now because Alice has uncommitted changes in it.
-6. **Background variants:** Alice wants to try a few different ones later, maybe following the moon cycle, since some events depend on it (2026-12-25). The background is only CSS: `.scene`, `.mountains` and `.ground` in `battle.page.scss`. To settle first: the server's "Full moon" event is the 13th to the 15th of each calendar month (`Event::FULL_MOON`), not the real moon. A moon drawn from the real phase would often not match the event. The battle API sends no events, but `GET /v1/home` sends the active ones (`events.active`), including "Night time".
-7. **Bargaining after a death** that decides the losses and how the player respawns (Alice, 2026-12-26).
+5. **Background variants:** Alice wants to try a few different ones later, maybe following the moon cycle, since some events depend on it (2026-12-25). The background is only CSS: `.scene`, `.mountains` and `.ground` in `battle.page.scss`. To settle first: the server's "Full moon" event is the 13th to the 15th of each calendar month (`Event::FULL_MOON`), not the real moon. A moon drawn from the real phase would often not match the event. The battle API sends no events, but `GET /v1/home` sends the active ones (`events.active`), including "Night time".
+6. **Bargaining after a death** that decides the losses and how the player respawns (Alice, 2026-12-26).
