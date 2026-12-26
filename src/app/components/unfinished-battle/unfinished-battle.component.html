@@ -5,9 +5,11 @@
   (over)="onOver($event)">
 </app-abandon-battle>
 <ng-template #unfinished>
-  <app-ending kind="unfinished">
-    <p lead class="opponent">{{opponent ? 'You\'re fighting ' + opponent + '.' : 'You\'re in a battle.'}}</p>
-    <ion-icon class="picture" [src]="icon" aria-hidden="true"></ion-icon>
+  <app-ending kind="unfinished" [opponentIcon]="icon">
+    <p lead class="opponent">
+      <ng-container *ngIf="battle.opponentName as name; else unknown">You're fighting {{article}}<b>{{name}}</b>.</ng-container>
+      <ng-template #unknown>You're in a battle.</ng-template>
+    </p>
     <app-player-status *ngIf="status" [status]="status" [paused]="true"></app-player-status>
     <ng-container ngProjectAs="[footer]">
       <button type="button" [disabled]="leaving" (click)="goOn()">Continue</button>

@@ -44,7 +44,7 @@ describe('UnfinishedBattleComponent', () => {
   }
 
   const text = () => fixture.nativeElement.textContent as string;
-  const icon = () => (fixture.nativeElement.querySelector('.picture') as any).src;
+  const opponent = () => fixture.nativeElement.querySelector('app-ending .opponent') as any;
   function click(label: string) {
     [...fixture.nativeElement.querySelectorAll('button')].find(button => button.textContent.includes(label)).click();
     fixture.detectChanges();
@@ -53,7 +53,8 @@ describe('UnfinishedBattleComponent', () => {
   it('tells about the battle without loading it', () => {
     show();
     ['Ongoing battle', 'You\'re fighting an Iron Boar.', '40 / 100', 'Poisoned', 'paused'].forEach(part => expect(text()).toContain(part));
-    expect(icon()).toBe('/assets/icon/light-sabers.svg');
+    expect(opponent().src).toBe('/assets/icon/light-sabers.svg');
+    expect(fixture.nativeElement.querySelector('b').textContent).toBe('Iron Boar');
     expect(api.getBattle).not.toHaveBeenCalled();
   });
 
@@ -62,7 +63,7 @@ describe('UnfinishedBattleComponent', () => {
     expect(text()).toContain('You\'re in a battle.');
     TestBed.resetTestingModule();
     show({opponentIcon: 'iron_boar'});
-    expect(icon()).toBe('/assets/icon/monster/iron_boar.svg');
+    expect(opponent().src).toBe('/assets/icon/monster/iron_boar.svg');
   });
 
   it('continues in the battle, and stays until its address is there', fakeAsync(() => {
@@ -78,9 +79,12 @@ describe('UnfinishedBattleComponent', () => {
   it('goes back from the question', () => {
     show();
     click('Abandon battle');
-    expect(text()).toContain('Abandon this battle?');
+    expect(text()).toContain('Abandon battle?');
+    expect(opponent().src).toBe('/assets/icon/light-sabers.svg');
+    expect(opponent().classList).toContain('faded');
     click('Keep fighting');
     expect(text()).toContain('Ongoing battle');
+    expect(opponent().classList).not.toContain('faded');
     expect(api.abandonBattle).not.toHaveBeenCalled();
   });
 

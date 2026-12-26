@@ -27,11 +27,11 @@ const ENDINGS: Record<EndingKind, EndingText> = {
   over: {title: 'The battle is over'},
   unavailable: {title: 'This battle can\'t be opened'},
   unfinished: {title: 'Ongoing battle'},
-  abandon: {title: 'Abandon this battle?'},
+  abandon: {title: 'Abandon battle?'},
 };
 
 // How a battle ended, that the player is dead, or what to do about an unfinished one: a full screen in the look of the battle. Content goes at the bottom,
-// [lead] below the title, and [footer] below everything, where it stays visible when the rest has to scroll.
+// [lead] below the title and the opponent, and [footer] below everything, where it stays visible when the rest has to scroll.
 @Component({
   selector: 'app-ending',
   templateUrl: './ending.component.html',
@@ -41,6 +41,7 @@ const ENDINGS: Record<EndingKind, EndingText> = {
 })
 export class EndingComponent {
   @Input() kind: EndingKind = 'over';
+  @Input() opponentIcon: string | undefined; // For a battle that goes on. Same place on every such screen.
   @ViewChild('heading') private heading?: ElementRef<HTMLElement>;
 
   get ending(): EndingText {

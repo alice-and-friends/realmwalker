@@ -1,8 +1,9 @@
-import {AfterViewInit, Component, EventEmitter, Input, OnDestroy, Output, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild} from '@angular/core';
 import {Platform} from "@ionic/angular/lazy";
 import {Subscription, timeout} from "rxjs";
 import {ActiveBattle} from "../../../models/user";
 import {AbandonedBattle, ApiService} from "../../../services/api.service";
+import {opponentIcon} from "../../../services/battle-title";
 import {EndingComponent} from "../ending.component";
 
 export const ABANDON_TIMEOUT_MS = 30_000; // The server may have to give up on a normal flee first
@@ -16,7 +17,7 @@ const BACK_BUTTON_PRIORITY = 105; // Above modals (100), below the death dialog
   styleUrls: ['./abandon-battle.component.scss'],
   standalone: false,
 })
-export class AbandonBattleComponent implements AfterViewInit, OnDestroy {
+export class AbandonBattleComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input({required: true}) battle!: ActiveBattle;
   @Output() keepFighting = new EventEmitter<void>();
   @Output() over = new EventEmitter<AbandonedBattle>();
@@ -24,11 +25,16 @@ export class AbandonBattleComponent implements AfterViewInit, OnDestroy {
 
   busy = false;
   failed = false;
+  icon!: string;
   private request: Subscription | undefined;
   private backButton: Subscription;
 
   constructor(private api: ApiService, platform: Platform) {
     this.backButton = platform.backButton.subscribeWithPriority(BACK_BUTTON_PRIORITY, () => this.goBack());
+  }
+
+  ngOnInit() {
+    this.icon = opponentIcon(this.battle);
   }
 
   ngAfterViewInit() {

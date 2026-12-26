@@ -120,7 +120,13 @@ export class BattlePage implements OnDestroy {
   // For the ways to the map (battleGuard)
   private trackBattle({id, ended, opponent}: Battle) {
     if (ended) return this.userService.battleEnded(id);
-    this.userService.battleStarted({id, opponentType: 'dungeon', opponentId: opponent?.id ?? '', opponentName: opponent?.name ?? null});
+    this.userService.battleStarted({
+      id,
+      opponentType: 'dungeon',
+      opponentId: opponent?.id ?? '',
+      opponentName: opponent?.name ?? null,
+      opponentIcon: opponent?.icon,
+    });
   }
 
   // How the battle ended, once that has been told. A defeat looks like the death dialog that is about to cover it, unless

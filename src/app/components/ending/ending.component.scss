@@ -51,6 +51,22 @@ h1 {
   outline: none; // Focused by the app only, never with Tab
 }
 
+.asking h1 {
+  font-size: 30px;
+}
+
+.opponent {
+  flex: none;
+  align-self: center;
+  margin-top: clamp(0px, calc(10vh - 60px), 20px);
+  color: #e0e0e0;
+  font-size: clamp(72px, 18vh, 150px);
+
+  &.faded {
+    opacity: 0.35;
+  }
+}
+
 .text {
   font-size: 18px;
 }
@@ -135,10 +151,15 @@ h1 {
     }
 
     &.secondary {
-      margin-top: 8px;
-      background: none;
-      color: #d0d0d0;
+      margin-top: 10px;
+      border: 1px solid #595959;
+      background: #262626;
+      color: #fff;
       font-weight: 400;
+
+      &:active {
+        background: #3a3a3a;
+      }
     }
 
     &:disabled {
@@ -159,7 +180,8 @@ h1 {
     padding-top: calc(12px + var(--ion-safe-area-top, 0px));
   }
 
-  h1 {
+  h1,
+  .asking h1 {
     font-size: 28px;
   }
 

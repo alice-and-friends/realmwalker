@@ -2,7 +2,7 @@ import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {Router} from "@angular/router";
 import {ActiveBattle} from "../../models/user";
 import {AbandonedBattle} from "../../services/api.service";
-import {opponentWithArticle} from "../../services/battle-title";
+import {opponentArticle, opponentIcon} from "../../services/battle-title";
 import {UserService} from "../../services/user.service";
 import {EndingComponent} from "../ending/ending.component";
 import {PlayerStatus} from "../ending/player-status/player-status.component";
@@ -18,7 +18,7 @@ import {PlayerStatus} from "../ending/player-status/player-status.component";
 export class UnfinishedBattleComponent implements AfterViewInit {
   @ViewChild(EndingComponent) private ending?: EndingComponent;
   readonly battle: ActiveBattle;
-  readonly opponent: string | null;
+  readonly article: string;
   readonly icon: string;
   readonly status: PlayerStatus | undefined;
   abandoning = false;
@@ -26,8 +26,8 @@ export class UnfinishedBattleComponent implements AfterViewInit {
 
   constructor(private userService: UserService, private router: Router) {
     this.battle = userService.unfinishedBattle!;
-    this.opponent = opponentWithArticle(this.battle);
-    this.icon = this.battle.opponentIcon ? `/assets/icon/monster/${this.battle.opponentIcon}.svg` : '/assets/icon/light-sabers.svg';
+    this.article = opponentArticle(this.battle);
+    this.icon = opponentIcon(this.battle);
     const user = userService.activeUser;
     this.status = user?.hp && {
       hp: user.hp,
