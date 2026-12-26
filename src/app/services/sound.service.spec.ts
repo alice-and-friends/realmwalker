@@ -1,16 +1,31 @@
-import { TestBed } from '@angular/core/testing';
-
-import { SoundService } from './sound.service';
+import {TestBed} from '@angular/core/testing';
+import {SoundAsset, SoundService} from './sound.service';
+import {UserService} from './user.service';
 
 describe('SoundService', () => {
+  let userService: { activeUser?: { preferences: { sound: boolean } } };
+  let preload: jasmine.Spy;
   let service: SoundService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    userService = {};
+    preload = spyOn(SoundService.prototype, 'preload').and.resolveTo(); // Keeps the audio plugin out of it
+    TestBed.configureTestingModule({
+      providers: [{provide: UserService, useValue: userService}],
+    });
     service = TestBed.inject(SoundService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('preloads every sound', async () => {
+    await new Promise(resolve => setTimeout(resolve));
+    expect(preload.calls.allArgs().map(([id]) => id)).toEqual(Object.values(SoundAsset));
+  });
+
+  it('follows the sound preference, and is silent before login', () => {
+    expect(service.isSoundEnabled()).toBeFalsy();
+    userService.activeUser = {preferences: {sound: true}};
+    expect(service.isSoundEnabled()).toBeTrue();
+    userService.activeUser = {preferences: {sound: false}};
+    expect(service.isSoundEnabled()).toBeFalse();
   });
 });

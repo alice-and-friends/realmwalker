@@ -1,16 +1,35 @@
-import { TestBed } from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
+import {Router, UrlTree} from '@angular/router';
+import {locationGuard} from './location.guard';
+import {LocationService} from './services/location.service';
 
-import { LocationGuard } from './location.guard';
-
-describe('LocationGuard', () => {
-  let guard: LocationGuard;
+describe('locationGuard', () => {
+  const start = new UrlTree();
+  let location: { latitude?: number, longitude?: number };
+  let router: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    guard = TestBed.inject(LocationGuard);
+    location = {};
+    router = jasmine.createSpyObj('Router', ['parseUrl']);
+    router.parseUrl.and.returnValue(start);
+    TestBed.configureTestingModule({
+      providers: [
+        {provide: LocationService, useValue: location},
+        {provide: Router, useValue: router},
+      ],
+    });
   });
 
-  it('should be created', () => {
-    expect(guard).toBeTruthy();
+  const run = () => TestBed.runInInjectionContext(() => locationGuard());
+
+  it('lets a player with a known position through', () => {
+    location.latitude = 59.9;
+    location.longitude = 10.7;
+    expect(run()).toBeTrue();
+  });
+
+  it('sends a player without a position to the start screen', () => {
+    expect(run()).toBe(start);
+    expect(router.parseUrl).toHaveBeenCalledOnceWith('/');
   });
 });

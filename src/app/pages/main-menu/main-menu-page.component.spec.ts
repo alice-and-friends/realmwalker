@@ -1,17 +1,58 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MainMenuPage } from './main-menu-page.component';
+import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
+import {TestBed} from '@angular/core/testing';
+import {Router} from '@angular/router';
+import {AuthService} from '@auth0/auth0-angular';
+import {of} from 'rxjs';
+import {ObfuscateEmailPipe} from '../../obfuscate-email.pipe';
+import {AnalyticsService} from '../../services/analytics.service';
+import {LocationService} from '../../services/location.service';
+import {UserService} from '../../services/user.service';
+import {MainMenuPage} from './main-menu-page.component';
 
 describe('MainMenuPage', () => {
-  let component: MainMenuPage;
-  let fixture: ComponentFixture<MainMenuPage>;
+  let router: jasmine.SpyObj<Router>;
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(MainMenuPage);
-    component = fixture.componentInstance;
+  function open({authenticated = true, connected = true, tracking = true} = {}): HTMLElement {
+    router = jasmine.createSpyObj('Router', ['navigate']);
+    TestBed.configureTestingModule({
+      declarations: [MainMenuPage, ObfuscateEmailPipe],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        {provide: AnalyticsService, useValue: {}},
+        {provide: AuthService, useValue: {
+          isAuthenticated$: of(authenticated),
+          user$: of(authenticated ? {email: 'player@example.com'} : undefined),
+        }},
+        {provide: LocationService, useValue: {permissionsOK: true, tracking}},
+        {provide: Router, useValue: router},
+        {provide: UserService, useValue: {loggedIn: connected}},
+      ],
+    });
+    const fixture = TestBed.createComponent(MainMenuPage);
     fixture.detectChanges();
+    return fixture.nativeElement;
+  }
+
+  const buttons = (page: HTMLElement) =>
+    Array.from(page.querySelectorAll('ion-button')).map(button => button.textContent!.trim());
+
+  it('offers only to log in before login', () => {
+    const page = open({authenticated: false, connected: false});
+    expect(buttons(page)).toEqual(['Log in']);
+    expect(page.textContent).toContain('Not logged in');
+    expect(page.textContent).toContain('Not connected to game server');
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('leads a logged in player to the map', () => {
+    const page = open();
+    expect(buttons(page)).toEqual(['Play now', 'Log out']);
+    page.querySelector('.play-button')!.dispatchEvent(new Event('click'));
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/home']);
+  });
+
+  it('does not let the player in without location tracking or the game server', () => {
+    expect(buttons(open({tracking: false}))).toEqual(['Log out']);
+    TestBed.resetTestingModule();
+    expect(buttons(open({connected: false}))).toEqual(['Log out']);
   });
 });
