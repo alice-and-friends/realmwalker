@@ -52,6 +52,9 @@ export class HomePage implements OnInit, OnDestroy {
   timer: any
   positionSubscription: Subscription | undefined
   private stopHpRefresh: (() => void) | undefined
+  // Requests for the map data can overlap: the number of the last one sent, and of the newest one shown
+  private realmDataSent = 0
+  private realmDataShown = 0
 
   // Realm data
   activeEvents: RealmEvent[] = []
@@ -103,7 +106,10 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   loadRealmData() {
+    const request = ++this.realmDataSent;
     this.api.home().subscribe((data: any) => {
+      if (request < this.realmDataShown) return; // A late answer must not bring a beaten monster back
+      this.realmDataShown = request;
       this.activeEvents = data.events.active;
       this.locations = data.locations
 
@@ -115,8 +121,6 @@ export class HomePage implements OnInit, OnDestroy {
 
   ngOnInit() {
     console.debug('Init home view. User location:', this.location.latitude, this.location.longitude);
-
-    this.loadRealmData();
 
     let userLocation: [number, number] = [this.location.longitude, this.location.latitude]
     this.mapService.initializeMap('mapContainer', userLocation, 10).then((map: any) => {
@@ -141,8 +145,10 @@ export class HomePage implements OnInit, OnDestroy {
     });
   }
 
-  // Ionic keeps this page alive under others (e.g. a battle), so HP is only refreshed while it's in front
+  // Ionic keeps this page alive under others (e.g. a battle). So the map data is loaded every time it comes to the front,
+  // the first time included, and HP is only refreshed while it's there
   ionViewWillEnter() {
+    this.loadRealmData();
     this.stopHpRefresh = this.hpRefresh.start();
   }
 
@@ -172,6 +178,7 @@ export class HomePage implements OnInit, OnDestroy {
     }
     entry.location = location;
     entry.componentRef.instance.location = location;
+    entry.componentRef.instance.drawIcon(); // E.g. a beaten monster becomes a battle site
     entry.componentRef.changeDetectorRef.detectChanges();
   }
 

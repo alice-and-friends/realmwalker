@@ -8,6 +8,7 @@ describe('DungeonModalComponent', () => {
   let notifications: any;
   let router: any;
   let modal: DungeonModalComponent;
+  let refreshMap: jasmine.Spy;
 
   beforeEach(() => {
     api = {startBattle: jasmine.createSpy()};
@@ -16,6 +17,7 @@ describe('DungeonModalComponent', () => {
     router = {navigate: jasmine.createSpy()};
     modal = new DungeonModalComponent({} as any, modalService, api, notifications, {} as any, router);
     modal.locationId = 'dungeon-1';
+    modal.refreshMap = refreshMap = jasmine.createSpy();
   });
 
   function refuse(status: number, error: object = {}) {
@@ -37,13 +39,39 @@ describe('DungeonModalComponent', () => {
   });
 
   it('stays open and says why the battle can\'t start', () => {
-    const messages = ['player_down', 'opponent_down', 'opponent_defeated', 'opponent_expired', 'other'].map(reason => {
+    const messages = ['player_down', 'other'].map(reason => {
       refuse(422, {error: 'cannot_start', reason});
       expect(modal.loading || modal.loadingBattle).toBeFalse();
       return notifications.presentToast.calls.mostRecent().args[0];
     });
-    expect(new Set(messages).size).toBe(5);
+    expect(new Set(messages).size).toBe(2);
     expect(modalService.dismiss).not.toHaveBeenCalled();
+    expect(refreshMap).not.toHaveBeenCalled();
+  });
+
+  it('says that the monster is gone, closes and updates the map', () => {
+    modalService.dismiss = jasmine.createSpy();
+    const messages = ['opponent_down', 'opponent_defeated', 'opponent_expired'].map((reason, index) => {
+      refuse(422, {error: 'cannot_start', reason});
+      expect(modalService.dismiss).toHaveBeenCalledTimes(index + 1);
+      expect(refreshMap).toHaveBeenCalledTimes(index + 1);
+      return notifications.presentToast.calls.mostRecent().args[0];
+    });
+    expect(messages[0]).toBe('This monster is already down.');
+    expect(new Set(messages).size).toBe(3);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('updates the map if the monster turns out to be defeated', () => {
+    api.getDungeon = jasmine.createSpy().and.returnValue(of({status: 'active'}));
+    void modal.loadData();
+    expect(modal.defeated).toBeFalse();
+    expect(refreshMap).not.toHaveBeenCalled();
+
+    api.getDungeon.and.returnValue(of({status: 'defeated'}));
+    void modal.loadData();
+    expect(modal.defeated).toBeTrue();
+    expect(refreshMap).toHaveBeenCalledTimes(1);
   });
 
   it('leaves a dead player to the death dialog', () => {

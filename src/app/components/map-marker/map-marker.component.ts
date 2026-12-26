@@ -15,6 +15,7 @@ export class MapMarkerComponent  implements OnInit {
   @Input() onClick?: (location: RealmLocation) => void;
   @Input() removeMarker!: Function
   private timeoutId: any;
+  private drawnIcon?: string
   iconSize = 0
   dynamicSvg: SafeHtml = '';
 
@@ -165,10 +166,27 @@ export class MapMarkerComponent  implements OnInit {
     return `marker location-type-${this.location.type.toLowerCase()}`
   }
 
-  fetchSvgAndSetColor(svgUrl: string, fillColor: string): void {
-    fetch(svgUrl)
+  // Call this when the location has changed. The old icon stays until the new one has loaded
+  drawIcon(): void {
+    this.iconSize = this.getIconSize()
+    const src = this.getIconSrc()
+    const color = this.getIconColor()
+    const icon = `${src} ${color}`
+    if (icon === this.drawnIcon) return
+
+    this.drawnIcon = icon
+    this.fetchSvgAndSetColor(src, color, () => icon === this.drawnIcon).catch(error => {
+      console.warn('Could not load the marker icon', src, error)
+      if (icon === this.drawnIcon) this.drawnIcon = undefined // Try again on the next update
+    })
+  }
+
+  private fetchSvgAndSetColor(svgUrl: string, fillColor: string, isCurrent: () => boolean): Promise<void> {
+    return fetch(svgUrl)
       .then(response => response.text())
       .then(svgText => {
+        if (!isCurrent()) return
+
         const parser = new DOMParser();
         const doc = parser.parseFromString(svgText, "image/svg+xml");
         const svgElement = doc.querySelector('svg');
@@ -217,8 +235,7 @@ export class MapMarkerComponent  implements OnInit {
     if (this.location.expiresAt) {
       this.setupExpirationTimer();
     }
-    this.iconSize = this.getIconSize()
-    this.fetchSvgAndSetColor(this.getIconSrc(), this.getIconColor())
+    this.drawIcon()
   }
 
   ngOnDestroy(): void {

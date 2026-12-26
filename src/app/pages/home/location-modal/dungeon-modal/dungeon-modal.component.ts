@@ -2,6 +2,7 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {HttpErrorResponse} from "@angular/common/http";
 import {Subscription} from "rxjs";
 import {Dungeon} from "../../../../models/dungeon";
+import {LocationStatus} from "../../../../models/realm-location";
 // import {BattlePrediction} from "../../../../models/battle-prediction";
 // import {BattleResultModalComponent} from "./battle-result-modal/battle-result-modal.component";
 import {isPlayerDead} from "../../../../services/http-context";
@@ -34,7 +35,12 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
     this.api.getDungeon(this.locationId).subscribe((data: Dungeon) => {
       this.locationObject = data;
       this.loading = false
+      if (this.defeated) this.refreshMap() // The marker that opened this was out of date
     })
+  }
+
+  get defeated(): boolean {
+    return this.locationObject?.status === LocationStatus.Defeated
   }
 
   // async analyze() {
@@ -58,10 +64,16 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
 
           this.loading = this.loadingBattle = false
           if (isPlayerDead(error)) return
+          const reason: string | undefined = error.status === 422 ? error.error?.reason : undefined
           const message = error.status === 422
-            ? CANNOT_START[error.error?.reason] ?? 'You can\'t start this battle right now.'
+            ? CANNOT_START[reason ?? ''] ?? 'You can\'t start this battle right now.'
             : 'Could not start the battle. Try again.'
           void this.notifications.presentToast(message, {error: true})
+          // There is nothing left to fight here, and the map doesn't know yet
+          if (reason?.startsWith('opponent_')) {
+            this.refreshMap()
+            this.returnToMap()
+          }
         },
       })
   }

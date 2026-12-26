@@ -33,6 +33,7 @@ describe('BattlePage', () => {
   let reducedMotion: boolean;
 
   beforeEach(() => {
+    document.documentElement.classList.add('hydrated'); // Ionic hides the page until it has started, and hidden elements get no focus
     answer = new Subject();
     reducedMotion = false;
     spyOnProperty(document, 'hidden').and.returnValue(false);

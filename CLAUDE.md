@@ -91,7 +91,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 ## Gotchas
 
 - **The battle screen needs the battle API, which isn't merged yet (2026-12-25).** See [docs/combat.md](docs/combat.md).
-- `environment.ts` sets `mapRefreshRate: 0`, so in development the map never refreshes on its own. Markers reload only on start and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
+- `environment.ts` sets `mapRefreshRate: 0`, so in development the map never refreshes on a timer. Markers reload only when the map comes to the front (start, or back from another page such as a battle) and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
 - Two independent location sources run at once: `LocationService` (Capacitor, sent to the server) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree.
 - There is no debug or fake location in the client. The server's `?debug` parameter (fixed Oslo location) is not wired up here.
 - Public config (Mapbox token, Auth0 client id, GA id) is committed in `src/environments/`. Don't add real secrets there.
@@ -113,7 +113,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
   Known so far:
   - Three Mapbox versions are loaded at once: `src/index.html` pulls `mapbox-gl-js` **v1.0.0** JS and CSS plus **v2.3.1** CSS from the CDN, while the code imports the npm package `mapbox-gl` **^2.15**.
-  - All markers are rebuilt from `GET /v1/home`. In development `mapRefreshRate` is 0, so the map only refreshes on start and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
+  - All markers are rebuilt from `GET /v1/home`. In development `mapRefreshRate` is 0, so the map only refreshes when it comes to the front and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
   - Two GPS sources run side by side: `LocationService` (Capacitor, sent to the server in the `Geolocation` header) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree. In desktop Chrome no player dot was visible at all.
   - The custom Studio style logs `Source layer "hillshade" does not exist on source "composite"`.
   - `minZoom` 10 and start zoom 15.5 show much less than the 10 km the server sends.

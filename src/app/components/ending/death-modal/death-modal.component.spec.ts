@@ -22,6 +22,7 @@ describe('DeathModalComponent', () => {
 
   beforeEach(() => {
     answers = [];
+    document.documentElement.classList.add('hydrated'); // Ionic hides the page until it has started, and hidden elements get no focus
     userService = {
       respawn: jasmine.createSpy().and.callFake(() => {
         answers.push(new Subject());
