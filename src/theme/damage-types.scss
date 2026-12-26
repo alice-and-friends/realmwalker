@@ -8,7 +8,7 @@ $damage-type-colors: (
   'slashing': $physical,
   'bleeding': $physical,
   'poison': #7bdb2c,
-  'necrotic': #d02b45,
+  'necrotic': #ae1630, // Brighter alternative: #bf213b
   'healing': #86f0c6,
   'fire': #ff8f2e,
   'cold': #bdedff,
@@ -31,5 +31,10 @@ $damage-type-colors: (
 
   ion-icon {
     filter: drop-shadow(0 1px 1px #000);
+  }
+
+  // Wins over a page's own color for icons, such as .map-toolbar's on the map
+  &[data-damage-type] ion-icon {
+    color: inherit;
   }
 }
