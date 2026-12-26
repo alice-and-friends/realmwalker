@@ -134,6 +134,13 @@ h1 {
       background: #c4c4c4;
     }
 
+    &.secondary {
+      margin-top: 8px;
+      background: none;
+      color: #d0d0d0;
+      font-weight: 400;
+    }
+
     &:disabled {
       opacity: 0.6;
     }

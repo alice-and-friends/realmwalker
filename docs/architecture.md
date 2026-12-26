@@ -7,11 +7,12 @@ Status as of 2026-12-13. Branch `main`, last commit `293d718` "Damage type icons
 1. `AppModule` registers two `APP_INITIALIZER`s:
    - `UserService.init()` tries an automatic login. If Auth0 says the user is authenticated, it calls `GET /v1/users/me` and stores the result as `activeUser`.
      - Only a 401, or Auth0 saying that a new login is needed, logs the player out. After anything else (no connection, no answer within 30 s, a 5xx) `AppComponent` shows `NoAnswerComponent` in place of the pages: "Try again" asks again. The address stays, and the page there starts afresh once the server has answered.
-     - Later in the session the same two cases log out too (`UserService.loginRejected`). Logging in again opens an unfinished battle. Auth0's client renews the access token by itself, with the refresh token, for the first request from 60 s before it expires.
+     - Later in the session the same two cases log out too (`UserService.loginRejected`). Logging in again leads back to an unfinished battle. Auth0's client renews the access token by itself, with the refresh token, for the first request from 60 s before it expires.
    - `LocationService.init()` checks location permission. If it's already granted, it reads one position and starts `watchPosition`.
 2. The default route `''` redirects to `/main-menu`. The main menu handles login (Auth0, with a native browser flow on iOS and Android) and the location permission request.
 3. **An unfinished battle comes first.** `GET /users/me` names it (`battle`), and `UserService.battle` holds it. The battle page updates that sooner: when it opens a battle, and as soon as the last turn has been played, before the player can leave.
-   - When the app starts or the player logs in on the menu or the map, `UserService` opens the battle. Other addresses are left alone.
+   - When the app starts or the player logs in, at any address, `AppComponent` shows `UnfinishedBattleComponent` in place of the pages (`UserService.unfinishedBattle`): "Continue" or "Abandon battle". It's also the way out of a battle that is broken without an error, so it uses only `GET /users/me` and never loads the battle. For the same reason `AppComponent` shows no page at a battle's address until the first `GET /users/me` has been answered (`checkingBattle`).
+   - `AbandonBattleComponent` asks to confirm, then calls `POST /battles/:id/abandon`. It believes that the battle is over only when the server says so. The battle page offers it too, below "Try again".
    - `battleGuard` on `main-menu` and `home` leads back into the battle.
    - `leaveBattleGuard` refuses every way out of `/battle/:id` while the battle goes on, so Back does nothing there, except closing the log. It also asks the server whether the battle is over, for example in another tab. Then the page shows the ending.
    - The router runs with `canceledNavigationResolution: 'computed'`. Without it, a refused Back would overwrite the map's entry in the browser history.
@@ -40,7 +41,7 @@ Endpoints in use:
 | Inventory | `GET /inventory`, `POST /inventory/set_equipped`, `PATCH /inventory_items/:id` |
 | Locations | `GET /dungeons/:id`, `POST /dungeons/:id/search`; `GET/POST` for `npcs` (buy, sell), `renewables` (collect_all), `runestones` (add_to_journal), `ley_lines` (capture), `base` |
 | Journal, compendium | `GET /journal/runestones`, `GET /compendium/{monsters,items,portraits}` |
-| Combat | `POST /battles`, `GET /battles/:id`, `POST /battles/:id/actions` (see combat.md) |
+| Combat | `POST /battles`, `GET /battles/:id`, `POST /battles/:id/actions`, `POST /battles/:id/abandon` (see combat.md) |
 
 ## HP
 

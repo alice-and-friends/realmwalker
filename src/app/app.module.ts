@@ -8,6 +8,8 @@ import { AuthHttpInterceptor } from '@auth0/auth0-angular';
 
 import { environment as env } from '../environments/environment';
 import { AppComponent } from './app.component';
+import { EndingModule } from './components/ending/ending.module';
+import { UnfinishedBattleComponent } from './components/unfinished-battle/unfinished-battle.component';
 import { NoAnswerComponent } from './components/no-answer/no-answer.component';
 import { AppRoutingModule } from './app-routing.module';
 import {RealmwalkerApiInterceptor} from "./services/realmwalker-api-interceptor.service";
@@ -25,7 +27,7 @@ export function initLocationService(locationService: LocationService) {
 }
 
 @NgModule({
-  declarations: [AppComponent, NoAnswerComponent],
+  declarations: [AppComponent, NoAnswerComponent, UnfinishedBattleComponent],
   imports: [
     BrowserModule,
     IonicModule.forRoot({
@@ -33,6 +35,7 @@ export function initLocationService(locationService: LocationService) {
       innerHTMLTemplatesEnabled: true, // Enables html support in alert boxes
     }),
     AppRoutingModule,
+    EndingModule,
     AuthModule.forRoot({
       ...env.auth0,
       httpInterceptor: {

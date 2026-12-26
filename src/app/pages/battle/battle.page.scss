@@ -246,6 +246,14 @@ button {
   font-size: 16px;
 }
 
+.abandon {
+  flex: none;
+  min-height: 44px;
+  margin-top: 4px;
+  color: #b0b0b0;
+  font-size: 16px;
+}
+
 .dots {
   display: flex;
   gap: 8px;

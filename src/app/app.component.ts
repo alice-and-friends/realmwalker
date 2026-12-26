@@ -1,4 +1,5 @@
 import {Component, HostListener, NgZone, OnDestroy, OnInit} from '@angular/core';
+import {Location} from '@angular/common';
 import {AuthService} from "@auth0/auth0-angular";
 import {UserService} from "./services/user.service";
 import {LocationService} from "./services/location.service";
@@ -34,6 +35,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private ngZone: NgZone,
     private router: Router,
     private deathService: DeathService,
+    private browserLocation: Location,
   ) {}
 
   async ngOnInit() {
@@ -98,9 +100,15 @@ export class AppComponent implements OnInit, OnDestroy {
     window.location.reload();
   }
 
+  // A start on the address of a battle: it must not load before the server has said whether to ask about it first
+  get checkingBattle(): boolean {
+    return this.userService.loggingIn && !this.userService.activeUser && isBattle(this.browserLocation.path());
+  }
+
   /** The developer info box would cover the controls at the bottom of the battle screen, so it's left out there. */
   get showDeveloperInfo(): boolean {
-    return !!this.userService.activeUser?.preferences?.developer && !/^\/battle(?:[/?#]|$)/.test(this.router.url);
+    return !!this.userService.activeUser?.preferences?.developer && !isBattle(this.router.url)
+      && !this.userService.unfinishedBattle;
   }
 
   ngOnDestroy() {
@@ -112,4 +120,8 @@ export class AppComponent implements OnInit, OnDestroy {
       this.clientTimeSub.unsubscribe();
     }
   }
+}
+
+function isBattle(url: string): boolean {
+  return /^\/battle(?:[/?#]|$)/.test(url);
 }

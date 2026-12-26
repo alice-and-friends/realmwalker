@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
 import { NEVER, of } from 'rxjs';
+import { Location } from '@angular/common';
 
 import { AppComponent } from './app.component';
 import { AnalyticsService } from './services/analytics.service';
@@ -16,13 +17,15 @@ describe('AppComponent', () => {
   let router: { url: string, events: typeof NEVER };
   let preferences: { developer: boolean };
   let stopDeathWatch: jasmine.Spy;
-  let userService: { activeUser: any, loginFailed: boolean };
+  let userService: { activeUser: any, loginFailed: boolean, loggingIn: boolean, unfinishedBattle: any };
+  let address: string;
 
   beforeEach(async () => {
     router = { url: '/home', events: NEVER };
     preferences = { developer: true };
     stopDeathWatch = jasmine.createSpy();
-    userService = { activeUser: { preferences }, loginFailed: false };
+    userService = { activeUser: { preferences }, loginFailed: false, loggingIn: false, unfinishedBattle: null };
+    address = '/home';
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -33,6 +36,7 @@ describe('AppComponent', () => {
         { provide: LocationService, useValue: { latitude: 1, longitude: 2 } },
         { provide: UserService, useValue: userService },
         { provide: Router, useValue: router },
+        { provide: Location, useValue: { path: () => address } },
         { provide: DeathService, useValue: { watch: () => stopDeathWatch } },
       ],
     }).compileComponents();
@@ -91,5 +95,37 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     expect(shown('app-no-answer')).toBeFalse();
     expect(shown('ion-router-outlet')).toBeTrue();
+  });
+
+  it('asks about an unfinished battle in place of the pages', () => {
+    const shown = (name: string) => !!fixture.nativeElement.querySelector(name);
+    userService.unfinishedBattle = {id: 7};
+    fixture.detectChanges();
+    expect(shown('app-unfinished-battle')).toBeTrue();
+    expect(shown('ion-router-outlet')).toBeFalse();
+    expect(developerInfo('/home')).toBeFalse();
+
+    userService.unfinishedBattle = null;
+    fixture.detectChanges();
+    expect(shown('app-unfinished-battle')).toBeFalse();
+    expect(shown('ion-router-outlet')).toBeTrue();
+  });
+
+  it('does not load a battle before the server has said who the player is', () => {
+    const pages = () => {
+      fixture.detectChanges();
+      return !!fixture.nativeElement.querySelector('ion-router-outlet');
+    };
+    const user = userService.activeUser;
+    userService.activeUser = undefined;
+    userService.loggingIn = true;
+    expect(pages()).toBeTrue(); // On the map
+    address = '/battle/7';
+    expect(pages()).toBeFalse();
+    userService.activeUser = user;
+    expect(pages()).toBeTrue();
+    userService.activeUser = undefined;
+    userService.loggingIn = false; // Not logged in: the guard of the page sees to it
+    expect(pages()).toBeTrue();
   });
 });

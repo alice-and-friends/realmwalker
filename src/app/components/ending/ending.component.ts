@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, ElementRef, Input, ViewChild} from '@angular/core';
 
 // died: just now, with respawning still ahead. lost: a defeat from before the player respawned.
-export type EndingKind = 'won' | 'fled' | 'died' | 'lost' | 'over' | 'unavailable';
+export type EndingKind = 'won' | 'fled' | 'died' | 'lost' | 'over' | 'unavailable' | 'unfinished' | 'abandon';
 
 interface EndingText {
   title: string
@@ -26,10 +26,12 @@ const ENDINGS: Record<EndingKind, EndingText> = {
   lost: {title: 'Defeat', icon: 'tombstone', text: 'You were defeated.'},
   over: {title: 'The battle is over'},
   unavailable: {title: 'This battle can\'t be opened'},
+  unfinished: {title: 'Unfinished battle'},
+  abandon: {title: 'Abandon this battle?'},
 };
 
-// How a battle ended, or that the player is dead: a full screen in the look of the battle. Content goes at the bottom,
-// and [footer] below it, where it stays visible when the rest has to scroll.
+// How a battle ended, that the player is dead, or what to do about an unfinished one: a full screen in the look of the battle. Content goes at the bottom,
+// [lead] below the title, and [footer] below everything, where it stays visible when the rest has to scroll.
 @Component({
   selector: 'app-ending',
   templateUrl: './ending.component.html',

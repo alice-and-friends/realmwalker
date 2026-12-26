@@ -38,6 +38,7 @@ export interface ActiveBattle {
   opponentType: 'dungeon' | 'user';
   opponentId: string;
   opponentName: string | null;
+  opponentIcon?: string | null; // As BattleParticipant.icon. Missing when the API is older.
 }
 export interface User {
   id: string;

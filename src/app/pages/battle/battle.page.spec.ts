@@ -1,7 +1,8 @@
 import {CUSTOM_ELEMENTS_SCHEMA} from "@angular/core";
 import {ComponentFixture, discardPeriodicTasks, fakeAsync, flush, flushMicrotasks, TestBed, tick} from '@angular/core/testing';
 import {ActivatedRoute, Router} from "@angular/router";
-import {of, Subject, throwError} from "rxjs";
+import {Platform} from "@ionic/angular/lazy";
+import {of, Subject, Subscription, throwError} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
 import {ApiService} from "../../services/api.service";
 import {EndingModule} from "../../components/ending/ending.module";
@@ -13,7 +14,7 @@ import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.compo
 import {BattleStatsComponent} from "./battle-stats/battle-stats.component";
 import {EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story";
 import {battleData, bleeding, death, poison, turnData} from "./battle-test-data";
-import {PlayerStatusComponent} from "./player-status/player-status.component";
+import {PlayerStatusComponent} from "../../components/ending/player-status/player-status.component";
 import {XpGainedComponent} from "./xp-gained/xp-gained.component";
 import {BattlePage, DEATH_ANSWER_MS, RECENT_MS} from './battle.page';
 
@@ -38,7 +39,7 @@ describe('BattlePage', () => {
     reducedMotion = false;
     spyOnProperty(document, 'hidden').and.returnValue(false);
     spyOn(window, 'matchMedia').and.callFake(() => ({matches: reducedMotion}) as MediaQueryList);
-    api = jasmine.createSpyObj('ApiService', ['getBattle', 'submitBattleAction']);
+    api = jasmine.createSpyObj('ApiService', ['getBattle', 'submitBattleAction', 'abandonBattle']);
     api.submitBattleAction.and.returnValue(answer);
     router = jasmine.createSpyObj('Router', ['navigate']);
     updates = new Subject();
@@ -53,7 +54,7 @@ describe('BattlePage', () => {
     deathService = jasmine.createSpyObj('DeathService', {hold: release});
     TestBed.configureTestingModule({
       imports: [EndingModule],
-      declarations: [BattlePage, BattleStatsComponent, PlayerStatusComponent, XpGainedComponent],
+      declarations: [BattlePage, BattleStatsComponent, XpGainedComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         {provide: ApiService, useValue: api},
@@ -62,6 +63,7 @@ describe('BattlePage', () => {
         {provide: ModalService, useValue: modalService},
         {provide: DeathService, useValue: deathService},
         {provide: HpRefreshService, useValue: hpRefresh},
+        {provide: Platform, useValue: {backButton: {subscribeWithPriority: () => new Subscription()}}},
         {provide: ActivatedRoute, useValue: {snapshot: {paramMap: new Map([['id', '1']])}}},
       ],
     });
@@ -521,6 +523,80 @@ describe('BattlePage', () => {
       updates.next('received');
       expect(page.endingKind).toBe('fled');
       expect(page.leave()).toBeTrue();
+      page.ngOnDestroy();
+      flush();
+    }));
+  });
+
+  describe('abandoning a battle without an answer', () => {
+    function fail() {
+      userService.battle = {id: 1, opponentType: 'dungeon', opponentId: 'o', opponentName: 'Fire Snake'};
+      api.getBattle.and.returnValue(throwError(() => ({status: 500})));
+      page.ionViewWillEnter();
+      fixture.detectChanges();
+    }
+
+    it('asks first, and leads to the map once the server says it is over', fakeAsync(() => {
+      const result = new Subject<any>();
+      api.abandonBattle.and.returnValue(result);
+      fail();
+      click('Abandon battle');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('The Fire Snake stays on the map.');
+      expect(api.getBattle).toHaveBeenCalledTimes(1); // The box behind the button would have tried again
+      expect(api.abandonBattle).not.toHaveBeenCalled();
+      click('Abandon battle');
+      expect(api.abandonBattle).toHaveBeenCalledOnceWith(1);
+      expect(page.leave()).toBeFalse();
+      expect(router.navigate).not.toHaveBeenCalled();
+
+      result.next({ended: true, endReason: 'fled'});
+      expect(userService.battleEnded).toHaveBeenCalledWith(1, undefined);
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/home']);
+      expect(page.leave()).toBeTrue();
+      page.ionViewWillLeave();
+      expect(page.abandoning).toBeTruthy(); // While the page slides away
+      page.ionViewDidLeave();
+      expect(fixture.nativeElement.querySelector('app-abandon-battle')).toBeNull();
+      page.ngOnDestroy();
+      flush();
+    }));
+
+    it('goes back to the battle with Back, or to keep fighting', fakeAsync(() => {
+      fail();
+      [() => page.leave(), () => click('Keep fighting')].forEach(goBack => {
+        click('Abandon battle');
+        fixture.detectChanges();
+        expect(page.abandoning).toBeTruthy();
+        goBack();
+        fixture.detectChanges();
+        expect(page.abandoning).toBeNull();
+      });
+      expect(page.leave()).toBeFalse();
+      page.ngOnDestroy();
+      flush();
+    }));
+
+    it('tells how the battle ended if it was over already', fakeAsync(() => {
+      api.abandonBattle.and.returnValue(of({ended: true, endReason: 'won'}));
+      fail();
+      click('Abandon battle');
+      fixture.detectChanges();
+      api.getBattle.and.returnValue(of(new Battle(battleData({status: 'completed', endReason: 'won'}))));
+      click('Abandon battle');
+      fixture.detectChanges();
+      expect(page.endingKind).toBe('won');
+      expect(router.navigate).not.toHaveBeenCalled();
+      page.ngOnDestroy();
+      flush();
+    }));
+
+    it('is not offered for a battle that the player is not in', fakeAsync(() => {
+      fail();
+      userService.battle = null;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Try again');
+      expect(fixture.nativeElement.textContent).not.toContain('Abandon battle');
       page.ngOnDestroy();
       flush();
     }));

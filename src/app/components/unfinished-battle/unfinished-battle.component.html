@@ -1,0 +1,17 @@
+<app-abandon-battle
+  *ngIf="abandoning; else unfinished"
+  [battle]="battle"
+  (keepFighting)="abandoning = false"
+  (over)="onOver($event)">
+</app-abandon-battle>
+<ng-template #unfinished>
+  <app-ending kind="unfinished">
+    <p lead class="opponent">{{opponent ? 'You\'re fighting ' + opponent + '.' : 'You\'re in a battle.'}}</p>
+    <ion-icon class="picture" [src]="icon" aria-hidden="true"></ion-icon>
+    <app-player-status *ngIf="status" [status]="status" [paused]="true"></app-player-status>
+    <ng-container ngProjectAs="[footer]">
+      <button type="button" [disabled]="leaving" (click)="goOn()">Continue</button>
+      <button type="button" class="secondary" [disabled]="leaving" (click)="abandoning = true">Abandon battle</button>
+    </ng-container>
+  </app-ending>
+</ng-template>

@@ -1,5 +1,6 @@
 import {Component, Input} from '@angular/core';
 import {ActiveBattle} from "../../../models/user";
+import {opponentWithArticle} from "../../../services/battle-title";
 
 // On the map during a battle. A failsafe: normally the map can't be reached then, but a battle can start in another tab.
 @Component({
@@ -12,13 +13,7 @@ export class BattleStripComponent {
   @Input({required: true}) battle!: ActiveBattle;
 
   get title(): string {
-    const {opponentName, opponentType} = this.battle;
-    if (!opponentName) return 'You are in a battle';
-    return `You are fighting ${opponentType === 'user' ? '' : article(opponentName) + ' '}${opponentName}`;
+    const opponent = opponentWithArticle(this.battle);
+    return opponent ? `You are fighting ${opponent}` : 'You are in a battle';
   }
-}
-
-// By sound, as far as spelling tells: an Ink Blob, a Unicorn
-function article(name: string): string {
-  return /^(?!uni|eu|one\b)[aeiou]/i.test(name) ? 'an' : 'a';
 }

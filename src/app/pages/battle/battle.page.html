@@ -1,4 +1,4 @@
-<div *ngIf="!endingKind" class="battle">
+<div *ngIf="!endingKind && !abandoning" class="battle">
   <div class="scene">
     <app-battle-background></app-battle-background>
 
@@ -48,7 +48,10 @@
         </button>
       </div>
 
-      <button *ngSwitchCase="'failed'" type="button" class="wide" (click)="story.retry()">Try again</button>
+      <ng-container *ngSwitchCase="'failed'">
+        <button type="button" class="wide" (click)="story.retry()">Try again</button>
+        <button *ngIf="canAbandon" type="button" class="abandon" (click)="abandon($event)">Abandon battle</button>
+      </ng-container>
 
       <div *ngSwitchCase="'telling'" class="progress">
         <div class="hints">
@@ -62,6 +65,13 @@
     </ng-container>
   </div>
 </div>
+
+<app-abandon-battle
+  *ngIf="abandoning as battle"
+  [battle]="battle"
+  (keepFighting)="abandoning = null"
+  (over)="onAbandoned($event)">
+</app-abandon-battle>
 
 <app-ending *ngIf="endingKind as kind" [kind]="kind">
   <app-death-losses *ngIf="kind === 'died' || kind === 'lost'" [death]="story.battle?.death"></app-death-losses>

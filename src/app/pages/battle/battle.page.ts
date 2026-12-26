@@ -1,18 +1,20 @@
-import {Component, OnDestroy, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, OnDestroy, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 import {Subscription} from "rxjs";
+import {AbandonBattleComponent} from "../../components/ending/abandon-battle/abandon-battle.component";
 import {EndingComponent, EndingKind} from "../../components/ending/ending.component";
 import {Battle} from "../../models/battle";
 import {BattleParticipant} from "../../models/battle-participant";
 import {PlayerAction} from "../../models/player-action";
-import {User} from "../../models/user";
+import {ActiveBattle, User} from "../../models/user";
+import {AbandonedBattle} from "../../services/api.service";
+import {PlayerStatus} from "../../components/ending/player-status/player-status.component";
 import {DeathService} from "../../services/death.service";
 import {HpRefreshService} from "../../services/hp-refresh.service";
 import {ModalService} from "../../services/modal.service";
 import {UserService} from "../../services/user.service";
 import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.component";
 import {BattleStory} from "./battle-story";
-import {PlayerStatus} from "./player-status/player-status.component";
 
 // Until this long after a battle, the player's HP and conditions of now still belong on its ending
 export const RECENT_MS = 5 * 60 * 1_000;
@@ -29,6 +31,8 @@ export const DEATH_ANSWER_MS = 5_000;
 export class BattlePage implements OnDestroy {
   private logModal: HTMLIonModalElement | undefined;
   private openingLog = false;
+  abandoning: ActiveBattle | null = null; // Asking about it, over a battle without an answer
+  @ViewChild(AbandonBattleComponent) private abandonDialog?: AbandonBattleComponent;
   private releaseDeathDialog: (() => void) | undefined;
 
   // For the ending
@@ -48,6 +52,7 @@ export class BattlePage implements OnDestroy {
     private userService: UserService,
     private deathService: DeathService,
     private hpRefresh: HpRefreshService,
+    private changeDetectorRef: ChangeDetectorRef,
   ) {
     this.story.requested.subscribe(() => this.releaseDeathDialog ??= this.deathService.hold());
     this.story.failed.subscribe(() => this.allowDeathDialog());
@@ -82,6 +87,9 @@ export class BattlePage implements OnDestroy {
 
   ionViewDidLeave() {
     this.story.close();
+    if (!this.abandoning) return;
+    this.abandoning = null;
+    this.changeDetectorRef.detectChanges(); // Ionic stops that for hidden pages, and the question listens to the back button
   }
 
   ngOnDestroy() {
@@ -95,11 +103,14 @@ export class BattlePage implements OnDestroy {
     return Number(this.route.snapshot.paramMap.get('id'));
   }
 
-  // Whether the player may go to another page: not during the battle. Going back closes the log if it is open.
+  // Whether the player may go to another page: not during the battle. Going back closes the log, or the question whether to
+  // abandon the battle, if it is open.
   leave(): boolean {
     if (this.userService.battle?.id !== this.battleId) return true;
     if (this.logModal) {
       void this.modalService.dismiss();
+    } else if (this.abandoning) {
+      this.abandonDialog?.goBack();
     } else {
       this.userService.refresh({joinInFlight: true}); // In case it is over, which this page doesn't know yet
     }
@@ -161,6 +172,26 @@ export class BattlePage implements OnDestroy {
       this.logModal = undefined;
       this.openingLog = false;
       this.story.setLogOpen(false);
+    }
+  }
+
+  // For a battle that the server says the player is in
+  get canAbandon(): boolean {
+    return this.userService.battle?.id === this.battleId;
+  }
+
+  abandon(event: Event) {
+    event.stopPropagation(); // The box behind it takes taps too
+    if (this.story.state === 'failed' && this.canAbandon) this.abandoning = this.userService.battle;
+  }
+
+  onAbandoned({endReason, notFound}: AbandonedBattle) {
+    this.userService.battleEnded(this.battleId, notFound);
+    if (endReason === 'won' || endReason === 'lost') { // Before the player abandoned it. The page tells how.
+      this.abandoning = null;
+      this.story.open(String(this.battleId));
+    } else {
+      void this.router.navigate(['/home']); // Refreshes the player on its way out
     }
   }
 

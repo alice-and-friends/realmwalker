@@ -11,7 +11,7 @@ export interface PlayerStatus {
   receivedAt: number // Date.now() when the response with all this arrived
 }
 
-// The player's HP and conditions after a battle, counting on in real time, and a warning if they are about to die of it
+// The player's HP and conditions around a battle. After it they count on in real time, with a warning if they are about to kill the player.
 @Component({
   selector: 'app-player-status',
   templateUrl: './player-status.component.html',
@@ -21,6 +21,7 @@ export interface PlayerStatus {
 })
 export class PlayerStatusComponent implements OnInit, OnChanges, OnDestroy {
   @Input() status!: PlayerStatus;
+  @Input() paused = false; // In a battle, where nothing goes by time
 
   hp!: HpPrediction;
   conditions: VisibleCondition[] = [];
@@ -59,8 +60,8 @@ export class PlayerStatusComponent implements OnInit, OnChanges, OnDestroy {
   private update() {
     const {hp, anchoredAt, conditions, receivedAt} = this.status;
     this.hp = predictHp(hp, Date.now() - anchoredAt);
-    this.conditions = visibleConditions(conditions, Date.now() - receivedAt);
-    this.warning = deathWarning(hp, conditions, Date.now() - receivedAt);
+    this.conditions = visibleConditions(conditions, Date.now() - receivedAt, this.paused);
+    this.warning = this.paused ? null : deathWarning(hp, conditions, Date.now() - receivedAt);
     if (!this.warning) this.announcement = '';
     else this.announcement ||= this.warning;
   }

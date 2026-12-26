@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import {ActiveBattle, Death, User, UserPreferences} from "../models/user";
 import {ApiService} from "./api.service";
-import {NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationSkipped, Router} from "@angular/router";
+import {Router} from "@angular/router";
 import {AnalyticsService} from "./analytics.service";
 import {Capacitor} from "@capacitor/core";
 import {environment as env} from "../../environments/environment";
 import {AuthService} from "@auth0/auth0-angular";
-import {filter, finalize, firstValueFrom, Observable, of, Subject, take, tap, timeout} from "rxjs";
+import {finalize, firstValueFrom, Observable, Subject, tap, timeout} from "rxjs";
 import {Browser} from "@capacitor/browser";
 import {hpAnchor} from "./hp-prediction";
 
@@ -31,6 +31,9 @@ export class UserService {
 
   // The battle the player is in, as far as known: from the server, or from the battle page, which knows sooner
   public battle: ActiveBattle | null = null;
+  // The one to ask about before the pages show, from a start of the app or a login on. AppComponent then shows
+  // UnfinishedBattleComponent, which clears it.
+  public unfinishedBattle: ActiveBattle | null = null;
   private battleNotFound: number | undefined; // The server names it, but doesn't give it. Leads nowhere.
 
   public hpAnchoredAt = 0; // When activeUser.hp counts from (hpAnchor)
@@ -75,6 +78,7 @@ export class UserService {
   nullifyActiveUser() {
     this.activeUser = undefined;
     this.battle = null;
+    this.unfinishedBattle = null;
     this.battleNotFound = undefined;
     this.lastAppliedRequest = this.lastRequest; // Answers still on their way belong to the old session
     this.refreshAgain = false;
@@ -150,7 +154,7 @@ export class UserService {
         this.loggedIn = true;
         this.loggingIn = false;
         this.loginFailed = false;
-        if (!previous) this.openBattle();
+        if (!previous) this.unfinishedBattle = this.battle;
         // Outdated about the battle, or the battle page is. Ask again.
         if (localChanges !== this.localChanges && this.battle?.id !== response.battle?.id) this.refresh();
         return true;
@@ -170,19 +174,6 @@ export class UserService {
     });
   }
 
-  // The app has started, or the player has just logged in: back into an unfinished battle, but not from a page other
-  // than the menu or the map
-  private openBattle() {
-    const settled: Observable<unknown> = !this.router.navigated || this.router.getCurrentNavigation()
-      ? this.router.events.pipe(filter(event => event instanceof NavigationEnd || event instanceof NavigationError
-        || event instanceof NavigationSkipped || event instanceof NavigationCancel && !isRedirect(event)), take(1))
-      : of(null);
-    settled.subscribe(() => {
-      if (!this.battle || !/^\/(main-menu|home)?(?:[?#]|$)/.test(this.router.url)) return;
-      void this.router.navigate(['/battle', this.battle.id], {replaceUrl: true});
-    });
-  }
-
   battleStarted(battle: ActiveBattle) {
     if (this.battle?.id === battle.id) return;
     this.battle = battle;
@@ -198,7 +189,7 @@ export class UserService {
   }
 
   // In the middle of a session. Only a new login helps. Nothing is lost: what the server refused hasn't happened, and
-  // logging in opens an unfinished battle again. life: as it was when the refused request was made.
+  // logging in leads back to an unfinished battle. life: as it was when the refused request was made.
   loginRejected(life: number) {
     if (!this.loggedIn || this.loggingIn || this.loggingOut || life !== this.life) return; // While logging in, that request decides
     this.loggingOut = true; // Several requests can be refused together
@@ -317,8 +308,4 @@ export class UserService {
 // Only a new login can help
 export function isLoginRejected(error: any): boolean {
   return error?.status === 401 || LOGIN_LOST.includes(error?.error);
-}
-
-function isRedirect({code}: NavigationCancel): boolean {
-  return code === NavigationCancellationCode.Redirect || code === NavigationCancellationCode.SupersededByNewNavigation;
 }

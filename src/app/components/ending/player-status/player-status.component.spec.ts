@@ -69,4 +69,14 @@ describe('PlayerStatusComponent', () => {
       expect(deathWarning(hp({current: 0, diesInSeconds: 0}), [poison], 0)).toBeNull();
     });
   });
+
+  it('counts nothing during a battle', fakeAsync(() => {
+    fixture.componentRef.setInput('paused', true);
+    show(hp({diesInSeconds: 12}), [{...poison, expiresInSeconds: null}]);
+    tick(2_000);
+    expect(text('h2')).toBe('You · paused');
+    expect(text('li')).toBe('Poisoned×2paused');
+    expect(text('.warning')).toBeUndefined();
+    fixture.destroy();
+  }));
 });

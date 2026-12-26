@@ -1,5 +1,4 @@
 import {fakeAsync, tick} from "@angular/core/testing";
-import {NavigationCancel, NavigationCancellationCode, NavigationEnd} from "@angular/router";
 import {of, Subject, throwError} from "rxjs";
 import {ActiveBattle, Death, User} from "../models/user";
 import {UserService} from "./user.service";
@@ -19,8 +18,7 @@ describe('UserService refresh', () => {
   let logout: jasmine.Spy;
   let respawns: Subject<User>[];
   let service: UserService;
-  let router: { url: string, navigated: boolean, navigate: jasmine.Spy, events: Subject<any>, getCurrentNavigation: () => any };
-  let navigating: boolean;
+  let router: { url: string, navigate: jasmine.Spy };
 
   beforeEach(() => {
     requests = [];
@@ -40,8 +38,7 @@ describe('UserService refresh', () => {
       },
     };
     const analytics = {setUserId: () => {}};
-    navigating = false;
-    router = {url: '/home', navigated: true, navigate: jasmine.createSpy('navigate'), events: new Subject(), getCurrentNavigation: () => navigating ? {} : null};
+    router = {url: '/home', navigate: jasmine.createSpy('navigate')};
     const auth = {logout, isAuthenticated$: of(true)};
     service = new UserService(api as any, router as any, analytics as any, auth as any);
     service.userUpdates$.subscribe(update => updates.push(update));
@@ -243,41 +240,33 @@ describe('UserService refresh', () => {
       respond(0, fighting(battle));
     }
 
-    ['/', '/main-menu', '/home', '/home?x=1'].forEach(url => {
-      it(`opens at a start on ${url}`, () => {
-        start(url);
-        expect(router.navigate).toHaveBeenCalledOnceWith(['/battle', 6], {replaceUrl: true});
-      });
-    });
-
-    ['/battle/6', '/battle/5', '/settings', '/compendium/items', '/homes'].forEach(url => {
-      it(`does not interrupt a start on ${url}`, () => {
+    ['/', '/home', '/battle/6', '/settings'].forEach(url => {
+      it(`is asked about first at a start on ${url}`, () => {
         start(url);
         expect(service.battle).toEqual(dragon);
+        expect(service.unfinishedBattle).toEqual(dragon);
         expect(router.navigate).not.toHaveBeenCalled();
       });
     });
 
-    it('does not open without one, or for a player who is known already', () => {
+    it('is not asked about without one, or for a player who is known already', () => {
       start('/home', null);
+      expect(service.unfinishedBattle).toBeNull();
       service.refresh();
       respond(1, fighting());
       expect(service.battle).toEqual(dragon);
       void service.getRealmWalkerUser();
       respond(2, fighting());
-      expect(router.navigate).not.toHaveBeenCalled();
+      expect(service.unfinishedBattle).toBeNull();
     });
 
-    it('waits for the page that is on its way', () => {
-      navigating = true;
-      start('/');
-      router.events.next(new NavigationCancel(1, '/', '', NavigationCancellationCode.Redirect));
-      expect(router.navigate).not.toHaveBeenCalled();
-      router.url = '/settings';
-      router.events.next(new NavigationEnd(2, '/settings', '/settings'));
-      router.url = '/home';
-      router.events.next(new NavigationEnd(3, '/home', '/home'));
-      expect(router.navigate).not.toHaveBeenCalled();
+    it('is asked about again after logging in again', () => {
+      start('/home');
+      service.unfinishedBattle = null; // Answered
+      service.nullifyActiveUser();
+      void service.getRealmWalkerUser();
+      respond(1, fighting());
+      expect<ActiveBattle | null>(service.unfinishedBattle).toEqual(dragon);
     });
 
     it('is over at once when the battle page says so, whatever older answers say', () => {

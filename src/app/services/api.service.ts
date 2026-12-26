@@ -18,9 +18,15 @@ import {Journal} from "../models/journal";
 import {RealmEvent} from "../models/realm-event";
 import {Renewable} from "../models/renewable";
 import {LootContainer} from "../models/loot-container";
-import {Battle, BattleTurnResult} from "../models/battle";
+import {Battle, BattleEndReason, BattleStatus, BattleTurnResult} from "../models/battle";
 import {PlayerAction} from "../models/player-action";
 import {CALLER_HANDLES_ERRORS} from "./http-context";
+
+export interface AbandonedBattle {
+  ended: boolean
+  endReason: BattleEndReason | null // Won or lost if it had already ended that way
+  notFound?: boolean
+}
 
 @Injectable({
   providedIn: 'root'
@@ -231,6 +237,15 @@ export class ApiService {
       'turn': turn,
     }, this.callerHandlesErrors()).pipe(
       map(data => new BattleTurnResult(data))
+    )
+  }
+  // Counts as fleeing. Reads as little of the answer as possible, because the battle can be broken.
+  abandonBattle(battleId: number): Observable<AbandonedBattle> {
+    return this.http.post<any>(this.url + `/v1/battles/${battleId}/abandon`, {}, this.callerHandlesErrors()).pipe(
+      map(data => ({
+        ended: data?.battle?.status ? data.battle.status !== BattleStatus.Ongoing : data?.ended === true,
+        endReason: data?.battle?.endReason ?? null,
+      }))
     )
   }
   private callerHandlesErrors() {

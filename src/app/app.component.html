@@ -5,7 +5,14 @@
   <ng-template #ready>
     <!-- Without the pages, so they start afresh, at the same address, once the server has answered -->
     <app-no-answer *ngIf="userService.loginFailed; else pages"></app-no-answer>
+    <!-- Without the pages too: a broken battle must not get in the way -->
     <ng-template #pages>
+      <app-unfinished-battle *ngIf="userService.unfinishedBattle; else outlet"></app-unfinished-battle>
+    </ng-template>
+    <ng-template #outlet>
+      <div *ngIf="checkingBattle; else router" class="checking" role="status" aria-label="Loading"><i></i><i></i><i></i></div>
+    </ng-template>
+    <ng-template #router>
       <ion-router-outlet></ion-router-outlet>
     </ng-template>
   </ng-template>

@@ -1,0 +1,17 @@
+:host {
+  position: absolute;
+  inset: 0;
+}
+
+.opponent {
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+}
+
+.picture {
+  display: block;
+  margin: clamp(12px, 6vh, 48px) auto;
+  color: #e8e8e8;
+  font-size: clamp(64px, 16vh, 128px);
+}
