@@ -153,6 +153,11 @@ export class HomePage implements OnInit, OnDestroy {
     this.stopHpRefresh = this.hpRefresh.start();
   }
 
+  // Hidden under another page, the map can't measure itself, e.g. when the phone is rotated during a battle
+  ionViewDidEnter() {
+    this.mapService.fitToContainer();
+  }
+
   ionViewWillLeave() {
     this.stopHpRefresh?.();
   }
