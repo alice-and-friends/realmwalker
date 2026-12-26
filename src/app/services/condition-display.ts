@@ -1,6 +1,6 @@
 import {ActiveCondition} from "../models/user";
 
-// Pure functions behind the conditions on the map header (HpBarComponent)
+// Pure functions behind the conditions on the map header (HpBarComponent). The battle screen shares the icons.
 
 export interface VisibleCondition {
   key: string;
@@ -18,6 +18,15 @@ const ICONS = new Map([
 ]);
 const UNKNOWN_ICON = '/assets/icon/condition/unknown.svg';
 
+export function conditionIcon(key: string): string {
+  return ICONS.get(key) ?? UNKNOWN_ICON;
+}
+
+// "×2", null for a single one
+export function formatStacks(stacks: number): string | null {
+  return stacks > 1 ? `×${stacks}` : null;
+}
+
 // The conditions still active elapsedMs after the response with them arrived. One that runs out here is dropped
 // without waiting for the server, which HpRefreshService asks at about the same time.
 export function visibleConditions(conditions: ActiveCondition[] | undefined, elapsedMs: number): VisibleCondition[] {
@@ -27,8 +36,8 @@ export function visibleConditions(conditions: ActiveCondition[] | undefined, ela
     .map(({key, name, stacks, expiresInSeconds, blocksRegeneration}) => ({
       key,
       name,
-      icon: ICONS.get(key) ?? UNKNOWN_ICON,
-      stacks: stacks > 1 ? `×${stacks}` : null,
+      icon: conditionIcon(key),
+      stacks: formatStacks(stacks),
       timeLeft: expiresInSeconds === null ? null : formatTimeLeft(expiresInSeconds - elapsedSeconds),
       blocksRegeneration,
     }));

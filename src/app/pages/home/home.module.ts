@@ -7,7 +7,6 @@ import { HomePage } from './home.page';
 import { HomePageRoutingModule } from './home-routing.module';
 import { DungeonModalComponent } from "./location-modal/dungeon-modal/dungeon-modal.component";
 import {CharacterModalComponent} from "./character-modal/character-modal.component";
-import {BattleResultModalComponent} from "./location-modal/dungeon-modal/battle-result-modal/battle-result-modal.component";
 import {NpcModalComponent} from "./location-modal/npc-modal/npc-modal.component";
 import {ModalHeaderComponent} from "../../components/modal-header/modal-header.component";
 import {BaseModalComponent} from "./location-modal/base-modal/base-modal.component";
@@ -42,7 +41,6 @@ import {BattleSiteModalComponent} from "./location-modal/battle-site-modal/battl
         DungeonModalComponent,
         RunestoneModalComponent,
         CharacterModalComponent,
-        BattleResultModalComponent,
         ModalHeaderComponent,
         BaseModalComponent,
         LeyLineModalComponent,

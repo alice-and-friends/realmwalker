@@ -1,16 +1,18 @@
-export enum PlayerActionTypes {
-  Flee = 'flee',
-  Attack = 'attack',
-}
+export const FLEE = 'flee'
 
+// Something the player can do this turn. Several can share a key (one per kind of potion).
 export class PlayerAction {
-  id!: string
+  key!: string
   name!: string
-  type!: PlayerActionTypes
+  description!: string
+  inventoryItemId!: string | null
+  disabled!: boolean
 
   constructor(data: any) {
-    this.id = data.id
+    this.key = data.key
     this.name = data.name
-    this.type = data.type
+    this.description = data.description ?? ''
+    this.inventoryItemId = data.inventoryItemId ?? null
+    this.disabled = !!data.disabled
   }
 }

@@ -1,17 +1,18 @@
 import { Injectable } from '@angular/core';
-import {User, UserPreferences} from "../models/user";
+import {Death, User, UserPreferences} from "../models/user";
 import {ApiService} from "./api.service";
 import {Router} from "@angular/router";
 import {AnalyticsService} from "./analytics.service";
 import {Capacitor} from "@capacitor/core";
 import {environment as env} from "../../environments/environment";
 import {AuthService} from "@auth0/auth0-angular";
-import {finalize, firstValueFrom, Subject, timeout} from "rxjs";
+import {finalize, firstValueFrom, Observable, Subject, tap, timeout} from "rxjs";
 import {Browser} from "@capacitor/browser";
 import {hpAnchor} from "./hp-prediction";
 
 // Longer than the wait for a first GPS fix (RealmwalkerApiInterceptor)
 const REFRESH_TIMEOUT_MS = 30_000;
+const RESPAWN_TIMEOUT_MS = 15_000;
 
 @Injectable({
   providedIn: 'root'
@@ -28,6 +29,12 @@ export class UserService {
   // A user arrived from the server, or a refresh failed
   private userUpdates = new Subject<'received' | 'failed'>();
   public readonly userUpdates$ = this.userUpdates.asObservable();
+
+  // The server refused a request because the player is dead
+  private deaths = new Subject<void>();
+  public readonly deaths$ = this.deaths.asObservable();
+  // Changes when the player respawns or logs out. News of a death from before that is outdated.
+  public life = 0;
 
   // GET /users/me requests are numbered, so a late response can't replace a newer one
   private lastRequest = 0;
@@ -58,6 +65,7 @@ export class UserService {
     this.activeUser = undefined;
     this.lastAppliedRequest = this.lastRequest; // Answers still on their way belong to the old session
     this.refreshAgain = false;
+    this.life++;
     this.loggedIn = false;
   }
 
@@ -163,6 +171,35 @@ export class UserService {
         this.userUpdates.next('failed');
       }
     });
+  }
+
+  // Brings a dead player back. Safe to try again after an error.
+  respawn(): Observable<User> {
+    const id = this.activeUser?.id;
+    return this.api.respawn().pipe(
+      timeout(RESPAWN_TIMEOUT_MS),
+      tap(user => {
+        if (!this.activeUser || this.activeUser.id !== id) return; // Logged out in the meantime
+        const previous = this.activeUser;
+        this.activeUser = user;
+        this.life++;
+        this.userReceived(this.lastRequest, previous); // Refreshes still on their way may say dead
+      }),
+    );
+  }
+
+  // From a request that was refused. life: as it was when that request was made.
+  playerDied(death: Death | null | undefined, life: number) {
+    const previous = this.activeUser;
+    if (!previous || life !== this.life) return;
+    this.activeUser = {
+      ...previous,
+      dead: true,
+      death: death ?? previous.death,
+      hp: previous.hp && {...previous.hp, current: 0, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
+    };
+    this.userReceived(this.lastRequest, previous); // Refreshes still on their way may say alive
+    this.deaths.next();
   }
 
   private userReceived(request: number, previous: User | undefined) {

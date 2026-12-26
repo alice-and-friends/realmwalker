@@ -64,6 +64,15 @@ export class MapService {
     });
   }
 
+  // After the window has changed size while the map was hidden. Does nothing if the size is right already.
+  fitToContainer(): void {
+    if (!this.map) return;
+    const { clientWidth, clientHeight } = this.map.getContainer();
+    const { style } = this.map.getCanvas();
+    if (style.width === `${clientWidth}px` && style.height === `${clientHeight}px`) return;
+    this.map.resize();
+  }
+
   addMarker(latitude: number, longitude: number, element?: HTMLElement): mapboxgl.Marker | undefined {
     if (!this.map) return undefined;
 

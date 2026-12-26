@@ -11,6 +11,7 @@ import {environment as env} from "../../environments/environment";
 import {NotificationService} from "./notification.service";
 import {UserService} from "./user.service";
 import {LocationService} from "./location.service";
+import {CALLER_HANDLES_ERRORS, isPlayerDead} from "./http-context";
 
 @Injectable()
 export class RealmwalkerApiInterceptor implements HttpInterceptor {
@@ -62,9 +63,15 @@ export class RealmwalkerApiInterceptor implements HttpInterceptor {
   }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const life = this.userService.life;
     return this.prepareRequest(req).pipe(
       switchMap(request => next.handle(request)),
-      catchError((error: HttpErrorResponse) => this.handleError(error)),
+      catchError((error: HttpErrorResponse) => {
+        if (this.requestShouldBeIntercepted(req) && isPlayerDead(error)) {
+          this.userService.playerDied(error.error.death, life);
+        }
+        return req.context.get(CALLER_HANDLES_ERRORS) ? throwError(() => error) : this.handleError(error);
+      }),
       map(response => {
         if (response instanceof HttpResponse && this.responseShouldBeIntercepted(response)) {
 

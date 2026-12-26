@@ -1,0 +1,14 @@
+<app-battle-background></app-battle-background>
+<div class="scroll">
+  <div class="content">
+    <h1 #heading tabindex="-1">{{ending.title}}</h1>
+    <ion-icon *ngIf="ending.icon === 'tombstone'" class="tombstone" src="/assets/icon/tombstone.svg" aria-hidden="true"></ion-icon>
+    <p *ngIf="ending.text" class="text">{{ending.text}}</p>
+    <p *ngIf="ending.quote" class="quote-box">{{ending.quote}}</p>
+    <div *ngIf="ending.icon === 'banner' || ending.icon === 'run'" class="picture" [ngClass]="ending.icon">
+      <ion-icon [src]="'/assets/icon/' + ending.icon + '.svg'" aria-hidden="true"></ion-icon>
+    </div>
+    <div class="details"><ng-content></ng-content></div>
+  </div>
+</div>
+<div class="footer"><ng-content select="[footer]"></ng-content></div>

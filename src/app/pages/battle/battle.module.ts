@@ -1,20 +1,24 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular';
 
 import { BattlePageRoutingModule } from './battle-routing.module';
 
 import { BattlePage } from './battle.page';
+import { BattleLogModalComponent } from './battle-log-modal/battle-log-modal.component';
+import { PlayerStatusComponent } from './player-status/player-status.component';
+import { XpGainedComponent } from './xp-gained/xp-gained.component';
+import { EndingModule } from '../../components/ending/ending.module';
+import { BattleStatsComponent } from './battle-stats/battle-stats.component';
 
 @NgModule({
   imports: [
     CommonModule,
-    FormsModule,
     IonicModule,
-    BattlePageRoutingModule
+    BattlePageRoutingModule,
+    EndingModule
   ],
-  declarations: [BattlePage]
+  declarations: [BattlePage, BattleLogModalComponent, BattleStatsComponent, PlayerStatusComponent, XpGainedComponent]
 })
 export class BattlePageModule {}

@@ -1,45 +1,217 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
-import {ApiService} from "../../services/api.service";
-import {Battle} from "../../models/battle";
-import {BattleTurnStatus} from "../../models/battle-turn";
+import {Subscription} from "rxjs";
+import {EndingComponent, EndingKind} from "../../components/ending/ending.component";
+import {BattleParticipant} from "../../models/battle-participant";
+import {PlayerAction} from "../../models/player-action";
+import {User} from "../../models/user";
+import {DeathService} from "../../services/death.service";
+import {HpRefreshService} from "../../services/hp-refresh.service";
+import {ModalService} from "../../services/modal.service";
+import {UserService} from "../../services/user.service";
+import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.component";
+import {BattleStory} from "./battle-story";
+import {PlayerStatus} from "./player-status/player-status.component";
+
+// Until this long after a battle, the player's HP and conditions of now still belong on its ending
+export const RECENT_MS = 5 * 60 * 1_000;
+// How long a defeat waits for the server, and so for the death dialog, before it offers the way to the map
+export const DEATH_ANSWER_MS = 5_000;
 
 @Component({
   selector: 'app-battle',
   templateUrl: './battle.page.html',
   styleUrls: ['./battle.page.scss'],
+  providers: [BattleStory],
 })
-export class BattlePage implements OnInit {
-  battleId: string | null = null
-  battle?: Battle
+export class BattlePage implements OnDestroy {
+  private logModal: HTMLIonModalElement | undefined;
+  private openingLog = false;
+  private releaseDeathDialog: (() => void) | undefined;
 
-  constructor(private router: Router, private route: ActivatedRoute, private api: ApiService) {}
+  // For the ending
+  status: PlayerStatus | undefined;
+  statusFirst = false; // With a condition it comes before the xp, and stays there once the condition is over
+  xpReport: User['xpLevelReport'] | undefined;
+  // What the server says about the player since the battle ended. Stays dead: respawning leaves this page.
+  private player: 'asking' | 'alive' | 'dead' | 'unknown' = 'asking';
+  private following: Subscription | undefined;
 
-  async ngOnInit() {
-    this.battleId = this.route.snapshot.paramMap.get('id');
-    await this.loadBattle()
+  constructor(
+    public story: BattleStory,
+    private router: Router,
+    private route: ActivatedRoute,
+    private modalService: ModalService,
+    private userService: UserService,
+    private deathService: DeathService,
+    private hpRefresh: HpRefreshService,
+  ) {
+    this.story.requested.subscribe(() => this.releaseDeathDialog ??= this.deathService.hold());
+    this.story.failed.subscribe(() => this.allowDeathDialog());
+    this.story.decided.subscribe(() => this.followPlayer());
+    this.story.ended.subscribe(() => this.onEnded());
   }
 
-  async loadBattle() {
-    this.api.getBattle(this.battleId!).subscribe((battle) => {
-      this.battle = battle;
-    })
+  @ViewChild(EndingComponent) set ending(ending: EndingComponent | undefined) {
+    ending?.focusHeading();
   }
 
-  async goToMap() {
-    void this.router.navigate(['/home'])
+  // Ionic can keep a page alive after leaving it, so the battle runs only while the page is in front
+  ionViewWillEnter() {
+    this.story.open(this.route.snapshot.paramMap.get('id')!);
   }
 
-  actionMenuAvailable() {
-    let currentTurn = this.battle?.currentTurn
-    return (currentTurn && currentTurn.status === BattleTurnStatus.WaitingOnActor && currentTurn.actor.isCurrentUser)
+  ionViewWillLeave() {
+    if (!this.endingKind) this.story.close(); // The ending stays while the page slides away
+    this.stopFollowing();
+    this.allowDeathDialog();
+    if (this.logModal) void this.modalService.dismiss();
+    this.userService.refresh(); // The map shows HP and conditions
   }
 
-  availableActions() {
-    return this.battle?.currentTurn?.availableActions || []
+  ionViewDidLeave() {
+    this.story.close();
   }
 
-  selectAction(action: any) {
-    console.log(action)
+  ngOnDestroy() {
+    this.story.close();
+    this.stopFollowing();
+    this.allowDeathDialog();
   }
+
+  // How the battle ended, once that has been told. A defeat looks like the death dialog that is about to cover it, unless
+  // it is from before the player respawned.
+  get endingKind(): EndingKind | null {
+    const {state, battle} = this.story;
+    if (state !== 'ended') return null;
+    if (!battle) return 'unavailable';
+
+    switch (battle.endReason) {
+      case 'won':
+      case 'fled': return battle.endReason;
+      case 'lost': return this.stillDead ? 'died' : 'lost';
+      default: return 'over';
+    }
+  }
+
+  // Of this battle, and not of something later
+  private get stillDead(): boolean {
+    if (this.story.endedHere) return this.player !== 'alive';
+    const diedAt = this.story.battle?.death?.diedAt;
+    return this.player === 'dead' && !!diedAt && diedAt === this.userService.activeUser?.death?.diedAt;
+  }
+
+  // Not for a dead player, who gets the death dialog. Without an answer about that, the map shows the dialog later.
+  get canGoOn(): boolean {
+    return this.endingKind !== 'died' || this.player === 'unknown';
+  }
+
+  async openLog() {
+    if (this.openingLog || this.logModal) return;
+    this.openingLog = true;
+    this.story.setLogOpen(true);
+    try {
+      const modal = await this.modalService.new({
+        component: BattleLogModalComponent,
+        cssClass: 'fullscreen-modal',
+        componentProps: {log: this.story.log},
+      });
+      if (!this.story.isOpen) { // Left in the meantime
+        await this.modalService.dismiss(); // Off the list of modals. Never presented, so it needs removing too.
+        modal.remove();
+        return;
+      }
+      this.logModal = modal;
+      await modal.present();
+      await modal.onDidDismiss();
+    } finally {
+      this.logModal = undefined;
+      this.openingLog = false;
+      this.story.setLogOpen(false);
+    }
+  }
+
+  goToMap() {
+    if (this.story.tapsBlocked) return; // Meant for the story, which has just ended
+    void this.router.navigate(['/home']);
+  }
+
+  // The death dialog waits while the story tells how the player died
+  private onEnded() {
+    if (!this.following) this.followPlayer();
+    const timer = setTimeout(() => {
+      if (this.player === 'asking') this.player = 'unknown'; // An answer can still come
+    }, DEATH_ANSWER_MS);
+    this.following!.add(() => clearTimeout(timer));
+    this.updateEnding();
+    this.allowDeathDialog();
+  }
+
+  // Conditions go on in real time as soon as the last turn has been played, and can kill the player. Asks the server
+  // about a death too, because this can be an old battle, and the player may have respawned since.
+  private followPlayer() {
+    this.stopFollowing();
+    this.player = this.userService.activeUser?.dead ? 'dead' : 'asking';
+    this.statusFirst = false;
+    this.following = this.userService.userUpdates$.subscribe(update => {
+      if (update === 'received' && this.player !== 'dead') {
+        this.player = this.userService.activeUser?.dead ? 'dead' : 'alive';
+      } else if (this.player === 'asking') {
+        this.player = 'unknown';
+      }
+      this.updateEnding();
+    });
+    this.userService.refresh();
+    this.following.add(this.hpRefresh.start());
+  }
+
+  private stopFollowing() {
+    this.following?.unsubscribe();
+    this.following = undefined;
+  }
+
+  private updateEnding() {
+    const {battle, endedHere, state} = this.story;
+    if (state !== 'ended' || !battle) return;
+
+    const user = this.player === 'alive' || this.player === 'dead' ? this.userService.activeUser : undefined;
+    this.xpReport = endedHere && user?.xpLevelReport.level === battle.rewards?.levelAfter ? user?.xpLevelReport : undefined;
+    if (user?.hp && (endedHere || isRecent(battle.endedAt))) {
+      this.status = {
+        hp: user.hp,
+        anchoredAt: this.userService.hpAnchoredAt,
+        conditions: user.conditions ?? [],
+        receivedAt: this.userService.activeUserReceivedAt,
+      };
+    } else {
+      this.status = endedHere ? statusAtTheEnd(battle.player) : undefined;
+    }
+    this.statusFirst ||= !!this.status?.conditions.length;
+  }
+
+  private allowDeathDialog() {
+    this.releaseDeathDialog?.();
+    this.releaseDeathDialog = undefined;
+  }
+
+  // Several potions share a key
+  byAction(_index: number, action: PlayerAction): string {
+    return `${action.key} ${action.inventoryItemId}`;
+  }
+}
+
+function isRecent(endedAt: string | null): boolean {
+  return !!endedAt && Date.now() - Date.parse(endedAt) < RECENT_MS;
+}
+
+// Until the server has answered. The battle knows no times, so nothing counts.
+function statusAtTheEnd({hp, maxHp, conditions}: BattleParticipant): PlayerStatus {
+  return {
+    hp: {current: hp, max: maxHp, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
+    anchoredAt: 0,
+    conditions: conditions.map(({key, name, stacks}) => (
+      {key, name, stacks, harmful: true, expiresInSeconds: null, blocksRegeneration: false}
+    )),
+    receivedAt: 0,
+  };
 }
