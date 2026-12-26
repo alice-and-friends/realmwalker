@@ -1,5 +1,5 @@
 <ion-content [fullscreen]="true">
-  <ol>
+  <ol class="columns">
     <li *ngFor="let portrait of portraits">
       <app-modal-header [title]="portrait.name" [icon]="'/assets/icon/portrait/'+portrait.name+'.svg'"></app-modal-header>
     </li>

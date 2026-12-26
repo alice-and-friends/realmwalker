@@ -1,7 +1,7 @@
 <ion-content [fullscreen]="true">
     <div *ngFor="let itemType of itemTypes">
       <h1>{{itemType}}</h1>
-      <ol>
+      <ol class="columns">
         <li *ngFor="let item of getItems(itemType)">
           <ion-grid>
             <ion-row>

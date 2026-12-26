@@ -6,6 +6,7 @@ import { ItemsPage } from './items.page';
 import {LootPage} from "./loot.page";
 import {EquipmentPage} from "./equipment.page";
 import {PortraitPage} from "./portrait.page";
+import {WeaponsPage} from "./weapons.page";
 
 const routes: Routes = [
   {
@@ -28,6 +29,10 @@ const routes: Routes = [
   {
     path: 'equipment',
     component: EquipmentPage,
+  },
+  {
+    path: 'weapons',
+    component: WeaponsPage,
   },
   {
     path: 'portrait',

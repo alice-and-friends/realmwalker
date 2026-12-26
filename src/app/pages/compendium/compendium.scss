@@ -13,12 +13,19 @@ header {
 ol {
   margin: 0;
   padding: 0 0.5em 0.5em;
-  columns: 3;
-  column-gap: 0.5em;
+
+  &.columns {
+    columns: 3;
+    column-gap: 0.5em;
+  }
 }
 ul {
   margin: 0;
   padding: 0 0.5em 0.5em;
+
+  &.weapon-attributes {
+    font-size: 12px;
+  }
 }
 li {
   list-style: none;

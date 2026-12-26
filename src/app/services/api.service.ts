@@ -306,8 +306,9 @@ export class ApiService {
     );
   }
 
-  getCompendium(page: 'monsters'|'items'|'portraits') {
-    return this.http.get<any[]>(this.url + `/v1/compendium/${page}`)
+  getCompendium(page: 'monsters'|'items'|'portraits', params={}) {
+    const searchParams = new URLSearchParams(params);
+    return this.http.get<any[]>(this.url + `/v1/compendium/${page}`, {params: params})
       .pipe(
         map((data: any[]) => data.map((item: any) => {
           switch(page) {

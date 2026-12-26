@@ -4,23 +4,28 @@ import {Item} from "../../models/item";
 
 @Component({
   selector: 'app-items',
-  templateUrl: './equipment.page.html',
+  templateUrl: './weapons.page.html',
   styleUrls: ['./compendium.scss'],
+  standalone: false,
 })
-export class EquipmentPage implements OnInit {
-  private items: any[] = [];
-  itemTypes: any = ['amulet', 'helmet', 'armor', 'legs', 'boots', 'shield', 'weapon', 'ring']
+export class WeaponsPage implements OnInit {
+  private items: Item[] = [];
   lines: string[] = []
 
   constructor(public api: ApiService) {}
 
   ngOnInit() {
-    this.api.getCompendium('items').subscribe((items) => {
+    this.api.getCompendium('items', {type: 'weapon'}).subscribe((items: Item[]) => {
       this.items = items;
     })
   }
 
-  getItems(type: string) {
-    return this.items.filter((item: Item) => item.type === type)
+  getItems() {
+    return this.items.sort((a: Item, b: Item) => {
+      if (a.attack !== b.attack) {
+        return a.attack - b.attack;
+      }
+      return a.defense - b.defense;
+    });
   }
 }

@@ -12,6 +12,7 @@ import { LootPage } from './loot.page';
 import {EquipmentPage} from "./equipment.page";
 import {PortraitPage} from "./portrait.page";
 import {HomePageModule} from "../home/home.module";
+import {WeaponsPage} from "./weapons.page";
 
 @NgModule({
   imports: [
@@ -21,6 +22,6 @@ import {HomePageModule} from "../home/home.module";
     CompendiumRoutingModule,
     HomePageModule,
   ],
-  declarations: [MonstersPage, ItemsPage, LootPage, EquipmentPage, PortraitPage]
+  declarations: [MonstersPage, ItemsPage, LootPage, EquipmentPage, WeaponsPage, PortraitPage]
 })
 export class CompendiumModule {}

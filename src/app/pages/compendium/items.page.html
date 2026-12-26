@@ -10,7 +10,7 @@
       <ion-select-option *ngFor="let type of itemTypes" [value]="type">{{type}}</ion-select-option>
     </ion-select>
   </header>
-  <ol>
+  <ol class="columns">
     <li
       *ngFor="let item of getItems()"
       [ngClass]="{'highlight-relations': item.droppedBy.length >= 15 || item.droppedBy.length === 0, 'highlight-price': !typicalPrice(item.rarity, item.value)}"
