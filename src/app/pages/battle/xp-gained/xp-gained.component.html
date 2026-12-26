@@ -1,0 +1,15 @@
+<p *ngIf="detailed && levelUp" class="level-up">You advanced to <b>level {{rewards.levelAfter | number}}</b>.</p>
+<div *ngIf="rewards.xpGained > 0 || detailed" class="line">
+  <span *ngIf="rewards.xpGained > 0">You gained {{rewards.xpGained | number}} xp</span>
+  <span *ngIf="detailed" class="level">Level {{rewards.levelAfter | number}}</span>
+</div>
+<div
+  *ngIf="detailed && report"
+  class="track"
+  role="progressbar"
+  aria-label="Progress to the next level"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="report.nextLevelProgress">
+  <div class="fill" [style.width.%]="report.nextLevelProgress"></div>
+</div>

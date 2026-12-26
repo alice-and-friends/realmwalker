@@ -1,53 +1,92 @@
 # Combat in the client
 
-Status as of 2026-12-13. Read together with `realmwalker-api/docs/combat.md`.
+Status as of 2026-12-26 (branch `wip/battle-results`). Read together with `realmwalker-api/docs/combat.md`.
 
 ## Summary
 
-The client has already dropped the old auto-resolved battle and switched to a turn-based battle page. That page was written against the backend's **`turnbased`** branch (March to July 2025, pushed to `origin`). The current backend work is on **`turnbased-take2`** / **`wip/turnbased-combat`**, a fresh restart from `84105a1` that doesn't contain the `turnbased` code. So right now the client and the backend branch in progress don't share a single combat endpoint.
+The client has a turn-based battle screen, `/battle/:id`. It talks to the battle API below, which is built at the same time in `realmwalker-api`. Until that is merged, the screen has only been tested against a mock.
 
 ## Old system (removed from the client)
 
 - `DungeonModal` used to call `GET /dungeons/:id/analyze` (odds breakdown: assessment, base chance, modifiers) and `POST /dungeons/:id/battle` (one roll), then showed `BattleResultModal` with xp, loot and death results.
-- All of it is commented out in `api.service.ts`, `dungeon-modal.component.ts` and its HTML. `BattleResultModal`, `BattlePrediction` and `BattleResult` still exist but are unused. The backend still serves both endpoints.
-- `BattleResultModal` is worth reusing for the end of a turn-based fight (loot, xp, death and lost gear).
+- All of it is commented out in `api.service.ts`, `dungeon-modal.component.ts` and its HTML. `BattleResultModal` is gone: its texts and icons live on in the endings (see below). The models `BattleResult` and `BattlePrediction` still exist but are unused. The backend still serves both endpoints.
 
-## New system (in progress)
+## The battle screen
 
-Flow today:
-1. `DungeonModal.battle()` calls `POST /v1/battles` with `{ battle: { opponent_type: 'Dungeon', opponent_id } }`, expects `{ battleId }`, closes the modal and navigates to `/battle/:battleId`.
-2. `BattlePage` loads `GET /v1/battles/:id` into a `Battle` model and renders:
-   - player and opponent cards with HP, max HP and condition chips (`name`, `stacks`)
-   - a combat log from `battle.turns[].message`
-   - when `yourTurn`: a radio list of `availableActions` (`id`, `label`, `damageTypes`) and a Submit button
-   - `nextStep === 'waiting'`: a spinner; `nextStep === 'concluded'`: a "Battle concluded" card with a dead "View Results" button
-   - a raw `{{ battle | json }}` dump at the bottom (debug)
-3. Submit calls `POST /v1/battles/:id/submit_action` with `{ player_action: { id } }` and expects a `Battle` back. Target and item are commented out.
+Alice picked wireframe 1L on 2026-12-25. An open scene without panels: the opponent at the top, the player at the bottom, and below it an area of fixed height for the moves. There are no battle animations, only the HP bars move.
 
-Uncommitted changes (on top of `b28dfde` "Test ui for turn based combat") moved from a `PATCH /battles/:id/turn/:turnId` design with `BattleTurn` statuses to this `submit_action` design, and added HP, max HP and conditions to `BattleParticipant`. There's no polling or push, so in PvP the "waiting" state would never update without the reload button. Damage type icons exist in `src/assets/icon/` (last commit).
+Flow:
+1. `DungeonModal.battle()` calls `POST /v1/battles` and opens `/battle/:battleId`. If the player is already in another battle, it opens that one. If the battle can't start, the modal stays open and a toast says why.
+2. `BattlePage` loads the battle. A tap on a move sends it at once.
+3. The answer holds the events of the turn. They are told one at a time, 3 s each, and a tap goes to the next one. HP and conditions change with the event that changes them.
+4. After the last event the returned battle becomes the state: the moves come back, or the battle has ended and its ending replaces the scene (see below).
 
-## How it lines up with the backend
+| Part (`src/app/pages/battle/`) | What it does |
+|---|---|
+| `battle-story.ts` | `BattleStory`: the states (loading, choosing, waiting, failed, telling, ended), all timers and requests. One per page, no DOM |
+| `battle.page.*` | The scene and the move area. Opens and closes the story when the page is entered and left |
+| `player-status/`, `xp-gained/` | HP, conditions and the death warning, and the xp, on the ending |
+| `battle-stats/` | Name, level, HP bar and conditions of one fighter |
+| `battle-log-modal/` | The full-screen log |
 
-| Client expects | `turnbased` branch (2025, on origin) | `wip/turnbased-combat` (current) |
-|---|---|---|
-| `POST /battles` creates or resumes a battle | Yes: `BattlesController#create`, returns `{ battle_id }` | **No.** No battles routes at all |
-| `GET /battles/:id` with `player`, `opponent`, `yourTurn`, `nextStep`, `availableActions`, `turns` | Yes: `BattleSerializer` (but `turns` is commented out, and participants have no `conditions`) | No |
-| `POST /battles/:id/submit_action` with `player_action.id` | Controller method exists, but the route is commented out and the method references an undefined `action` | No. The equivalent is `POST /actions` with `action_intent: { action_type_key, target_type, target_id, inventory_item_id, battle_id }`, which returns only `{ success: true }` |
-| Available action shape `{ id, label, damageTypes }` | `ActionRegistry` entries (Ruby, code-defined) | `GET /actions` returns `ActionType` records (`key`, `name`, `effect_schemas`) for everyone |
-| Condition `{ name, stacks }` | Not sent | Only a `conditions` column; no format yet |
+Rules worth knowing before changing it:
+- **No answer:** after 5 s it says that it takes long. After 15 s, without a connection or on a 5xx, it offers **Try again**, which sends the *same turn and action*. The server returns the stored result if it had played that turn already, so nothing is played twice.
+- **Refused:** a 409 has the current battle in it, which replaces the state. Other 4xx load the battle again.
+- **The battle requests show their own errors.** They set `CALLER_HANDLES_ERRORS` (`services/http-context.ts`), so the interceptor shows no toast and passes on the whole `HttpErrorResponse`. For all other requests it still passes on only the message.
+- **Pausing:** the story waits while the log is open or the page is hidden. Afterwards the current event gets its full 3 s again.
+- **Tap guard:** when the screen changes by itself, or the story ends, taps are ignored for 0.3 s. They were meant for what was there before.
+- **Reduced motion** (`prefers-reduced-motion`): no timer and no progress bar, the player taps through.
+- **Leaving** stops everything (an ending stays visible until the page has gone), ignores late answers, and refreshes the user, so the map shows the new HP and conditions.
 
-Note for the API docs: `realmwalker-api/docs/combat.md` says nothing creates a `Battle`. That is true on `wip/turnbased-combat`, but `main` and `turnbased` already have `BattlesController#create` and `#show` with find-or-create, "abandon stale or other ongoing battles", and `locked_transaction`. That code could be ported instead of rewritten.
+## Endings
 
-## What the client needs once the backend settles
+Alice picked 5A (victory), 5C (victory with conditions), 5D (defeat) and 5E (escape) from the sketches on 2026-12-26. The shared parts are in `src/app/components/ending/`: `EndingComponent` (background, title, icon, quote box, a place for details and one for the button), `DeathLossesComponent` and `DeathModalComponent`. The texts are Alice's, from the old `BattleResultModal`.
 
-These are suggestions, not agreed work.
+- **HP and conditions go on in real time after a battle.** `BattlePage` asks for the user as soon as the server has decided the battle, while the last turn is still being told, and then uses `HpRefreshService` until it's left. Dying on the ending opens the death dialog.
+- **The warning** that a condition will kill the player comes from `hp.diesInSeconds`. The client doesn't know the damage of a condition, so without that field there is no warning, only the condition.
+- **Condition first:** with a condition, HP comes before the xp, and stays there once the condition is over.
+- **Old battles:** the API sends the HP and conditions of today for a finished battle. They are only shown if the player saw the battle end here, or if `endedAt` is less than 5 minutes ago. The level and xp bar are only shown in the first case.
+- **An old defeat** of a player who has respawned says "You were defeated." and what it cost. A new one looks like the death dialog, which then fades in over it. If the server doesn't answer within 5 s, **Journey onwards** appears, and the map shows the dialog later.
+- **Not there on purpose:** loot, antidotes, and the battle log, so the last turns can't be read again after the end.
 
-1. **Pick one contract.** The simplest fit for the existing page: keep `POST /battles` and `GET /battles/:id` (port from `turnbased`), and submit turns either as `POST /actions` with `battle_id`, or as `POST /battles/:id/actions` wrapping the same `action_intent`. Have the response return the updated battle plus the new action results so the page can animate them.
-2. **Model the action list from `ActionType`**: `key`, `name`, needs-target, needs-item, damage types. Map `selectedActionId` to `action_type_key`.
-3. **Target and item pickers.** Needed for `specify` targets and for potions (`inventory_item_id`). Today only the action is sent.
-4. **Combat log from action results.** Replace `turns[].message` with a typed `ActionRecord` (actor, target, `effect_resolutions`, `logs`, `sequence`), as the TODO in `battle.ts` already suggests.
-5. **Monster turn feedback.** If the server resolves the monster's turn in the same request, show both turns in order.
-6. **End of fight.** Wire "View Results" to `BattleResultModal` or a new results screen (xp, loot, death and lost gear), and handle `abandoned`.
-7. **PvP and waiting.** Polling `GET /battles/:id` while `nextStep === 'waiting'` is enough to start. Later, an Action Cable subscription keyed on battle id and action `sequence`.
-8. **Resume.** Nothing sends the player back to an ongoing battle after an app restart. `POST /battles` find-or-create covers it if the dungeon modal is reopened, but `/home` could also check for an ongoing battle.
-9. **Clean up** the debug JSON dump and the `battle#id` title before any playtest build.
+## Death and respawning
+
+Alice wants to keep how death worked before the combat rework: the penalties are applied, a dialog tells the player, they acknowledge it, and they respawn with full HP (2026-12-25). It needs the API branch `wip/death-respawn`, whose `docs/death.md` has the rules. With an API that sends none of the new fields, nothing changes.
+
+- **Who is dead:** only the server decides (`dead` in `GET /v1/users/me`). 0 HP alone doesn't open the dialog.
+- **`DeathService`** (`services/death.service.ts`) shows the dialog, one at a time. `AppComponent` watches the user all the time, so the dialog opens on any page as soon as a refresh or a refused request says that the user is dead. It closes every open modal, alert, popover and action sheet, and whatever still opens after it. `BattlePage` holds it back (`hold()`) until the last turn has been told. It doesn't hold it back while the server doesn't answer.
+- **Dying while something else is open**, such as poison while the player looks at loot: the map refreshes the user whenever a condition is due to change HP (`HpRefreshService`), so the dialog opens without a tap. Only the map and the ending of a battle do this. On other pages the dialog comes with the next change the server refuses, or back on the map.
+- **409 `player_dead`:** the API branch `fix/dead-lockdown` refuses every change by a dead player this way, with the `death`. `RealmwalkerApiInterceptor` sees it for all requests and tells `UserService.playerDied`, which marks the user as dead. The caller still gets the error, to clean up, and shows no message of its own (`isPlayerDead`). An answer to a request from before the last respawn is ignored.
+- **An old battle keeps its `death`** after the player has respawned. That's why `BattlePage` refreshes the user instead of showing `battle.death`.
+- **The dialog** is `DeathModalComponent`, full screen in the look of a defeat in battle. What the death cost is at the bottom, the amulet first because it explains the rest. The API doesn't say which lost item was equipped. **Respawn** brings the player back, and is the only way out: no backdrop, swipe, Escape or hardware back. It isn't in `ModalService`, because anyone who closes the latest modal there would close this one.
+- **After respawning**, or when a refresh shows the player alive, the dialog and all other modals close and the map opens. If respawning fails, the dialog stays open for another try, which is safe to repeat.
+- **Refreshes sent before the answer to a respawn are ignored** (`UserService.respawn`), because they may still say dead.
+
+## API
+
+| Request | Answer |
+|---|---|
+| `POST /v1/battles` `{ battle: { opponent_type: 'Dungeon', opponent_id } }` | `{ battleId }`, also for an ongoing battle against the same opponent. 409 `already_in_battle` with the `battleId` of an ongoing battle against another opponent. 422 `cannot_start` with `reason`: `player_down`, `opponent_down`, `opponent_defeated` or `opponent_expired` |
+| `GET /v1/battles/:id` | `{ battle }` |
+| `POST /v1/battles/:id/actions` `{ action_intent: { action_type_key, inventory_item_id }, turn }` | `{ battle, events: [{ text, player: { hp, conditions }, opponent: { hp, conditions } }] }`. 409 `battle_ended` or `stale_turn` with `{ battle }`. 422 `invalid_move`. 404 if it isn't the player's battle |
+| Any change while dead | 409 `player_dead` with `{ death }` |
+| `POST /v1/users/me/respawn` | The user, as in `GET /v1/users/me`. Changes nothing for someone alive. 409 `in_battle` during a battle |
+
+- `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines }]`, `death` (null if the player survived)
+- Asked for, not in the API yet, and optional in the client (2026-12-26): `battle.rewards: { xpGained, levelBefore, levelAfter }` (null unless won), `battle.endedAt` (ISO time), and in `GET /v1/users/me` `hp.diesInSeconds` (null if the active conditions won't kill the player)
+- `death`, here and in `GET /v1/users/me` next to `dead`: `xpLost`, `levelBefore`, `levelAfter`, `itemsLost: [{ name, quantity }]`, `amuletUsed` (its name or null), `diedAt`
+- Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, turnsLeft }]`. The conditions have the other fields of `/users/me` too, but in battle only turns count. `opponent` is null once its dungeon is gone. Without an `icon`, the monster's icon comes from its name.
+- Action: `key`, `name`, `description`, `inventoryItemId`, `disabled`. Moves that aren't possible are left out or `disabled`. Fleeing is the action with key `flee`.
+- Monsters only use Unarmed Strike for now (Alice, 2026-12-25).
+
+## Later
+
+Suggestions, not agreed work.
+
+1. **Loot after a won fight**, with a quick way to take it: the player may need to hurry to a cure (Alice, 2026-12-26).
+2. **Resume:** nothing sends the player back to an ongoing battle after a restart of the app, until they tap **Battle!** again.
+3. **The map after a win:** the map loads `GET /v1/home` again every time it comes to the front, and the marker of a dungeon that is now `defeated` becomes a battle site (`MapMarkerComponent.drawIcon()`). This needs the API to mark the dungeon as defeated when a battle is won. An `active` dungeon with 0 HP keeps its monster marker; "Battle!" is then refused (`opponent_down`), which closes the modal and reloads the map.
+4. **PvP:** needs polling or a push for the other player's turn.
+5. `models/battle-turn.ts` is unused since this screen. It stays for now because Alice has uncommitted changes in it.
+6. **Background variants:** Alice wants to try a few different ones later, maybe following the moon cycle, since some events depend on it (2026-12-25). The background is only CSS: `.scene`, `.mountains` and `.ground` in `battle.page.scss`. To settle first: the server's "Full moon" event is the 13th to the 15th of each calendar month (`Event::FULL_MOON`), not the real moon. A moon drawn from the real phase would often not match the event. The battle API sends no events, but `GET /v1/home` sends the active ones (`events.active`), including "Night time".
+7. **Bargaining after a death** that decides the losses and how the player respawns (Alice, 2026-12-26).

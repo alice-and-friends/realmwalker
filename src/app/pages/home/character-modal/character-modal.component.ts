@@ -16,7 +16,6 @@ import {ModalService} from "../../../services/modal.service";
 export class CharacterModalComponent  implements OnInit {
   inventoryItems: InventoryItem[] | undefined
   gold: number | undefined
-  user: User | undefined
   dismissCallback: any
 
   constructor(
@@ -24,11 +23,15 @@ export class CharacterModalComponent  implements OnInit {
     private alertController:AlertController,
     private api: ApiService,
     public userService: UserService
-  ) {
-    this.user = userService.activeUser
+  ) {}
+
+  // Read live: a refresh replaces the object
+  get user(): User | undefined {
+    return this.userService.activeUser
   }
 
   ngOnInit() {
+    this.userService.refresh({joinInFlight: true})
     this.api.getInventory().subscribe((data: any) => {
       this.setInventory(data)
     })

@@ -1,0 +1,169 @@
+$page: #121212;
+$width: 480px; // On anything wider than a phone
+
+:host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: $page; // Dark in light mode too
+  color: #fff;
+}
+
+// The horizon stays about where it is in the battle, which has its move area below the scene
+app-battle-background {
+  bottom: min(202px, 25%);
+}
+
+.scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  max-width: $width;
+  min-height: 100%;
+  margin: 0 auto;
+  padding:
+    calc(26px + var(--ion-safe-area-top, 0px))
+    calc(20px + var(--ion-safe-area-right, 0px))
+    0
+    calc(20px + var(--ion-safe-area-left, 0px));
+}
+
+h1,
+p {
+  margin: 0;
+  text-align: center;
+}
+
+h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px #000, 0 0 8px $page;
+  outline: none; // Focused by the app only, never with Tab
+}
+
+.text {
+  font-size: 18px;
+}
+
+.quote-box {
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.tombstone {
+  flex: none;
+  align-self: center;
+  color: #9a9a9a;
+  font-size: clamp(48px, 10vh, 84px);
+}
+
+.picture {
+  position: relative;
+  margin: auto; // In the middle of the free space
+
+  ion-icon {
+    position: relative;
+    display: block;
+  }
+
+  &.banner {
+    color: var(--ion-color-primary);
+    font-size: clamp(64px, 19vh, 160px);
+  }
+
+  &.run {
+    color: #b0b0b0;
+    font-size: clamp(64px, 14.2vh, 120px);
+
+    // The shadow on the ground
+    &::before {
+      content: '';
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: -6%;
+      height: 14%;
+      border-radius: 50%;
+      background: #0c0c0c;
+    }
+  }
+}
+
+.details {
+  margin-top: auto;
+}
+
+.footer {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $width;
+  margin: 0 auto;
+  padding:
+    16px
+    calc(20px + var(--ion-safe-area-right, 0px))
+    calc(16px + var(--ion-safe-area-bottom, 0px))
+    calc(20px + var(--ion-safe-area-left, 0px));
+
+  // The button of every ending
+  ::ng-deep button {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    border-radius: 6px;
+    background: #e0e0e0;
+    color: $page;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+
+    &:active {
+      background: #c4c4c4;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Small phones, or split screen
+@media (max-height: 560px) {
+  .content {
+    gap: 10px;
+    padding-top: calc(12px + var(--ion-safe-area-top, 0px));
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .quote-box {
+    padding: 6px 10px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .footer {
+    padding-top: 10px;
+    padding-bottom: calc(10px + var(--ion-safe-area-bottom, 0px));
+  }
+}

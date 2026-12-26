@@ -1,0 +1,247 @@
+import {Injectable} from "@angular/core";
+import {Subject, Subscription, timeout} from "rxjs";
+import {ApiService} from "../../services/api.service";
+import {Battle, BattleEvent, BattleLogTurn, BattleTurnResult} from "../../models/battle";
+import {BattleParticipant} from "../../models/battle-participant";
+import {FLEE, PlayerAction} from "../../models/player-action";
+
+export const EVENT_MS = 3_000;
+export const SLOW_AFTER_MS = 5_000;
+export const TIMEOUT_MS = 15_000;
+// When the screen changes by itself, a tap this soon after was meant for what was there before
+export const TAP_GUARD_MS = 300;
+
+// loading -> choosing -> waiting -> telling -> choosing or ended. A request without an answer leads to failed.
+export type StoryState = 'loading' | 'choosing' | 'waiting' | 'failed' | 'telling' | 'ended';
+
+// Runs a battle for BattlePage: sends the player's moves, and tells what happened one event at a time
+@Injectable()
+export class BattleStory {
+  state: StoryState = 'loading';
+  battle: Battle | undefined; // As of the last completely told turn
+  player: BattleParticipant | undefined; // The fighters as of the event being told
+  opponent: BattleParticipant | null | undefined;
+  slow = false; // Waiting for longer than usual
+  timerRuns: number[] = []; // A new number each time the 3 s start, empty without a timer. Restarts the progress bar.
+  eventIndex = 0;
+  tapsBlocked = false;
+  readonly requested = new Subject<void>(); // There may be more to tell
+  readonly failed = new Subject<void>(); // Nothing more to tell unless the player tries again
+  readonly decided = new Subject<void>(); // The last turn has been played, but not told yet
+  readonly ended = new Subject<void>(); // The whole battle has been told, or can't be opened
+  endedHere = false; // The player saw the end just now, rather than opening a battle from before
+
+  private battleId: string | undefined; // Undefined while closed
+  private result: BattleTurnResult | undefined; // The turn being told
+  private pending: { action: PlayerAction, turn: number } | undefined; // Sent, not answered yet
+  private notice = ''; // Why the battle was loaded again
+  private logOpen = false;
+  private timerRun = 0;
+  private request: Subscription | undefined;
+  private slowTimer: ReturnType<typeof setTimeout> | undefined;
+  private eventTimer: ReturnType<typeof setTimeout> | undefined;
+  private tapGuardTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(private api: ApiService) {}
+
+  open(battleId: string) {
+    this.close();
+    this.battleId = battleId;
+    document.addEventListener('visibilitychange', this.updateEventTimer);
+    this.load();
+  }
+
+  // Leaves no timer, listener or request behind
+  close() {
+    this.battleId = undefined;
+    this.request?.unsubscribe();
+    document.removeEventListener('visibilitychange', this.updateEventTimer);
+    [this.slowTimer, this.eventTimer, this.tapGuardTimer].forEach(clearTimeout);
+    this.battle = this.player = this.opponent = this.result = this.pending = undefined;
+    this.state = 'loading';
+    this.notice = '';
+    this.logOpen = this.tapsBlocked = this.slow = this.endedHere = false;
+    this.timerRuns = [];
+  }
+
+  get isOpen(): boolean {
+    return this.battleId !== undefined;
+  }
+
+  get events(): BattleEvent[] {
+    return this.result?.events ?? [];
+  }
+
+  get text(): string {
+    switch (this.state) {
+      case 'loading': return this.battle ? '' : 'Loading the battle';
+      case 'choosing': return this.notice;
+      case 'waiting': return this.pending!.action.key === FLEE ? 'You turn to run' : `You use ${this.pending!.action.name}`;
+      case 'failed': return 'No answer from the server';
+      case 'telling': return this.events[this.eventIndex].text;
+      case 'ended': return ''; // BattlePage shows the ending instead
+    }
+  }
+
+  // With what has been told of the current turn
+  get log(): BattleLogTurn[] {
+    if (!this.battle) return [];
+    if (this.state !== 'telling') return this.battle.log;
+
+    const {log, turn} = this.battle;
+    const told = this.events.slice(0, this.eventIndex + 1).map(event => event.text);
+    const before = log.find(entry => entry.turn === turn)?.lines ?? [];
+    return [...log.filter(entry => entry.turn !== turn), {turn, lines: [...before, ...told]}];
+  }
+
+  get reducedMotion(): boolean {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  canPlay(action: PlayerAction | undefined): boolean {
+    return this.state === 'choosing' && !!action && !action.disabled;
+  }
+
+  play(action: PlayerAction | undefined) {
+    if (!this.canPlay(action) || this.tapsBlocked) return;
+    this.pending = {action: action!, turn: this.battle!.turn};
+    this.notice = '';
+    this.send();
+  }
+
+  // Sends the same turn and action again, so it can't be played twice
+  retry() {
+    if (this.state !== 'failed') return;
+    this.pending ? this.send() : this.load();
+  }
+
+  // On to the next event
+  tap() {
+    if (this.state === 'telling' && !this.tapsBlocked) this.next();
+  }
+
+  // The story waits while the log covers it
+  setLogOpen(open: boolean) {
+    this.logOpen = open;
+    this.updateEventTimer();
+  }
+
+  private load(notice = '') {
+    this.state = 'loading';
+    this.pending = undefined;
+    this.notice = notice;
+    this.requested.next();
+    this.request?.unsubscribe();
+    this.request = this.api.getBattle(this.battleId!).pipe(timeout({first: TIMEOUT_MS})).subscribe({
+      next: battle => this.show(battle),
+      error: error => {
+        if (!isRejection(error)) {
+          this.fail();
+          return;
+        }
+        // Not this player's battle, for example. Trying again won't help.
+        this.battle = this.player = this.opponent = undefined;
+        this.state = 'ended';
+        this.ended.next();
+      },
+    });
+  }
+
+  private send() {
+    const {action, turn} = this.pending!;
+    this.state = 'waiting';
+    this.slowTimer = setTimeout(() => this.slow = true, SLOW_AFTER_MS);
+    this.requested.next();
+    this.request?.unsubscribe();
+    this.request = this.api.submitBattleAction(this.battleId!, turn, action).pipe(timeout({first: TIMEOUT_MS})).subscribe({
+      next: result => {
+        this.stopWaiting();
+        this.tell(result);
+      },
+      error: error => {
+        this.stopWaiting();
+        if (!isRejection(error)) {
+          this.fail();
+        } else if (error.status === 409 && error.error?.battle) { // Ended, or already at another turn
+          this.show(new Battle(error.error.battle));
+        } else {
+          this.load('That didn\'t work. Choose again.');
+        }
+      },
+    });
+  }
+
+  private fail() {
+    this.state = 'failed';
+    this.failed.next();
+  }
+
+  private stopWaiting() {
+    clearTimeout(this.slowTimer);
+    this.slow = false;
+  }
+
+  private show(battle: Battle) {
+    this.battle = battle;
+    this.player = battle.player;
+    this.opponent = battle.opponent;
+    this.result = this.pending = undefined;
+    this.state = battle.ended ? 'ended' : 'choosing';
+    this.updateEventTimer();
+    this.blockTaps();
+    if (battle.ended) this.ended.next();
+  }
+
+  private tell(result: BattleTurnResult) {
+    if (result.battle.ended) {
+      this.endedHere = true;
+      this.decided.next();
+    }
+    if (!result.events.length) return this.show(result.battle);
+    this.result = result;
+    this.pending = undefined;
+    this.state = 'telling';
+    this.tellEvent(0);
+    this.blockTaps();
+  }
+
+  private tellEvent(index: number) {
+    this.eventIndex = index;
+    const event = this.events[index];
+    this.player = this.player!.at(event.player);
+    this.opponent = this.opponent?.at(event.opponent);
+    this.updateEventTimer();
+  }
+
+  private next() {
+    if (this.eventIndex + 1 < this.events.length) {
+      this.tellEvent(this.eventIndex + 1);
+    } else {
+      this.show(this.result!.battle);
+    }
+  }
+
+  // Gives the current event its full time again, or none while nobody can see it
+  private updateEventTimer = () => {
+    clearTimeout(this.eventTimer);
+    this.timerRuns = [];
+    if (this.state !== 'telling' || this.logOpen || document.hidden || this.reducedMotion) return;
+
+    this.timerRuns = [++this.timerRun];
+    this.eventTimer = setTimeout(() => {
+      this.next();
+      this.blockTaps();
+    }, EVENT_MS);
+  };
+
+  private blockTaps() {
+    clearTimeout(this.tapGuardTimer);
+    this.tapsBlocked = true;
+    this.tapGuardTimer = setTimeout(() => this.tapsBlocked = false, TAP_GUARD_MS);
+  }
+}
+
+// The server answered, and didn't accept the request. Anything else may work when tried again.
+function isRejection(error: any): boolean {
+  return error?.status >= 400 && error.status < 500;
+}

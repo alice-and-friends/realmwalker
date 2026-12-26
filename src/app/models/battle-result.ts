@@ -12,6 +12,8 @@ export interface BattleResult {
     amuletOfLossConsumed: boolean | undefined,
     amuletOfLifeConsumed: boolean | undefined,
     loot: LootContainer | undefined
+    itemsLost?: string[]
+    amuletUsed?: string | null
   } | undefined
   xpLevelChange: {
     xpDiff: number,

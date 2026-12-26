@@ -8,7 +8,7 @@
   <div *ngIf="location.permissionError" class="debug">
     <div>permissionError=true</div>
   </div>
-  <div *ngIf="userService.activeUser?.preferences?.developer" class="debug">
+  <div *ngIf="showDeveloperInfo" class="debug">
     <div>{{location.latitude}}, {{location.longitude}}</div>
     <div>Server time: {{serverTime | date:'yyyy-MM-dd HH:mm:ss' : 'UTC'}}</div>
     <div>Local time: {{clientTime | date:'yyyy-MM-dd HH:mm:ss'}}</div>

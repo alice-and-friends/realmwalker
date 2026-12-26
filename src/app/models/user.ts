@@ -5,6 +5,33 @@ export interface UserPreferences {
   itemFrames: string,
   dungeonLevels: boolean,
 }
+// HP as the server settled it for this response. The rates and times count from when it arrived (hp-prediction.ts).
+export interface Hp {
+  current: number;
+  max: number;
+  regenPerHour: number; // In effect right now: 0 in battle, at 0 HP, at max HP and while a condition blocks it
+  progress: number; // Fraction (0 to 1) towards the next point
+  nextChangeInSeconds: number | null; // Until a condition next ticks or expires
+  diesInSeconds?: number | null; // Until the active conditions kill the player if nothing else happens. Null if they won't. Missing when the API is older.
+}
+// One per condition type active on the player (several sources are added up)
+export interface ActiveCondition {
+  key: string;
+  name: string;
+  harmful: boolean;
+  stacks: number;
+  expiresInSeconds: number | null; // Null if it never expires or its clock is paused (in battle)
+  blocksRegeneration: boolean;
+}
+// What dying cost
+export interface Death {
+  xpLost: number;
+  levelBefore: number;
+  levelAfter: number;
+  itemsLost: { name: string, quantity: number }[];
+  amuletUsed: string | null; // Its name
+  diedAt: string;
+}
 export interface User {
   id: string;
   email: string;
@@ -17,5 +44,9 @@ export interface User {
     toNextLevel: number,
     nextLevelProgress: number,
   };
+  hp?: Hp; // Missing when the API is older than this field
+  conditions?: ActiveCondition[]; // As hp
+  dead?: boolean; // As hp. Until the player respawns. Never during a battle.
+  death?: Death | null; // Can be missing even when dead
   preferences: UserPreferences,
 }

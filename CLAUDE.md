@@ -4,7 +4,7 @@ Orientation for AI assistants (and humans) working in `realmwalker`, the mobile 
 
 More detail:
 - [docs/architecture.md](docs/architecture.md): app structure, boot, auth, how the client talks to the API, map and geolocation.
-- [docs/combat.md](docs/combat.md): combat UI old versus new, and how it lines up (or doesn't) with the backend branches.
+- [docs/combat.md](docs/combat.md): the battle screen, its rules and the battle API.
 - [docs/user-guide.md](docs/user-guide.md): what each screen does from a player's point of view, plus bugs and rough edges seen while playing.
 
 ## Working agreement
@@ -39,7 +39,11 @@ The API must be running at `https://localhost:3001/api` (see `src/environments/e
 
 ## Testing
 
-- Test every change in Chrome with a phone viewport on wonderland before handing it back to Alice (Alice, 2026-12-13). Use API calls and tests for logic. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
+- **Always test client changes in a browser or emulator before handing them back (Alice, 2026-12-24).** The order is:
+  1. Unit tests and the Codex code review pass.
+  2. Try the change yourself in Chrome with a phone viewport on wonderland (client at https://localhost:8100, API at https://localhost:3001), or in an emulator. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
+  3. Hand it back to Alice.
+- Use API calls and automated tests for logic as well. Where a change has nothing to see in the app yet, say so and say how it was tested instead.
 
 ## Local development
 
@@ -70,7 +74,8 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 | `models/` | Plain classes built from API JSON (`new Dungeon(data, timeDifference)`). The API sends camelCase thanks to `olive_branch` on the server |
 | `pages/main-menu/` | Start screen, login and location permission setup |
 | `pages/home/` | The map screen and all modals: character/inventory, journal, events, construction, and one modal per location type under `location-modal/` |
-| `pages/battle/` | Full-screen turn-based battle page, route `/battle/:id` (work in progress) |
+| `components/ending/` | The full-screen look of a battle's ending, and the death dialog |
+| `pages/battle/` | Full-screen turn-based battle, route `/battle/:id`. `BattleStory` holds the logic |
 | `pages/compendium/` | Monsters, items, weapons, equipment, loot, portraits reference pages |
 | `pages/settings/`, `pages/credits/` | Settings drawer, credits |
 | `components/` | `map-marker` (icon per location), `item-icon`, `modal-header`, `events-toolbar`, `loading-indicator` |
@@ -85,8 +90,8 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
 ## Gotchas
 
-- **The client's combat code targets a different backend branch than the one being worked on.** See [docs/combat.md](docs/combat.md).
-- `environment.ts` sets `mapRefreshRate: 0`, so in development the map never refreshes on its own. Markers reload only on start and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
+- **The battle screen needs the battle API, which isn't merged yet (2026-12-25).** See [docs/combat.md](docs/combat.md).
+- `environment.ts` sets `mapRefreshRate: 0`, so in development the map never refreshes on a timer. Markers reload only when the map comes to the front (start, or back from another page such as a battle) and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
 - Two independent location sources run at once: `LocationService` (Capacitor, sent to the server) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree.
 - There is no debug or fake location in the client. The server's `?debug` parameter (fixed Oslo location) is not wired up here.
 - Public config (Mapbox token, Auth0 client id, GA id) is committed in `src/environments/`. Don't add real secrets there.
@@ -115,10 +120,9 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
   Known so far:
   - Three Mapbox versions are loaded at once: `src/index.html` pulls `mapbox-gl-js` **v1.0.0** JS and CSS plus **v2.3.1** CSS from the CDN, while the code imports the npm package `mapbox-gl` **^2.15**.
-  - All markers are rebuilt from `GET /v1/home`. In development `mapRefreshRate` is 0, so the map only refreshes on start and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
+  - All markers are rebuilt from `GET /v1/home`. In development `mapRefreshRate` is 0, so the map only refreshes when it comes to the front and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
   - Two GPS sources run side by side: `LocationService` (Capacitor, sent to the server in the `Geolocation` header) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree. In desktop Chrome no player dot was visible at all.
   - The custom Studio style logs `Source layer "hillshade" does not exist on source "composite"`.
   - `minZoom` 10 and start zoom 15.5 show much less than the 10 km the server sends.
   - `map.service.ts` imports `mapbox-gl` as CommonJS, which Angular warns about on every build.
 - **Design the first-session experience and onboarding** (Alice, 2026-12-13). For example, a new level 1 player can spawn next to a level 14 monster. How to handle that is open: Alice hasn't decided whether difficulty warnings are wanted.
-- **Show HP on the character sheet** once the new combat system lands. HP is new in that system, and how HP works is still an open design question, so this waits on that.

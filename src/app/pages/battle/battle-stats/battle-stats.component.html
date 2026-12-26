@@ -1,0 +1,22 @@
+<h2>{{fighter.name}}</h2>
+<p class="numbers">
+  <span>Level {{fighter.level}}</span>
+  <span>{{fighter.hp}} / {{fighter.maxHp}}</span>
+</p>
+<div
+  class="track"
+  role="progressbar"
+  [attr.aria-label]="'HP of ' + fighter.name"
+  aria-valuemin="0"
+  [attr.aria-valuemax]="fighter.maxHp"
+  [attr.aria-valuenow]="fighter.hp"
+  [attr.aria-valuetext]="fighter.hp + ' / ' + fighter.maxHp">
+  <div class="fill" [style.width.%]="percent"></div>
+</div>
+<ul *ngIf="fighter.conditions.length" [attr.aria-label]="'Conditions of ' + fighter.name">
+  <li *ngFor="let condition of fighter.conditions; trackBy: byKey">
+    <ion-icon [src]="conditionIcon(condition.key)" aria-hidden="true"></ion-icon>
+    <span>{{condition.name}} {{formatStacks(condition.stacks)}}</span>
+    <span *ngIf="condition.turnsLeft !== null" class="turns">{{condition.turnsLeft}} {{condition.turnsLeft === 1 ? 'turn' : 'turns'}}</span>
+  </li>
+</ul>

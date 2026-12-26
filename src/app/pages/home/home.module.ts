@@ -7,7 +7,6 @@ import { HomePage } from './home.page';
 import { HomePageRoutingModule } from './home-routing.module';
 import { DungeonModalComponent } from "./location-modal/dungeon-modal/dungeon-modal.component";
 import {CharacterModalComponent} from "./character-modal/character-modal.component";
-import {BattleResultModalComponent} from "./location-modal/dungeon-modal/battle-result-modal/battle-result-modal.component";
 import {NpcModalComponent} from "./location-modal/npc-modal/npc-modal.component";
 import {ModalHeaderComponent} from "../../components/modal-header/modal-header.component";
 import {BaseModalComponent} from "./location-modal/base-modal/base-modal.component";
@@ -15,6 +14,7 @@ import {ConstructionModalComponent} from "./construction-modal/construction-moda
 import {MapMarkerComponent} from "../../components/map-marker/map-marker.component";
 import {CountdownPipe} from "../../countdown.pipe";
 import {RunestoneModalComponent} from "./location-modal/runestone-modal/runestone-modal.component";
+import {HpBarComponent} from "../../components/hp-bar/hp-bar.component";
 import {ItemIconComponent} from "../../components/item-icon/item-icon.component";
 import {LeyLineModalComponent} from "./location-modal/ley-line-modal/ley-line-modal.component";
 import {JournalModalComponent} from "./journal-modal/journal-modal.component";
@@ -41,7 +41,6 @@ import {BattleSiteModalComponent} from "./location-modal/battle-site-modal/battl
         DungeonModalComponent,
         RunestoneModalComponent,
         CharacterModalComponent,
-        BattleResultModalComponent,
         ModalHeaderComponent,
         BaseModalComponent,
         LeyLineModalComponent,
@@ -49,6 +48,7 @@ import {BattleSiteModalComponent} from "./location-modal/battle-site-modal/battl
         JournalModalComponent,
         MapMarkerComponent,
         CountdownPipe,
+        HpBarComponent,
         ItemIconComponent,
         EventsToolbarComponent,
         EventModalComponent,

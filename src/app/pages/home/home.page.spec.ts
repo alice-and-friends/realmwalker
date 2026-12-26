@@ -1,24 +1,75 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular/lazy';
-
-import { HomePage } from './home.page';
+import mapboxgl from "mapbox-gl";
+import {Subject} from "rxjs";
+import {HomePage} from './home.page';
 
 describe('HomePage', () => {
-  let component: HomePage;
-  let fixture: ComponentFixture<HomePage>;
+  let page: HomePage;
+  let requests: Subject<any>[];
+  let mapService: any;
+  let instance: any;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [HomePage],
-      imports: [IonicModule.forRoot()]
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(HomePage);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  beforeEach(() => {
+    requests = [];
+    const api = {
+      home: () => {
+        const request = new Subject<any>();
+        requests.push(request);
+        return request;
+      },
+    };
+    mapService = {
+      initializeMap: () => new Promise(() => {}), // The map itself never loads here
+      addMarker: jasmine.createSpy().and.returnValue({setLngLat: jasmine.createSpy()}),
+      removeMarker: jasmine.createSpy(),
+    };
+    instance = {drawIcon: jasmine.createSpy()};
+    const viewContainerRef = {
+      createComponent: () => ({
+        instance,
+        location: {nativeElement: document.createElement('div')},
+        changeDetectorRef: {detectChanges: () => {}},
+        destroy: () => {},
+      }),
+    };
+    const hpRefresh = {start: () => () => {}};
+    page = new HomePage(api as any, {} as any, {latitude: 0, longitude: 0} as any, mapService, {loggedIn: true} as any, {} as any,
+      {} as any, {} as any, {} as any, viewContainerRef as any, hpRefresh as any, {} as any);
+    page.map = Object.create(mapboxgl.Map.prototype);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  function answer(request: number, status: string) {
+    const location = {id: 'dungeon-1', type: 'Dungeon', status, coordinates: {latitude: 0, longitude: 0}};
+    requests[request].next({events: {active: []}, locations: [location]});
+  }
+
+  it('loads the map data once when it opens, and again when the player comes back', () => {
+    page.ngOnInit();
+    page.ionViewWillEnter();
+    expect(requests.length).toBe(1);
+
+    page.ionViewWillLeave();
+    page.ionViewWillEnter();
+    expect(requests.length).toBe(2);
+  });
+
+  it('updates the marker of a beaten monster in place', () => {
+    page.ionViewWillEnter();
+    answer(0, 'active');
+    page.ionViewWillEnter();
+    expect(page.markerEntries.size).toBe(1); // Still there while the new data loads
+
+    answer(1, 'defeated');
+    expect(instance.location.status).toBe('defeated');
+    expect(instance.drawIcon).toHaveBeenCalledTimes(1);
+    expect(mapService.addMarker).toHaveBeenCalledTimes(1);
+    expect(mapService.removeMarker).not.toHaveBeenCalled();
+  });
+
+  it('ignores an old answer that comes late', () => {
+    page.loadRealmData();
+    page.loadRealmData();
+    answer(1, 'defeated');
+    answer(0, 'active');
+    expect(page.locations[0].status as string).toBe('defeated');
   });
 });

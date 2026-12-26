@@ -41,6 +41,16 @@
       </ion-select>
     </ion-item>
     <ion-item>
+      <ion-select
+        [(ngModel)]="conditionDisplay"
+        (ionChange)="onConditionDisplayChange($event)"
+        label="Conditions on map"
+        interface="popover"
+      >
+        <ion-select-option *ngFor="let option of conditionDisplayOptions" [value]="option.value">{{ option.label }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
       <ion-checkbox
         [(ngModel)]="activeUser!.preferences.dungeonLevels"
         (ionChange)="onCheckboxChange('dungeonLevels', $event)"
