@@ -19,6 +19,7 @@ export interface ActiveCondition {
   key: string;
   name: string;
   harmful: boolean;
+  damageType: string | null; // Of the damage it does, or 'healing'. Null if it does neither.
   stacks: number;
   expiresInSeconds: number | null; // Null if it never expires or its clock is paused (in battle)
   blocksRegeneration: boolean;

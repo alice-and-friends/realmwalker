@@ -3,12 +3,14 @@ import {slug} from "../lib/util";
 export class Condition {
   key: string
   name: string
+  damageType: string | null // As ActiveCondition
   stacks: number
   turnsLeft: number | null // Null if it never runs out
 
   constructor(data: any) {
     this.key = data.key
     this.name = data.name
+    this.damageType = data.damageType ?? null
     this.stacks = data.stacks ?? 1
     this.turnsLeft = data.turnsLeft ?? null
   }

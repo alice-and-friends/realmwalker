@@ -73,8 +73,8 @@ describe('HpBarComponent', () => {
   }));
 
   describe('conditions', () => {
-    const poison = {key: 'poison', name: 'Poisoned', harmful: true, stacks: 2, expiresInSeconds: 24, blocksRegeneration: false};
-    const bleeding = {key: 'bleeding', name: 'Bleeding', harmful: true, stacks: 1, expiresInSeconds: 190, blocksRegeneration: true};
+    const poison = {key: 'poison', name: 'Poisoned', harmful: true, damageType: 'poison', stacks: 2, expiresInSeconds: 24, blocksRegeneration: false};
+    const bleeding = {key: 'bleeding', name: 'Bleeding', harmful: true, damageType: 'bleeding', stacks: 1, expiresInSeconds: 190, blocksRegeneration: true};
 
     // Ionic's css hides the body until Ionic has loaded, and then nothing has a size
     const page = document.documentElement;
@@ -133,6 +133,18 @@ describe('HpBarComponent', () => {
       expect(text()).not.toContain('Poisoned');
     });
 
+    it('have the color of their damage type, white without one, on a dark disc inside the bar', () => {
+      const color = (selector: string) => Array.from(element().querySelectorAll(selector)).map(shown => getComputedStyle(shown).color);
+      const conditions = [poison, bleeding, {...poison, key: 'stun', damageType: null}];
+      const colors = ['rgb(123, 219, 44)', 'rgb(255, 85, 85)', 'rgb(255, 255, 255)'];
+      showWith(conditions);
+      expect(color('.chips li')).toEqual(colors);
+      expect(color('.chips .time-left')).toEqual(Array(3).fill('rgb(166, 166, 166)'));
+      showWith(conditions, 'inside');
+      expect(color('.icon')).toEqual(colors);
+      expect(getComputedStyle(element().querySelector('.icon')!).backgroundColor).toBe('rgb(30, 30, 30)');
+    });
+
     it('say "Not healing" inside the bar only while one blocks regeneration', fakeAsync(() => {
       showWith([poison], 'inside');
       expect(notHealing()).toBeUndefined();
@@ -153,7 +165,7 @@ describe('HpBarComponent', () => {
     it('show how many icons do not fit', () => {
       element().style.width = '200px';
       showWith(['a', 'b', 'c', 'd', 'e'].map(key => ({...poison, key, name: key.toUpperCase()})), 'inside');
-      expect(labels().length).toBe(3); // Two icons and the "+3"
+      expect(labels().length).toBe(2); // One icon and the "+4"
       const more = element().querySelector('.more')!;
       expect(more.textContent).toBe(`+${more.getAttribute('aria-label')!.split(', ').length}`);
       expect(labels().join(', ')).toBe('A, B, C, D, E');

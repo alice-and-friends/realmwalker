@@ -1,0 +1,35 @@
+// The color of each damage type, and the only place that knows them. The keys are DamageTypes in the API.
+// Put class="damage-type" [attr.data-damage-type]="type" on whatever has a type: its text and icons follow.
+$physical: #ff5555;
+
+$damage-type-colors: (
+  'bludgeoning': $physical,
+  'piercing': $physical,
+  'slashing': $physical,
+  'bleeding': $physical,
+  'poison': #7bdb2c,
+  'necrotic': #d02b45,
+  'healing': #86f0c6,
+  'fire': #ff8f2e,
+  'cold': #bdedff,
+  'electric': #c872ff,
+  'acid': #2fb3a2,
+  'radiant': #ffe14d,
+  'psychic': #ff9be0,
+  'life-drain': #ee5c9c,
+);
+
+@each $type, $color in $damage-type-colors {
+  [data-damage-type='#{$type}'] {
+    color: $color;
+  }
+}
+
+// The same for all, so a color looks the same on any background
+.damage-type {
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+
+  ion-icon {
+    filter: drop-shadow(0 1px 1px #000);
+  }
+}

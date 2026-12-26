@@ -27,7 +27,7 @@
   <!-- A tap anywhere on the box goes on. The button in it does the same for keyboards and screen readers. -->
   <div class="area" [class.box]="story.state !== 'choosing'" (click)="story.tap()">
     <div class="story" role="status">
-      <p *ngIf="story.text" class="text">{{story.text}}</p>
+      <p *ngIf="story.text" class="text"><app-typed-text [text]="story.text" [parts]="story.parts"></app-typed-text></p>
       <p *ngIf="story.state === 'waiting' && story.slow">This is taking longer than usual.</p>
       <p *ngIf="story.state === 'failed'">Your fight is safe. Check your connection and try again.</p>
     </div>
@@ -44,7 +44,7 @@
           [disabled]="action.disabled"
           (click)="story.play(action)">
           <span class="name">{{action.name}}</span>
-          <span class="description">{{action.description}}</span>
+          <span class="description"><app-typed-text [text]="action.description" [parts]="action.descriptionParts"></app-typed-text></span>
         </button>
       </div>
 

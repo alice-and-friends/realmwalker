@@ -6,10 +6,11 @@ import {AbandonBattleComponent} from "./abandon-battle/abandon-battle.component"
 import {DeathLossesComponent} from "./death-losses/death-losses.component";
 import {DeathModalComponent} from "./death-modal/death-modal.component";
 import {EndingComponent} from "./ending.component";
+import {TypedTextModule} from "../typed-text/typed-text.module";
 import {PlayerStatusComponent} from "./player-status/player-status.component";
 
 @NgModule({
-  imports: [CommonModule, IonicModule],
+  imports: [CommonModule, IonicModule, TypedTextModule],
   declarations: [AbandonBattleComponent, BattleBackgroundComponent, DeathLossesComponent, DeathModalComponent, EndingComponent, PlayerStatusComponent],
   exports: [AbandonBattleComponent, BattleBackgroundComponent, DeathLossesComponent, EndingComponent, PlayerStatusComponent],
 })

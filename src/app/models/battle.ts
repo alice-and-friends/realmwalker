@@ -1,6 +1,7 @@
 import {BattleParticipant} from "./battle-participant";
 import {LootContainer} from "./loot-container";
 import {FLEE, PlayerAction} from "./player-action";
+import {TextPart, TypedText} from "./typed-text";
 import {Death} from "./user";
 
 export enum BattleStatus {
@@ -13,7 +14,7 @@ export type BattleEndReason = 'won' | 'lost' | 'fled' | 'abandoned'
 
 export interface BattleLogTurn {
   turn: number
-  lines: string[]
+  lines: TypedText[]
 }
 
 export interface BattleRewards {
@@ -67,11 +68,13 @@ export class Battle {
 // One thing that happened in a turn, and both fighters right after it
 export class BattleEvent {
   text!: string
+  parts?: TextPart[]
   player: any
   opponent: any
 
   constructor(data: any) {
     this.text = data.text
+    this.parts = data.parts
     this.player = data.player
     this.opponent = data.opponent
   }

@@ -13,7 +13,8 @@ import {UserService} from "../../services/user.service";
 import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.component";
 import {BattleStatsComponent} from "./battle-stats/battle-stats.component";
 import {EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story";
-import {battleData, bleeding, death, poison, turnData} from "./battle-test-data";
+import {battleData, bleeding, death, poison, told, turnData} from "./battle-test-data";
+import {TypedTextModule} from "../../components/typed-text/typed-text.module";
 import {ItemListModule} from "../../components/item-list/item-list.module";
 import {PlayerStatusComponent} from "../../components/ending/player-status/player-status.component";
 import {BattleLootComponent} from "./battle-loot/battle-loot.component";
@@ -55,7 +56,7 @@ describe('BattlePage', () => {
     release = jasmine.createSpy();
     deathService = jasmine.createSpyObj('DeathService', {hold: release});
     TestBed.configureTestingModule({
-      imports: [EndingModule, ItemListModule],
+      imports: [EndingModule, ItemListModule, TypedTextModule],
       declarations: [BattlePage, BattleStatsComponent, BattleLootComponent, XpGainedComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
@@ -107,6 +108,19 @@ describe('BattlePage', () => {
     page.ngOnDestroy();
   }));
 
+  it('gives conditions, descriptions and the story the colors of their damage types', fakeAsync(() => {
+    const types = (selector: string) => all(`${selector} [data-damage-type]`).map(part => [part.textContent, part.dataset['damageType']]);
+    open({opponent: {...battleData().opponent, conditions: [poison, {...bleeding, damageType: null}]}});
+    expect(all('.opponent li').map(li => li.dataset['damageType'])).toEqual(['poison', undefined]);
+    expect(types('.move')).toEqual([['20 HP', 'healing']]);
+    click('Unarmed Strike');
+    expect(types('.story')).toEqual([]);
+    answer.next(new BattleTurnResult(turnData()));
+    fixture.detectChanges();
+    expect(types('.story')).toEqual([['One', 'poison']]);
+    page.ngOnDestroy();
+  }));
+
   it('replaces the moves by the story, and brings them back', fakeAsync(() => {
     open();
     click('Unarmed Strike');
@@ -120,7 +134,7 @@ describe('BattlePage', () => {
 
     answer.next(new BattleTurnResult(turnData()));
     fixture.detectChanges();
-    expect(text('[role=status]')).toBe('One.');
+    expect(text('[role=status] .spoken')).toBe('One.');
     expect(text('.hints')).toBe('1 of 3Tap to skip ahead');
     expect(element().querySelector<HTMLElement>('.opponent .fill')!.style.width).toBe('40%');
 
@@ -195,7 +209,7 @@ describe('BattlePage', () => {
       expect(modalService.new).toHaveBeenCalledTimes(1);
       const options = modalService.new.calls.first().args[0];
       expect(options.component).toBe(BattleLogModalComponent);
-      expect(options.componentProps!['log']).toEqual([{turn: 2, lines: ['Earlier.']}, {turn: 3, lines: ['One.']}]);
+      expect(options.componentProps!['log']).toEqual([{turn: 2, lines: [{text: 'Earlier.'}]}, {turn: 3, lines: [told[0]]}]);
       tick(60_000);
       expect(page.story.text).toBe('One.');
 
@@ -226,7 +240,7 @@ describe('BattlePage', () => {
 
   describe('its ending', () => {
     const rewards = {xpGained: 120, levelBefore: 4, levelAfter: 4};
-    const poisoned = {key: 'poison', name: 'Poisoned', harmful: true, stacks: 1, expiresInSeconds: 28, blocksRegeneration: false};
+    const poisoned = {key: 'poison', name: 'Poisoned', harmful: true, damageType: 'poison', stacks: 1, expiresInSeconds: 28, blocksRegeneration: false};
 
     // The last turn, up to its only event
     function playLast(values: object) {

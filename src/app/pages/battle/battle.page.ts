@@ -292,8 +292,8 @@ function statusAtTheEnd({hp, maxHp, conditions}: BattleParticipant): PlayerStatu
   return {
     hp: {current: hp, max: maxHp, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
     anchoredAt: 0,
-    conditions: conditions.map(({key, name, stacks}) => (
-      {key, name, stacks, harmful: true, expiresInSeconds: null, blocksRegeneration: false}
+    conditions: conditions.map(({key, name, damageType, stacks}) => (
+      {key, name, damageType, stacks, harmful: true, expiresInSeconds: null, blocksRegeneration: false}
     )),
     receivedAt: 0,
   };

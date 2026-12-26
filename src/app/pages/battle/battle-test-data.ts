@@ -1,9 +1,9 @@
 // API responses for the specs
-export const poison = {key: 'poison', name: 'Poisoned', stacks: 2, turnsLeft: 3};
-export const bleeding = {key: 'bleeding', name: 'Bleeding', stacks: 1, turnsLeft: 1};
+export const poison = {key: 'poison', name: 'Poisoned', damageType: 'poison', stacks: 2, turnsLeft: 3};
+export const bleeding = {key: 'bleeding', name: 'Bleeding', damageType: 'bleeding', stacks: 1, turnsLeft: 1};
 
 export const strike = {key: 'unarmed_strike', name: 'Unarmed Strike', description: 'A plain punch', inventoryItemId: null, disabled: false};
-export const potion = {key: 'use_item', name: 'Health Potion', description: 'Heals 20 HP', inventoryItemId: 'item-7', disabled: false};
+export const potion = {key: 'use_item', name: 'Health Potion', description: 'Heals 20 HP', descriptionParts: [{text: 'Heals '}, {text: '20 HP', damageType: 'healing'}], inventoryItemId: 'item-7', disabled: false};
 export const flee = {key: 'flee', name: 'Flee', description: 'Run away', inventoryItemId: null, disabled: false};
 
 export function battleData(values: object = {}) {
@@ -15,7 +15,7 @@ export function battleData(values: object = {}) {
     player: {id: 'p', name: 'Alice', level: 4, hp: 62, maxHp: 100, icon: null, conditions: []},
     opponent: {id: 'o', name: 'Fire Snake', level: 5, hp: 49, maxHp: 100, icon: null, conditions: []},
     availableActions: [strike, potion, flee],
-    log: [{turn: 2, lines: ['Earlier.']}],
+    log: [{turn: 2, lines: [{text: 'Earlier.'}]}],
     ...values,
   };
 }
@@ -27,18 +27,25 @@ export function fighters(playerHp: number, opponentHp: number, playerConditions:
   };
 }
 
+// The lines of the turn
+export const told = [
+  {text: 'One.', parts: [{text: 'One', damageType: 'poison'}, {text: '.'}]},
+  {text: 'Two.', parts: [{text: 'Two.'}]},
+  {text: 'Three.', parts: [{text: 'Three.'}]},
+];
+
 export function turnData() {
   return {
     battle: battleData({
       turn: 4,
       player: {...battleData().player, hp: 57},
       opponent: {...battleData().opponent, hp: 38},
-      log: [{turn: 2, lines: ['Earlier.']}, {turn: 3, lines: ['One.', 'Two.', 'Three.']}],
+      log: [{turn: 2, lines: [{text: 'Earlier.'}]}, {turn: 3, lines: told}],
     }),
     events: [
-      {text: 'One.', ...fighters(62, 40, [], [poison])},
-      {text: 'Two.', ...fighters(62, 38, [], [poison])},
-      {text: 'Three.', ...fighters(57, 38, [bleeding], [poison])},
+      {...told[0], ...fighters(62, 40, [], [poison])},
+      {...told[1], ...fighters(62, 38, [], [poison])},
+      {...told[2], ...fighters(57, 38, [bleeding], [poison])},
     ],
   };
 }

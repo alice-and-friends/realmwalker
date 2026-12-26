@@ -13,12 +13,12 @@
   <span aria-hidden="true">{{hp.current}} / {{hp.max}}</span>
 </div>
 <ul *ngIf="conditions.length" aria-label="Conditions">
-  <li *ngFor="let condition of conditions; trackBy: byKey">
+  <li *ngFor="let condition of conditions; trackBy: byKey" class="damage-type" [attr.data-damage-type]="condition.damageType">
     <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
     <span>{{condition.name}}</span>
     <span *ngIf="condition.stacks">{{condition.stacks}}</span>
     <span *ngIf="condition.timeLeft" class="time-left">{{condition.timeLeft}}</span>
   </li>
 </ul>
-<p *ngIf="warning" class="warning" aria-hidden="true">{{warning}}</p>
+<p *ngIf="warning" class="warning" aria-hidden="true"><app-typed-text [text]="warning.text" [parts]="warning.parts"></app-typed-text></p>
 <div class="announcement" role="status">{{announcement}}</div>

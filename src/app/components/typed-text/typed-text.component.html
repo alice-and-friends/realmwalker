@@ -1,0 +1,8 @@
+<ng-container *ngIf="colored; else plain">
+  <span class="spoken">{{text}}</span>
+  <span class="shown" aria-hidden="true"><span
+    *ngFor="let part of parts; trackBy: byIndex"
+    [class.damage-type]="part.damageType"
+    [attr.data-damage-type]="part.damageType">{{part.text}}</span></span>
+</ng-container>
+<ng-template #plain>{{text}}</ng-template>

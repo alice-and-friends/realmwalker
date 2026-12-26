@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, NgZone, OnChanges, OnDestroy, OnInit} from '@angular/core';
+import {TypedText} from "../../../models/typed-text";
 import {ActiveCondition, Hp} from "../../../models/user";
 import {VisibleCondition, visibleConditions} from "../../../services/condition-display";
 import {HpPrediction, predictHp} from "../../../services/hp-prediction";
@@ -25,7 +26,7 @@ export class PlayerStatusComponent implements OnInit, OnChanges, OnDestroy {
 
   hp!: HpPrediction;
   conditions: VisibleCondition[] = [];
-  warning: string | null = null;
+  warning: TypedText | null = null;
   announcement = ''; // The warning as it was at first: a screen reader shouldn't read every second of it
   private timer: ReturnType<typeof setInterval> | undefined;
 
@@ -63,6 +64,6 @@ export class PlayerStatusComponent implements OnInit, OnChanges, OnDestroy {
     this.conditions = visibleConditions(conditions, Date.now() - receivedAt, this.paused);
     this.warning = this.paused ? null : deathWarning(hp, conditions, Date.now() - receivedAt);
     if (!this.warning) this.announcement = '';
-    else this.announcement ||= this.warning;
+    else this.announcement ||= this.warning.text;
   }
 }

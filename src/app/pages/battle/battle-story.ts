@@ -4,6 +4,7 @@ import {ApiService} from "../../services/api.service";
 import {Battle, BattleEvent, BattleLogTurn, BattleTurnResult} from "../../models/battle";
 import {BattleParticipant} from "../../models/battle-participant";
 import {FLEE, PlayerAction} from "../../models/player-action";
+import {TextPart} from "../../models/typed-text";
 
 export const EVENT_MS = 3_000;
 export const SLOW_AFTER_MS = 5_000;
@@ -85,13 +86,18 @@ export class BattleStory {
     }
   }
 
+  // Of the text, for its colors
+  get parts(): TextPart[] | undefined {
+    return this.state === 'telling' ? this.events[this.eventIndex].parts : undefined;
+  }
+
   // With what has been told of the current turn
   get log(): BattleLogTurn[] {
     if (!this.battle) return [];
     if (this.state !== 'telling') return this.battle.log;
 
     const {log, turn} = this.battle;
-    const told = this.events.slice(0, this.eventIndex + 1).map(event => event.text);
+    const told = this.events.slice(0, this.eventIndex + 1).map(({text, parts}) => ({text, parts}));
     const before = log.find(entry => entry.turn === turn)?.lines ?? [];
     return [...log.filter(entry => entry.turn !== turn), {turn, lines: [...before, ...told]}];
   }

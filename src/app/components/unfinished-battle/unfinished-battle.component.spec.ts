@@ -17,7 +17,7 @@ describe('UnfinishedBattleComponent', () => {
 
   function show(battle = {}, user: any = {
     hp: {current: 40, max: 100, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
-    conditions: [{key: 'poison', name: 'Poisoned', harmful: true, stacks: 1, expiresInSeconds: null, blocksRegeneration: false}],
+    conditions: [{key: 'poison', name: 'Poisoned', harmful: true, damageType: 'poison', stacks: 1, expiresInSeconds: null, blocksRegeneration: false}],
   }) {
     api = jasmine.createSpyObj('ApiService', ['getBattle', 'abandonBattle']);
     router = jasmine.createSpyObj('Router', ['navigate']);

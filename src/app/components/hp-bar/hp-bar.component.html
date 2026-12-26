@@ -13,7 +13,7 @@
   </div>
   <ng-container *ngIf="conditionsInside">
     <div class="icons">
-      <span *ngFor="let condition of shownIcons; trackBy: byKey" class="icon" role="img" [attr.aria-label]="paused ? condition.name + ', paused' : condition.name">
+      <span *ngFor="let condition of shownIcons; trackBy: byKey" class="icon damage-type" [attr.data-damage-type]="condition.damageType" role="img" [attr.aria-label]="paused ? condition.name + ', paused' : condition.name">
         <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
       </span>
       <span *ngIf="hiddenNames.length" class="more" role="img" [attr.aria-label]="hiddenNames.join(', ')">+{{hiddenNames.length}}</span>
@@ -26,7 +26,7 @@
   <p *ngIf="regenerationText" class="regeneration">{{regenerationText}}</p>
 </ng-container>
 <ul *ngIf="!detailed && !conditionsInside && visible.length" class="chips" aria-label="Conditions">
-  <li *ngFor="let condition of visible; trackBy: byKey">
+  <li *ngFor="let condition of visible; trackBy: byKey" class="damage-type" [attr.data-damage-type]="condition.damageType">
     <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
     <span>{{condition.name}}</span>
     <span *ngIf="condition.stacks">{{condition.stacks}}</span>

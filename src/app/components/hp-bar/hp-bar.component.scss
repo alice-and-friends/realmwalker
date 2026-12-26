@@ -59,8 +59,20 @@
   padding-left: 6px;
 }
 
+// A dark disc, because the red of bleeding would vanish on the red of the bar
 .icon {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1e1e1e;
+
+  ion-icon {
+    width: 12px;
+    height: 12px;
+  }
 }
 
 .not-healing {
@@ -72,7 +84,6 @@ ion-icon {
   flex: none;
   width: 14px;
   height: 14px;
-  filter: brightness(0) invert(1); // White, also for icons with their own colour
 }
 
 // Hangs under the header, over the map. Touches go through to the map and its markers.
@@ -86,6 +97,7 @@ ion-icon {
   gap: 6px;
   margin: 0;
   padding: 8px 10px;
+  color: #fff;
   list-style: none;
   pointer-events: none;
 
@@ -97,7 +109,6 @@ ion-icon {
     border: 1px solid #595959;
     border-radius: 16px;
     background: #1e1e1e;
-    color: #fff;
     font-size: 13px;
     line-height: 1.2;
     white-space: nowrap;

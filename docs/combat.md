@@ -30,6 +30,12 @@ Flow:
 | `battle-stats/` | Name, level, HP bar and conditions of one fighter |
 | `battle-log-modal/` | The full-screen log |
 
+**Colors of damage types** (Alice, 2026-12-26). Numbers, type and condition words, and condition icons have the color of their damage type, each number that of its own.
+- `src/theme/damage-types.scss` has all colors and the shadow, and is the only place that does. Put `class="damage-type"` and `[attr.data-damage-type]` on an element, and its text and icons follow. Type icons and condition icons are drawn in `currentColor` for this.
+- The API says what gets a color: it sends each line as text and in `parts`. `<app-typed-text>` (`components/typed-text/`) shows them. Never look for numbers or words in the text here. Without parts (rounds from before 2026-12-26) the text is plain.
+- Screen readers get the whole sentence from a visually hidden copy, because they would read the parts one by one.
+- Time left stays grey, names of moves white, and the HP bars keep their colors. A critical hit has the color of its type.
+
 Rules worth knowing before changing it:
 - **No answer:** after 5 s it says that it takes long. After 15 s, without a connection or on a 5xx, it offers **Try again**, which sends the *same turn and action*. The server returns the stored result if it had played that turn already, so nothing is played twice.
 - **Refused:** a 409 has the current battle in it, which replaces the state. Other 4xx load the battle again.
@@ -71,15 +77,16 @@ Alice wants to keep how death worked before the combat rework: the penalties are
 |---|---|
 | `POST /v1/battles` `{ battle: { opponent_type: 'Dungeon', opponent_id } }` | `{ battleId }`, also for an ongoing battle against the same opponent. 409 `already_in_battle` with the `battleId` of an ongoing battle against another opponent. 422 `cannot_start` with `reason`: `player_down`, `opponent_down`, `opponent_defeated` or `opponent_expired` |
 | `GET /v1/battles/:id` | `{ battle }` |
-| `POST /v1/battles/:id/actions` `{ action_intent: { action_type_key, inventory_item_id }, turn }` | `{ battle, events: [{ text, player: { hp, conditions }, opponent: { hp, conditions } }] }`. 409 `battle_ended` or `stale_turn` with `{ battle }`. 422 `invalid_move`. 404 if it isn't the player's battle |
+| `POST /v1/battles/:id/actions` `{ action_intent: { action_type_key, inventory_item_id }, turn }` | `{ battle, events: [{ text, parts, player: { hp, conditions }, opponent: { hp, conditions } }] }`. 409 `battle_ended` or `stale_turn` with `{ battle }`. 422 `invalid_move`. 404 if it isn't the player's battle |
 | Any change while dead | 409 `player_dead` with `{ death }` |
 | `POST /v1/users/me/respawn` | The user, as in `GET /v1/users/me`. Changes nothing for someone alive. 409 `in_battle` during a battle |
 
-- `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines }]`, `death` (null if the player survived)
+- `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines: [{ text, parts }] }]`, `death` (null if the player survived)
+- `parts`: `[{ text, damageType }]`, which joined are the text. `damageType` is only there on what gets a color. Old rounds have no `parts`
 - Asked for, not in the API yet, and optional in the client (2026-12-26): `battle.rewards: { xpGained, levelBefore, levelAfter }` (null unless won), `battle.endedAt` (ISO time), and in `GET /v1/users/me` `hp.diesInSeconds` (null if the active conditions won't kill the player)
 - `death`, here and in `GET /v1/users/me` next to `dead`: `xpLost`, `levelBefore`, `levelAfter`, `itemsLost: [{ name, quantity }]`, `amuletUsed` (its name or null), `diedAt`
-- Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, turnsLeft }]`. The conditions have the other fields of `/users/me` too, but in battle only turns count. `opponent` is null once its dungeon is gone. Without an `icon`, the monster's icon comes from its name.
-- Action: `key`, `name`, `description`, `inventoryItemId`, `disabled`. Moves that aren't possible are left out or `disabled`. Fleeing is the action with key `flee`.
+- Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, damageType, turnsLeft }]`. The conditions have the other fields of `/users/me` too, but in battle only turns count. `opponent` is null once its dungeon is gone. Without an `icon`, the monster's icon comes from its name.
+- Action: `key`, `name`, `description`, `descriptionParts`, `inventoryItemId`, `disabled`. Moves that aren't possible are left out or `disabled`. Fleeing is the action with key `flee`.
 - Monsters only use Unarmed Strike for now (Alice, 2026-12-25).
 
 ## Later

@@ -2,7 +2,7 @@ import {ActiveCondition} from "../models/user";
 import {formatTimeLeft, iconsThatFit, visibleConditions} from "./condition-display";
 
 function condition(values: Partial<ActiveCondition> = {}): ActiveCondition {
-  return {key: 'poison', name: 'Poisoned', harmful: true, stacks: 1, expiresInSeconds: 40, blocksRegeneration: false, ...values};
+  return {key: 'poison', name: 'Poisoned', harmful: true, damageType: 'poison', stacks: 1, expiresInSeconds: 40, blocksRegeneration: false, ...values};
 }
 
 describe('condition display', () => {
@@ -50,9 +50,9 @@ describe('condition display', () => {
   });
 
   it('gives one place to the count when not all icons fit', () => {
-    expect(iconsThatFit(5, 390)).toBe(5); // 8 places
-    expect(iconsThatFit(8, 390)).toBe(8);
-    expect(iconsThatFit(9, 390)).toBe(7);
+    expect(iconsThatFit(5, 390)).toBe(5); // 6 places
+    expect(iconsThatFit(6, 390)).toBe(6);
+    expect(iconsThatFit(7, 390)).toBe(5);
     expect(iconsThatFit(1, 100)).toBe(1);
     expect(iconsThatFit(4, 100)).toBe(0);
   });

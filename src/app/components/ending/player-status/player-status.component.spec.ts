@@ -1,19 +1,20 @@
 import {CUSTOM_ELEMENTS_SCHEMA} from "@angular/core";
 import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {ActiveCondition, Hp} from "../../../models/user";
+import {TypedTextModule} from "../../typed-text/typed-text.module";
 import {deathWarning} from "./death-warning";
 import {PlayerStatusComponent} from './player-status.component';
 
 const hp = (values: Partial<Hp> = {}): Hp => ({current: 9, max: 100, regenPerHour: 0, progress: 0, nextChangeInSeconds: 4, ...values});
-const poison: ActiveCondition = {key: 'poison', name: 'Poisoned', harmful: true, stacks: 2, expiresInSeconds: 28, blocksRegeneration: false};
-const bleeding: ActiveCondition = {...poison, key: 'bleeding', name: 'Bleeding', stacks: 1};
-const regeneration: ActiveCondition = {...poison, key: 'regeneration', name: 'Regenerating', harmful: false};
+const poison: ActiveCondition = {key: 'poison', name: 'Poisoned', harmful: true, damageType: 'poison', stacks: 2, expiresInSeconds: 28, blocksRegeneration: false};
+const bleeding: ActiveCondition = {...poison, key: 'bleeding', name: 'Bleeding', damageType: 'bleeding', stacks: 1};
+const regeneration: ActiveCondition = {...poison, key: 'regeneration', name: 'Regenerating', damageType: 'healing', harmful: false};
 
 describe('PlayerStatusComponent', () => {
   let fixture: ComponentFixture<PlayerStatusComponent>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({declarations: [PlayerStatusComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA]});
+    TestBed.configureTestingModule({imports: [TypedTextModule], declarations: [PlayerStatusComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA]});
     fixture = TestBed.createComponent(PlayerStatusComponent);
   });
 
@@ -28,8 +29,9 @@ describe('PlayerStatusComponent', () => {
     show(hp({regenPerHour: 1_800, diesInSeconds: 12}), [poison]);
     expect(text('.hp')).toBe('9 / 100');
     expect(text('li')).toBe('Poisoned×228 s');
+    expect(fixture.nativeElement.querySelector('li').dataset.damageType).toBe('poison');
     const first = 'You are still poisoned. At this rate it kills you in about 12 seconds.';
-    expect(text('.warning')).toBe(first);
+    expect(text('.warning .shown')).toBe(first);
     expect(text('[role=status]')).toBe(first);
 
     tick(2_000);
@@ -51,12 +53,18 @@ describe('PlayerStatusComponent', () => {
   }));
 
   describe('its warning', () => {
-    const warning = (diesInSeconds: number, conditions: ActiveCondition[], elapsedMs = 0) => deathWarning(hp({diesInSeconds}), conditions, elapsedMs);
+    const warning = (diesInSeconds: number, conditions: ActiveCondition[], elapsedMs = 0) => deathWarning(hp({diesInSeconds}), conditions, elapsedMs)?.text;
 
     it('names the harmful conditions', () => {
       expect(warning(5, [poison, regeneration, bleeding]))
         .toBe('You are still poisoned and bleeding. At this rate they kill you in about 5 seconds.');
       expect(warning(5, [])).toBe('At this rate it kills you in about 5 seconds.');
+    });
+
+    it('knows the damage types of the names', () => {
+      const {text, parts} = deathWarning(hp({diesInSeconds: 5}), [poison, {...bleeding, damageType: null}], 0)!;
+      expect(parts!.map(part => part.text).join('')).toBe(text);
+      expect(parts!.filter(part => 'damageType' in part)).toEqual([{text: 'poisoned', damageType: 'poison'}, {text: 'bleeding', damageType: null}]);
     });
 
     it('uses minutes for longer times, and never reaches 0', () => {

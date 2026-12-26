@@ -6,6 +6,7 @@ export interface VisibleCondition {
   key: string;
   name: string;
   icon: string;
+  damageType: string | null; // For its color (theme/damage-types.scss)
   stacks: string | null; // "×2", null for a single one
   timeLeft: string | null; // null if it never expires. "paused" in a battle.
   blocksRegeneration: boolean;
@@ -33,10 +34,11 @@ export function visibleConditions(conditions: ActiveCondition[] | undefined, ela
   const elapsedSeconds = Math.max(elapsedMs, 0) / 1_000;
   return (conditions ?? [])
     .filter(({expiresInSeconds}) => expiresInSeconds === null || expiresInSeconds > elapsedSeconds)
-    .map(({key, name, stacks, expiresInSeconds, blocksRegeneration}) => ({
+    .map(({key, name, damageType, stacks, expiresInSeconds, blocksRegeneration}) => ({
       key,
       name,
       icon: conditionIcon(key),
+      damageType,
       stacks: formatStacks(stacks),
       timeLeft: paused ? 'paused' : expiresInSeconds === null ? null : formatTimeLeft(expiresInSeconds - elapsedSeconds),
       blocksRegeneration,
@@ -50,7 +52,7 @@ export function formatTimeLeft(secondsLeft: number): string {
 }
 
 // In px, matching hp-bar.component.scss
-const ICON_WIDTH = 18; // With its gap
+const ICON_WIDTH = 22; // With its gap
 const HALF_NUMBERS_WIDTH = 40; // "100 / 100" in the centre, with some air
 const SIDE_PADDING = 6;
 

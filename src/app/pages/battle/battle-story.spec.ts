@@ -4,7 +4,7 @@ import {Subject} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
 import {PlayerAction} from "../../models/player-action";
 import {BattleStory, EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story";
-import {battleData, bleeding, death, fighters, flee, poison, potion, strike, turnData} from "./battle-test-data";
+import {battleData, bleeding, death, fighters, flee, poison, potion, strike, told, turnData} from "./battle-test-data";
 
 describe('BattleStory', () => {
   let loads: Subject<Battle>[];
@@ -371,10 +371,10 @@ describe('BattleStory', () => {
 
     it('adds what has been told to the log, and no more', fakeAsync(() => {
       startTelling();
-      expect(story.log).toEqual([{turn: 2, lines: ['Earlier.']}, {turn: 3, lines: ['One.']}]);
+      expect(story.log).toEqual([{turn: 2, lines: [{text: 'Earlier.'}]}, {turn: 3, lines: [told[0]]}]);
       passTapGuard();
       story.tap();
-      expect(story.log[1].lines).toEqual(['One.', 'Two.']);
+      expect(story.log[1].lines).toEqual([told[0], told[1]]);
       story.tap();
       story.tap();
       expect(story.log).toBe(story.battle!.log);
