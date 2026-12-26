@@ -1,6 +1,30 @@
+import {Component, ViewEncapsulation} from "@angular/core";
+import {TestBed} from "@angular/core/testing";
 import mapboxgl from "mapbox-gl";
 import {Subject} from "rxjs";
 import {HomePage} from './home.page';
+
+// Only the page's styles, around the elements and classes Mapbox makes while the camera is locked (dragPan off)
+@Component({
+  template: `
+    <div class="map" id="mapContainer">
+      <div class="mapboxgl-canvas-container mapboxgl-touch-zoom-rotate"><canvas class="mapboxgl-canvas"></canvas></div>
+    </div>`,
+  styleUrls: ['./home.page.scss'],
+  encapsulation: ViewEncapsulation.None,
+  standalone: false,
+})
+class LockedMapComponent {}
+
+describe('HomePage styles', () => {
+  it('keep the browser from taking over a one-finger drag on the locked map', () => {
+    TestBed.configureTestingModule({declarations: [LockedMapComponent]});
+    const element: HTMLElement = TestBed.createComponent(LockedMapComponent).nativeElement;
+    for (const selector of ['.mapboxgl-canvas-container', '.mapboxgl-canvas']) {
+      expect(getComputedStyle(element.querySelector(selector)!).touchAction).toBe('none');
+    }
+  });
+});
 
 describe('HomePage', () => {
   let page: HomePage;

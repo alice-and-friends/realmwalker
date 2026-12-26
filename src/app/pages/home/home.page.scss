@@ -6,6 +6,13 @@
   width: 100%;
 }
 
+// The map handles every touch itself. While the camera is locked, dragPan is off and Mapbox then lets the browser
+// scroll with one finger, which cancels our one-finger rotation after a few pixels. The id outranks Mapbox's own rules
+#mapContainer .mapboxgl-canvas-container,
+#mapContainer .mapboxgl-canvas {
+  touch-action: none;
+}
+
 ion-header {
   background: rgba(10, 10, 10, 0.8);
 
