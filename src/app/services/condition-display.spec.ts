@@ -31,6 +31,11 @@ describe('condition display', () => {
     expect(shown.timeLeft).toBeNull();
   });
 
+  it('says paused in place of the time during a battle, also for a condition without time', () => {
+    const shown = visibleConditions([condition(), condition({expiresInSeconds: null})], 0, true);
+    expect(shown.map(({timeLeft}) => timeLeft)).toEqual(['paused', 'paused']);
+  });
+
   it('has an icon for every known type, and a generic one for others', () => {
     const icons = ['poison', 'bleeding', 'regeneration', 'new_type', 'constructor']
       .map(key => visibleConditions([condition({key})], 0)[0].icon);

@@ -20,6 +20,7 @@ export class HpBarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() detailed = false;
   @Input() conditions: ActiveCondition[] | undefined;
   @Input() conditionsReceivedAt = 0; // Date.now() when the response with these conditions arrived
+  @Input() paused = false; // In a battle, where conditions don't go by time
   @Input() conditionDisplay: ConditionDisplay = DEFAULT_CONDITION_DISPLAY;
 
   prediction: HpPrediction | undefined;
@@ -69,7 +70,7 @@ export class HpBarComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private updateConditions() {
-    this.visible = visibleConditions(this.conditions, Date.now() - this.conditionsReceivedAt);
+    this.visible = visibleConditions(this.conditions, Date.now() - this.conditionsReceivedAt, this.paused);
     this.healingBlocked = this.visible.some(condition => condition.blocksRegeneration);
     if (!this.conditionsInside) return;
 

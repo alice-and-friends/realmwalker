@@ -2,11 +2,13 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 import { BattlePage } from './battle.page';
+import { leaveBattleGuard } from './leave-battle.guard';
 
 const routes: Routes = [
   {
     path: '',
-    component: BattlePage
+    component: BattlePage,
+    canDeactivate: [leaveBattleGuard],
   }
 ];
 

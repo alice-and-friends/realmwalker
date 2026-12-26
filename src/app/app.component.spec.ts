@@ -71,6 +71,15 @@ describe('AppComponent', () => {
     expect(developerInfo('/home')).toBeFalse();
   });
 
+  it('starts afresh when the browser brings back a frozen copy, not at a normal start', () => {
+    const reload = spyOn(fixture.componentInstance as any, 'reload');
+    fixture.detectChanges();
+    window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: false}));
+    expect(reload).not.toHaveBeenCalled();
+    window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
   it('shows that the server did not answer in place of the pages', () => {
     const shown = (name: string) => !!fixture.nativeElement.querySelector(name);
     userService.loginFailed = true;

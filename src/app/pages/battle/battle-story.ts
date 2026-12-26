@@ -27,8 +27,10 @@ export class BattleStory {
   tapsBlocked = false;
   readonly requested = new Subject<void>(); // There may be more to tell
   readonly failed = new Subject<void>(); // Nothing more to tell unless the player tries again
+  readonly loaded = new Subject<Battle>(); // As the server has it now
   readonly decided = new Subject<void>(); // The last turn has been played, but not told yet
   readonly ended = new Subject<void>(); // The whole battle has been told, or can't be opened
+  notFound = false; // There is no such battle, or it isn't this player's
   endedHere = false; // The player saw the end just now, rather than opening a battle from before
 
   private battleId: string | undefined; // Undefined while closed
@@ -60,7 +62,7 @@ export class BattleStory {
     this.battle = this.player = this.opponent = this.result = this.pending = undefined;
     this.state = 'loading';
     this.notice = '';
-    this.logOpen = this.tapsBlocked = this.slow = this.endedHere = false;
+    this.logOpen = this.tapsBlocked = this.slow = this.endedHere = this.notFound = false;
     this.timerRuns = [];
   }
 
@@ -115,6 +117,11 @@ export class BattleStory {
     this.pending ? this.send() : this.load();
   }
 
+  // The battle has moved on elsewhere, such as in another tab
+  reload() {
+    if (this.state === 'choosing') this.load();
+  }
+
   // On to the next event
   tap() {
     if (this.state === 'telling' && !this.tapsBlocked) this.next();
@@ -133,7 +140,10 @@ export class BattleStory {
     this.requested.next();
     this.request?.unsubscribe();
     this.request = this.api.getBattle(this.battleId!).pipe(timeout({first: TIMEOUT_MS})).subscribe({
-      next: battle => this.show(battle),
+      next: battle => {
+        this.loaded.next(battle);
+        this.show(battle);
+      },
       error: error => {
         if (!isRejection(error)) {
           this.fail();
@@ -142,6 +152,7 @@ export class BattleStory {
         // Not this player's battle, for example. Trying again won't help.
         this.battle = this.player = this.opponent = undefined;
         this.state = 'ended';
+        this.notFound = error.status === 404;
         this.ended.next();
       },
     });
@@ -163,7 +174,9 @@ export class BattleStory {
         if (!isRejection(error)) {
           this.fail();
         } else if (error.status === 409 && error.error?.battle) { // Ended, or already at another turn
-          this.show(new Battle(error.error.battle));
+          const battle = new Battle(error.error.battle);
+          this.loaded.next(battle);
+          this.show(battle);
         } else {
           this.load('That didn\'t work. Choose again.');
         }

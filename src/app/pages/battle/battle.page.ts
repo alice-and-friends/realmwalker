@@ -2,6 +2,7 @@ import {Component, OnDestroy, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 import {Subscription} from "rxjs";
 import {EndingComponent, EndingKind} from "../../components/ending/ending.component";
+import {Battle} from "../../models/battle";
 import {BattleParticipant} from "../../models/battle-participant";
 import {PlayerAction} from "../../models/player-action";
 import {User} from "../../models/user";
@@ -37,6 +38,7 @@ export class BattlePage implements OnDestroy {
   // What the server says about the player since the battle ended. Stays dead: respawning leaves this page.
   private player: 'asking' | 'alive' | 'dead' | 'unknown' = 'asking';
   private following: Subscription | undefined;
+  private battleUpdates: Subscription;
 
   constructor(
     public story: BattleStory,
@@ -49,8 +51,16 @@ export class BattlePage implements OnDestroy {
   ) {
     this.story.requested.subscribe(() => this.releaseDeathDialog ??= this.deathService.hold());
     this.story.failed.subscribe(() => this.allowDeathDialog());
-    this.story.decided.subscribe(() => this.followPlayer());
+    this.story.loaded.subscribe(battle => this.trackBattle(battle));
+    this.story.decided.subscribe(() => {
+      this.userService.battleEnded(this.battleId);
+      this.followPlayer();
+    });
     this.story.ended.subscribe(() => this.onEnded());
+    this.battleUpdates = this.userService.userUpdates$.subscribe(update => {
+      // Ended in another tab, for example
+      if (update === 'received' && this.story.isOpen && this.userService.battle?.id !== this.battleId) this.story.reload();
+    });
   }
 
   @ViewChild(EndingComponent) set ending(ending: EndingComponent | undefined) {
@@ -75,9 +85,31 @@ export class BattlePage implements OnDestroy {
   }
 
   ngOnDestroy() {
+    this.battleUpdates.unsubscribe();
     this.story.close();
     this.stopFollowing();
     this.allowDeathDialog();
+  }
+
+  private get battleId(): number {
+    return Number(this.route.snapshot.paramMap.get('id'));
+  }
+
+  // Whether the player may go to another page: not during the battle. Going back closes the log if it is open.
+  leave(): boolean {
+    if (this.userService.battle?.id !== this.battleId) return true;
+    if (this.logModal) {
+      void this.modalService.dismiss();
+    } else {
+      this.userService.refresh({joinInFlight: true}); // In case it is over, which this page doesn't know yet
+    }
+    return false;
+  }
+
+  // For the ways to the map (battleGuard)
+  private trackBattle({id, ended, opponent}: Battle) {
+    if (ended) return this.userService.battleEnded(id);
+    this.userService.battleStarted({id, opponentType: 'dungeon', opponentId: opponent?.id ?? '', opponentName: opponent?.name ?? null});
   }
 
   // How the battle ended, once that has been told. A defeat looks like the death dialog that is about to cover it, unless
@@ -139,6 +171,7 @@ export class BattlePage implements OnDestroy {
 
   // The death dialog waits while the story tells how the player died
   private onEnded() {
+    if (!this.story.battle) this.userService.battleEnded(this.battleId, this.story.notFound); // Can't be opened
     if (!this.following) this.followPlayer();
     const timer = setTimeout(() => {
       if (this.player === 'asking') this.player = 'unknown'; // An answer can still come

@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: #8f2424;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.25;
+  text-decoration: none;
+
+  &:active {
+    background: #7a1e1e;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+}
+
+ion-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.return {
+  flex: none;
+  padding: 7px 14px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+}

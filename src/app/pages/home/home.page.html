@@ -36,6 +36,7 @@
     [conditions]="userService.activeUser.conditions"
     [conditionsReceivedAt]="userService.activeUserReceivedAt"
     [conditionDisplay]="deviceSettings.conditionDisplay"
+    [paused]="!!userService.battle"
     [style.--conditions-right]="activeEvents.length ? '44px' : null">
   </app-hp-bar>
   <ion-progress-bar
@@ -43,6 +44,7 @@
     color="secondary"
     [value]="userService.activeUser.xpLevelReport.nextLevelProgress/100">
   </ion-progress-bar>
+  <app-battle-strip *ngIf="userService.battle as battle" [battle]="battle"></app-battle-strip>
   <app-events-toolbar *ngIf="activeEvents.length" [active]="activeEvents"></app-events-toolbar>
 </ion-header>
 

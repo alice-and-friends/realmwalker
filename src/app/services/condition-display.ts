@@ -7,7 +7,7 @@ export interface VisibleCondition {
   name: string;
   icon: string;
   stacks: string | null; // "×2", null for a single one
-  timeLeft: string | null; // null if it never expires or its clock is paused
+  timeLeft: string | null; // null if it never expires. "paused" in a battle.
   blocksRegeneration: boolean;
 }
 
@@ -29,7 +29,7 @@ export function formatStacks(stacks: number): string | null {
 
 // The conditions still active elapsedMs after the response with them arrived. One that runs out here is dropped
 // without waiting for the server, which HpRefreshService asks at about the same time.
-export function visibleConditions(conditions: ActiveCondition[] | undefined, elapsedMs: number): VisibleCondition[] {
+export function visibleConditions(conditions: ActiveCondition[] | undefined, elapsedMs: number, paused = false): VisibleCondition[] {
   const elapsedSeconds = Math.max(elapsedMs, 0) / 1_000;
   return (conditions ?? [])
     .filter(({expiresInSeconds}) => expiresInSeconds === null || expiresInSeconds > elapsedSeconds)
@@ -38,7 +38,7 @@ export function visibleConditions(conditions: ActiveCondition[] | undefined, ela
       name,
       icon: conditionIcon(key),
       stacks: formatStacks(stacks),
-      timeLeft: expiresInSeconds === null ? null : formatTimeLeft(expiresInSeconds - elapsedSeconds),
+      timeLeft: paused ? 'paused' : expiresInSeconds === null ? null : formatTimeLeft(expiresInSeconds - elapsedSeconds),
       blocksRegeneration,
     }));
 }

@@ -23,6 +23,7 @@ import {EventModalComponent} from "./event-modal/event-modal.component";
 import {RenewableModalComponent} from "./location-modal/renewable-modal/renewable-modal.component";
 import {DirectivesModule} from "../../directives/directives.module";
 import {BattleSiteModalComponent} from "./location-modal/battle-site-modal/battle-site-modal.component";
+import {BattleStripComponent} from "./battle-strip/battle-strip.component";
 
 @NgModule({
     imports: [
@@ -54,6 +55,7 @@ import {BattleSiteModalComponent} from "./location-modal/battle-site-modal/battl
         EventModalComponent,
         RenewableModalComponent,
         BattleSiteModalComponent,
+        BattleStripComponent,
     ]
 })
 export class HomePageModule {}

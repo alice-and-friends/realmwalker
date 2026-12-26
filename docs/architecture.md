@@ -9,7 +9,14 @@ Status as of 2026-12-13. Branch `main`, last commit `293d718` "Damage type icons
      - Only a 401, or Auth0 saying that a new login is needed, logs the player out. After anything else (no connection, no answer within 30 s, a 5xx) `AppComponent` shows `NoAnswerComponent` in place of the pages: "Try again" asks again. The address stays, and the page there starts afresh once the server has answered.
    - `LocationService.init()` checks location permission. If it's already granted, it reads one position and starts `watchPosition`.
 2. The default route `''` redirects to `/main-menu`. The main menu handles login (Auth0, with a native browser flow on iOS and Android) and the location permission request.
-3. `/home` (the map) requires `AuthGuard` and `locationGuard`. The latter bounces to `/` when `LocationService` has no latitude and longitude yet.
+3. **An unfinished battle comes first.** `GET /users/me` names it (`battle`), and `UserService.battle` holds it. The battle page updates that sooner: when it opens a battle, and as soon as the last turn has been played, before the player can leave.
+   - When the app starts or the player logs in on the menu or the map, `UserService` opens the battle. Other addresses are left alone.
+   - `battleGuard` on `main-menu` and `home` leads back into the battle.
+   - `leaveBattleGuard` refuses every way out of `/battle/:id` while the battle goes on, so Back does nothing there, except closing the log. It also asks the server whether the battle is over, for example in another tab. Then the page shows the ending.
+   - The router runs with `canceledNavigationResolution: 'computed'`. Without it, a refused Back would overwrite the map's entry in the browser history.
+   - Going back over a page load can show a frozen copy of the app (bfcache). `AppComponent` then reloads it, so the rules above apply.
+   - `BattleStripComponent` on the map is a failsafe, for a battle that started in another tab.
+4. `/home` (the map) requires `AuthGuard` and `locationGuard`. The latter bounces to `/` when `LocationService` has no latitude and longitude yet.
 
 Routes: `main-menu`, `home`, `battle/:id`, `compendium/...`, `settings`, `credits`, `callback`. All are lazy-loaded modules with `PreloadAllModules`.
 

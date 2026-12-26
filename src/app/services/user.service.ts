@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import {Death, User, UserPreferences} from "../models/user";
+import {ActiveBattle, Death, User, UserPreferences} from "../models/user";
 import {ApiService} from "./api.service";
-import {Router} from "@angular/router";
+import {NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationSkipped, Router} from "@angular/router";
 import {AnalyticsService} from "./analytics.service";
 import {Capacitor} from "@capacitor/core";
 import {environment as env} from "../../environments/environment";
 import {AuthService} from "@auth0/auth0-angular";
-import {finalize, firstValueFrom, Observable, Subject, tap, timeout} from "rxjs";
+import {filter, finalize, firstValueFrom, Observable, of, Subject, take, tap, timeout} from "rxjs";
 import {Browser} from "@capacitor/browser";
 import {hpAnchor} from "./hp-prediction";
 
@@ -28,6 +28,10 @@ export class UserService {
   public loginFailed = false; // It didn't, and trying again may help. Then the app shows NoAnswerComponent.
   public activeUser: User | undefined;
   public activeUserReceivedAt = 0; // Date.now() when activeUser last arrived from the server
+
+  // The battle the player is in, as far as known: from the server, or from the battle page, which knows sooner
+  public battle: ActiveBattle | null = null;
+  private battleNotFound: number | undefined; // The server names it, but doesn't give it. Leads nowhere.
 
   public hpAnchoredAt = 0; // When activeUser.hp counts from (hpAnchor)
 
@@ -69,6 +73,8 @@ export class UserService {
 
   nullifyActiveUser() {
     this.activeUser = undefined;
+    this.battle = null;
+    this.battleNotFound = undefined;
     this.lastAppliedRequest = this.lastRequest; // Answers still on their way belong to the old session
     this.refreshAgain = false;
     this.life++;
@@ -124,6 +130,7 @@ export class UserService {
   async getRealmWalkerUser() {
     console.log('Authorizing user against game api...')
     const request = ++this.lastRequest;
+    const localChanges = this.localChanges;
     this.lastLogin = request;
     this.loggingIn = true;
     this.api.me({callerHandlesErrors: true}).pipe(timeout(REFRESH_TIMEOUT_MS)).subscribe({
@@ -131,11 +138,14 @@ export class UserService {
         if (request <= this.lastAppliedRequest) return false; // Logged out, or a newer one arrived first
         const previous = this.activeUser;
         this.setActiveUser(response);
-        this.userReceived(request, previous);
+        this.userReceived(request, previous, localChanges === this.localChanges);
         console.info('User authorized:', this.activeUser)
         this.loggedIn = true;
         this.loggingIn = false;
         this.loginFailed = false;
+        if (!previous) this.openBattle();
+        // Outdated about the battle, or the battle page is. Ask again.
+        if (localChanges !== this.localChanges && this.battle?.id !== response.battle?.id) this.refresh();
         return true;
       },
       error: (err: any) => {
@@ -151,6 +161,33 @@ export class UserService {
         return false;
       }
     });
+  }
+
+  // The app has started, or the player has just logged in: back into an unfinished battle, but not from a page other
+  // than the menu or the map
+  private openBattle() {
+    const settled: Observable<unknown> = !this.router.navigated || this.router.getCurrentNavigation()
+      ? this.router.events.pipe(filter(event => event instanceof NavigationEnd || event instanceof NavigationError
+        || event instanceof NavigationSkipped || event instanceof NavigationCancel && !isRedirect(event)), take(1))
+      : of(null);
+    settled.subscribe(() => {
+      if (!this.battle || !/^\/(main-menu|home)?(?:[?#]|$)/.test(this.router.url)) return;
+      void this.router.navigate(['/battle', this.battle.id], {replaceUrl: true});
+    });
+  }
+
+  battleStarted(battle: ActiveBattle) {
+    if (this.battle?.id === battle.id) return;
+    this.battle = battle;
+    this.localChanges++;
+  }
+
+  // Before the player can leave its page, or that would lead back into it. notFound: there is no such battle to open.
+  battleEnded(id: number, notFound = false) {
+    if (notFound) this.battleNotFound = id;
+    if (this.battle && this.battle.id !== id) return; // In another one
+    this.battle = null;
+    this.localChanges++;
   }
 
   retryLogin() {
@@ -217,6 +254,7 @@ export class UserService {
     this.activeUser = {
       ...previous,
       dead: true,
+      battle: null,
       death: death ?? previous.death,
       hp: previous.hp && {...previous.hp, current: 0, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
     };
@@ -224,8 +262,12 @@ export class UserService {
     this.deaths.next();
   }
 
-  private userReceived(request: number, previous: User | undefined) {
+  private userReceived(request: number, previous: User | undefined, updateBattle = true) {
     const now = Date.now();
+    const battle = this.activeUser?.battle;
+    if (updateBattle && battle !== undefined) {
+      this.battle = battle && battle.id !== this.battleNotFound ? battle : null;
+    }
     const hp = this.activeUser?.hp;
     const previousHp = previous?.id === this.activeUser?.id ? previous?.hp : undefined;
     this.hpAnchoredAt = hp ? hpAnchor(previousHp && {hp: previousHp, anchoredAt: this.hpAnchoredAt}, hp, now) : now;
@@ -260,4 +302,8 @@ export class UserService {
 // Only a new login can help
 function isLoginRejected(error: any): boolean {
   return error?.status === 401 || LOGIN_LOST.includes(error?.error);
+}
+
+function isRedirect({code}: NavigationCancel): boolean {
+  return code === NavigationCancellationCode.Redirect || code === NavigationCancellationCode.SupersededByNewNavigation;
 }

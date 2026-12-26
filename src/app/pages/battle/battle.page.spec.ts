@@ -1,5 +1,5 @@
 import {CUSTOM_ELEMENTS_SCHEMA} from "@angular/core";
-import {ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, discardPeriodicTasks, fakeAsync, flush, flushMicrotasks, TestBed, tick} from '@angular/core/testing';
 import {ActivatedRoute, Router} from "@angular/router";
 import {of, Subject, throwError} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
@@ -42,7 +42,10 @@ describe('BattlePage', () => {
     api.submitBattleAction.and.returnValue(answer);
     router = jasmine.createSpyObj('Router', ['navigate']);
     updates = new Subject();
-    userService = {refresh: jasmine.createSpy('refresh'), userUpdates$: updates, activeUser: undefined, hpAnchoredAt: 0, activeUserReceivedAt: 0};
+    userService = {refresh: jasmine.createSpy('refresh'), userUpdates$: updates, activeUser: undefined, hpAnchoredAt: 0, activeUserReceivedAt: 0, battle: null,
+      battleStarted: jasmine.createSpy('battleStarted').and.callFake((battle: any) => userService.battle = battle),
+      battleEnded: jasmine.createSpy('battleEnded').and.callFake(() => userService.battle = null),
+    };
     stopHpRefresh = jasmine.createSpy('stopHpRefresh');
     hpRefresh = jasmine.createSpyObj('HpRefreshService', {start: stopHpRefresh});
     modalService = jasmine.createSpyObj('ModalService', ['new', 'dismiss']);
@@ -59,7 +62,7 @@ describe('BattlePage', () => {
         {provide: ModalService, useValue: modalService},
         {provide: DeathService, useValue: deathService},
         {provide: HpRefreshService, useValue: hpRefresh},
-        {provide: ActivatedRoute, useValue: {snapshot: {paramMap: new Map([['id', 'battle-1']])}}},
+        {provide: ActivatedRoute, useValue: {snapshot: {paramMap: new Map([['id', '1']])}}},
       ],
     });
     fixture = TestBed.createComponent(BattlePage);
@@ -85,7 +88,7 @@ describe('BattlePage', () => {
 
   it('shows both fighters, the turn and the moves', fakeAsync(() => {
     open({opponent: {...battleData().opponent, conditions: [poison, bleeding, {key: 'x', name: 'Forever', stacks: 1, turnsLeft: null}]}});
-    expect(api.getBattle).toHaveBeenCalledOnceWith('battle-1');
+    expect(api.getBattle).toHaveBeenCalledOnceWith('1');
     expect(text('h1')).toBe('Turn 3');
     expect(text('.opponent h2')).toBe('Fire Snake');
     expect(text('.opponent .numbers')).toBe('Level 5 49 / 100'.replace('5 ', '5'));
@@ -436,6 +439,90 @@ describe('BattlePage', () => {
       expect(deathService.hold).toHaveBeenCalledTimes(3);
       page.ngOnDestroy();
       expect(release).toHaveBeenCalledTimes(3);
+    }));
+  });
+
+  describe('leaving', () => {
+    it('is refused during the battle, in every state, and changes nothing', fakeAsync(() => {
+      open();
+      expect(userService.battle).toEqual({id: 1, opponentType: 'dungeon', opponentId: 'o', opponentName: 'Fire Snake'});
+      expect(page.leave()).toBeFalse();
+      expect(page.story.state).toBe('choosing');
+      expect(userService.refresh).toHaveBeenCalledOnceWith({joinInFlight: true});
+
+      click('Unarmed Strike');
+      expect(page.leave()).toBeFalse();
+      expect(page.story.state).toBe('waiting');
+      answer.next(new BattleTurnResult(turnData()));
+      expect(page.leave()).toBeFalse();
+      expect(page.story.state).toBe('telling');
+      page.ngOnDestroy();
+    }));
+
+    it('is refused without an answer from the server', fakeAsync(() => {
+      userService.battle = {id: 1};
+      api.getBattle.and.returnValue(throwError(() => ({status: 500})));
+      page.ionViewWillEnter();
+      expect(page.story.state).toBe('failed');
+      expect(page.leave()).toBeFalse();
+      page.ngOnDestroy();
+    }));
+
+    it('is possible from the moment the last turn has been played', fakeAsync(() => {
+      open();
+      click('Unarmed Strike');
+      answer.next(new BattleTurnResult({...turnData(), battle: battleData({status: 'completed', endReason: 'won'})}));
+      expect(page.story.state).toBe('telling');
+      expect(userService.battleEnded).toHaveBeenCalledWith(1);
+      expect(page.leave()).toBeTrue();
+      page.ngOnDestroy();
+    }));
+
+    it('is possible from a battle of before, also during another one', fakeAsync(() => {
+      userService.battle = {id: 2};
+      userService.battleEnded.and.stub();
+      open({status: 'completed', endReason: 'won'});
+      expect(page.leave()).toBeTrue();
+      page.ngOnDestroy();
+    }));
+
+    [[404, true], [403, false]].forEach(([status, notFound]) => {
+      it(`is possible when the battle can't be opened (${status})`, fakeAsync(() => {
+        userService.battle = {id: 1};
+        api.getBattle.and.returnValue(throwError(() => ({status})));
+        page.ionViewWillEnter();
+        expect(userService.battleEnded).toHaveBeenCalledWith(1, notFound);
+        expect(page.leave()).toBeTrue();
+        page.ngOnDestroy();
+        discardPeriodicTasks();
+        flush();
+      }));
+    });
+
+    it('closes the log instead', fakeAsync(() => {
+      const modal = {present: async () => {}, onDidDismiss: () => new Promise(() => {}), remove: () => {}};
+      modalService.new.and.resolveTo(modal as any);
+      open();
+      void page.openLog();
+      flushMicrotasks();
+      expect(page.leave()).toBeFalse();
+      expect(modalService.dismiss).toHaveBeenCalledTimes(1);
+      expect(userService.refresh).not.toHaveBeenCalled();
+      page.ngOnDestroy();
+    }));
+
+    it('shows the ending once the server says that the battle is over', fakeAsync(() => {
+      open();
+      updates.next('received'); // Still in it
+      expect(api.getBattle).toHaveBeenCalledTimes(1);
+
+      api.getBattle.and.returnValue(of(new Battle(battleData({status: 'completed', endReason: 'fled'}))));
+      userService.battle = null;
+      updates.next('received');
+      expect(page.endingKind).toBe('fled');
+      expect(page.leave()).toBeTrue();
+      page.ngOnDestroy();
+      flush();
     }));
   });
 });

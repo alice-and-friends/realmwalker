@@ -1,17 +1,19 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from '@auth0/auth0-angular';
+import {battleGuard} from "./battle.guard";
 import {locationGuard} from "./location.guard";
 
 const routes: Routes = [
   {
     path: 'home',
     loadChildren: () => import('./pages/home/home.module').then( m => m.HomePageModule),
-    canActivate: [AuthGuard, locationGuard],
+    canActivate: [AuthGuard, battleGuard, locationGuard],
   },
   {
     path: 'main-menu',
-    loadChildren: () => import('./pages/main-menu/main-menu.module').then(m => m.MainMenuPageModule)
+    loadChildren: () => import('./pages/main-menu/main-menu.module').then(m => m.MainMenuPageModule),
+    canActivate: [battleGuard],
   },
   {
     path: 'callback',
@@ -44,7 +46,10 @@ const routes: Routes = [
 
 @NgModule({
   imports: [
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
+    RouterModule.forRoot(routes, {
+      preloadingStrategy: PreloadAllModules,
+      canceledNavigationResolution: 'computed', // Going back out of a battle is refused, and must leave the history as it was
+    })
   ],
   exports: [RouterModule]
 })

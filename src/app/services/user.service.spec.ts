@@ -1,6 +1,7 @@
 import {fakeAsync, tick} from "@angular/core/testing";
+import {NavigationCancel, NavigationCancellationCode, NavigationEnd} from "@angular/router";
 import {of, Subject} from "rxjs";
-import {Death, User} from "../models/user";
+import {ActiveBattle, Death, User} from "../models/user";
 import {UserService} from "./user.service";
 
 function user(current: number, id = 'jane'): User {
@@ -18,6 +19,8 @@ describe('UserService refresh', () => {
   let logout: jasmine.Spy;
   let respawns: Subject<User>[];
   let service: UserService;
+  let router: { url: string, navigated: boolean, navigate: jasmine.Spy, events: Subject<any>, getCurrentNavigation: () => any };
+  let navigating: boolean;
 
   beforeEach(() => {
     requests = [];
@@ -37,8 +40,10 @@ describe('UserService refresh', () => {
       },
     };
     const analytics = {setUserId: () => {}};
+    navigating = false;
+    router = {url: '/home', navigated: true, navigate: jasmine.createSpy('navigate'), events: new Subject(), getCurrentNavigation: () => navigating ? {} : null};
     const auth = {logout, isAuthenticated$: of(true)};
-    service = new UserService(api as any, {navigate: () => {}} as any, analytics as any, auth as any);
+    service = new UserService(api as any, router as any, analytics as any, auth as any);
     service.userUpdates$.subscribe(update => updates.push(update));
     spyOn(console, 'error');
     spyOn(console, 'info');
@@ -186,6 +191,109 @@ describe('UserService refresh', () => {
       failLogin({status: 500});
       service.nullifyActiveUser();
       expect(service.loginFailed).toBeFalse();
+    });
+  });
+
+  describe('the battle', () => {
+    const dragon: ActiveBattle = {id: 6, opponentType: 'dungeon', opponentId: 'd', opponentName: 'Ancient Dragon'};
+    const fighting = (battle: ActiveBattle | null | undefined = dragon) => ({...user(50), battle});
+
+    function start(url: string, battle: ActiveBattle | null = dragon) {
+      router.url = url;
+      void service.getRealmWalkerUser();
+      respond(0, fighting(battle));
+    }
+
+    ['/', '/main-menu', '/home', '/home?x=1'].forEach(url => {
+      it(`opens at a start on ${url}`, () => {
+        start(url);
+        expect(router.navigate).toHaveBeenCalledOnceWith(['/battle', 6], {replaceUrl: true});
+      });
+    });
+
+    ['/battle/6', '/battle/5', '/settings', '/compendium/items', '/homes'].forEach(url => {
+      it(`does not interrupt a start on ${url}`, () => {
+        start(url);
+        expect(service.battle).toEqual(dragon);
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+    });
+
+    it('does not open without one, or for a player who is known already', () => {
+      start('/home', null);
+      service.refresh();
+      respond(1, fighting());
+      expect(service.battle).toEqual(dragon);
+      void service.getRealmWalkerUser();
+      respond(2, fighting());
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('waits for the page that is on its way', () => {
+      navigating = true;
+      start('/');
+      router.events.next(new NavigationCancel(1, '/', '', NavigationCancellationCode.Redirect));
+      expect(router.navigate).not.toHaveBeenCalled();
+      router.url = '/settings';
+      router.events.next(new NavigationEnd(2, '/settings', '/settings'));
+      router.url = '/home';
+      router.events.next(new NavigationEnd(3, '/home', '/home'));
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('is over at once when the battle page says so, whatever older answers say', () => {
+      start('/battle/6');
+      service.refresh();
+      service.battleEnded(6);
+      respond(1, fighting());
+      expect(service.battle).toBeNull();
+      respond(2, fighting(null));
+      expect(service.battle).toBeNull();
+    });
+
+    it('stays when another one has ended', () => {
+      start('/battle/5');
+      service.battleEnded(5);
+      expect(service.battle).toEqual(dragon);
+    });
+
+    it('believes the battle page over a login that was asked before', () => {
+      router.url = '/battle/6';
+      void service.getRealmWalkerUser();
+      service.battleEnded(6);
+      respond(0, fighting());
+      expect(service.battle).toBeNull();
+      expect(requests.length).toBe(2);
+      respond(1, fighting(null));
+      expect(requests.length).toBe(2);
+    });
+
+    it('is left alone when it can not be found, but not a next one', () => {
+      start('/battle/6');
+      service.battleEnded(6, true);
+      service.refresh();
+      respond(1, fighting());
+      expect(service.battle).toBeNull();
+      service.refresh();
+      respond(2, fighting({...dragon, id: 7}));
+      expect(service.battle?.id).toBe(7);
+    });
+
+    it('is known from the battle page alone when the API is older', () => {
+      login();
+      service.battleStarted(dragon);
+      service.refresh();
+      respond(1, user(60));
+      expect(service.battle).toEqual(dragon);
+    });
+
+    it('is over when the player has died or logged out', () => {
+      start('/battle/6');
+      service.playerDied(null, service.life);
+      expect(service.battle).toBeNull();
+      service.battleStarted(dragon);
+      service.nullifyActiveUser();
+      expect(service.battle).toBeNull();
     });
   });
 

@@ -13,7 +13,7 @@
   </div>
   <ng-container *ngIf="conditionsInside">
     <div class="icons">
-      <span *ngFor="let condition of shownIcons; trackBy: byKey" class="icon" role="img" [attr.aria-label]="condition.name">
+      <span *ngFor="let condition of shownIcons; trackBy: byKey" class="icon" role="img" [attr.aria-label]="paused ? condition.name + ', paused' : condition.name">
         <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
       </span>
       <span *ngIf="hiddenNames.length" class="more" role="img" [attr.aria-label]="hiddenNames.join(', ')">+{{hiddenNames.length}}</span>

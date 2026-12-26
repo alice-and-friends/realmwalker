@@ -32,6 +32,13 @@ export interface Death {
   amuletUsed: string | null; // Its name
   diedAt: string;
 }
+// The battle that the player is in
+export interface ActiveBattle {
+  id: number;
+  opponentType: 'dungeon' | 'user';
+  opponentId: string;
+  opponentName: string | null;
+}
 export interface User {
   id: string;
   email: string;
@@ -48,5 +55,6 @@ export interface User {
   conditions?: ActiveCondition[]; // As hp
   dead?: boolean; // As hp. Until the player respawns. Never during a battle.
   death?: Death | null; // Can be missing even when dead
+  battle?: ActiveBattle | null; // UserService.battle is more up to date. Missing when the API is older.
   preferences: UserPreferences,
 }

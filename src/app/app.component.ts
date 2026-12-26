@@ -1,4 +1,4 @@
-import {Component, NgZone, OnDestroy, OnInit} from '@angular/core';
+import {Component, HostListener, NgZone, OnDestroy, OnInit} from '@angular/core';
 import {AuthService} from "@auth0/auth0-angular";
 import {UserService} from "./services/user.service";
 import {LocationService} from "./services/location.service";
@@ -85,6 +85,17 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
     });
+  }
+
+  // Going back over a page load (a typed address, a login) can bring back a frozen copy of the app: the map from before a
+  // battle, for example. Start afresh instead.
+  @HostListener('window:pageshow', ['$event'])
+  onPageShow({persisted}: PageTransitionEvent) {
+    if (persisted) this.reload();
+  }
+
+  protected reload() {
+    window.location.reload();
   }
 
   /** The developer info box would cover the controls at the bottom of the battle screen, so it's left out there. */
