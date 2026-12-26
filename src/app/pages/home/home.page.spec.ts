@@ -97,6 +97,21 @@ describe('HomePage', () => {
     expect(mapService.removeMarker).not.toHaveBeenCalled();
   });
 
+  it('brings back a monster that left the map, as a battle site', () => {
+    page.loadRealmData();
+    answer(0, 'active');
+    page.loadRealmData();
+    requests[1].next({events: {active: []}, locations: []});
+    expect(page.markerEntries.size).toBe(0);
+    expect(mapService.removeMarker).toHaveBeenCalledTimes(1);
+
+    page.loadRealmData();
+    answer(2, 'defeated');
+    expect(page.markerEntries.size).toBe(1);
+    expect(mapService.addMarker).toHaveBeenCalledTimes(2);
+    expect(instance.location.status).toBe('defeated');
+  });
+
   it('ignores an old answer that comes late', () => {
     page.loadRealmData();
     page.loadRealmData();

@@ -52,7 +52,8 @@ export class RenewableModalComponent extends AbstractLocationModalComponent impl
 
   }
 
-  ngOnDestroy() {
+  override ngOnDestroy() {
+    super.ngOnDestroy()
     if (this.refreshTimer) {
       clearTimeout(this.refreshTimer);
     }

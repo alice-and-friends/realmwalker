@@ -107,8 +107,8 @@ describe('ApiService', () => {
 
   it('still shows a toast for other requests', () => {
     let error: any;
-    service.getDungeon('d').subscribe({error: e => error = e});
-    http.expectOne(`${url}/dungeons/d`).flush({}, {status: 500, statusText: 'Broken'});
+    service.getNpc('n').subscribe({error: e => error = e});
+    http.expectOne(`${url}/npcs/n`).flush({}, {status: 500, statusText: 'Broken'});
     expect(typeof error).toBe('string');
     expect(notifications.presentToast).toHaveBeenCalledTimes(1);
   });

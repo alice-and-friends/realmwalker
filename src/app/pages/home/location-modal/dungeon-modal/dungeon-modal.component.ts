@@ -28,10 +28,16 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
 
   async loadData() {
     this.loading = true;
-    this.api.getDungeon(this.locationId).subscribe((data: Dungeon) => {
-      this.locationObject = data;
-      this.loading = false
-      if (this.defeated) this.refreshMap() // The marker that opened this was out of date
+    this.api.getDungeon(this.locationId).subscribe({
+      next: (data: Dungeon) => {
+        this.locationObject = data;
+        this.loading = false
+        if (this.defeated) this.refreshMap() // The marker that opened this was out of date
+      },
+      error: error => this.onRequestError(error, {
+        gone: CANNOT_START['opponent_expired'],
+        failed: 'Could not load this monster. Try again.',
+      }),
     })
   }
 
@@ -65,7 +71,8 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
   }
 
   // A late answer must not close another modal and leave the map
-  ngOnDestroy() {
+  override ngOnDestroy() {
+    super.ngOnDestroy()
     this.startingBattle?.unsubscribe()
   }
 

@@ -204,14 +204,14 @@ export class ApiService {
     )
   }
 
+  // The caller handles the errors of the dungeon and battle requests, see http-context.ts
   getDungeon(id: string) {
-    return this.http.get<Dungeon>(this.url + `/v1/dungeons/${id}`).pipe(
+    return this.http.get<Dungeon>(this.url + `/v1/dungeons/${id}`, this.callerHandlesErrors()).pipe(
       map(data => {
         return new Dungeon(data, this.timeDifference)
       })
     )
   }
-  // The caller handles the errors of the battle requests, see http-context.ts
   startBattle(dungeonId: string) {
     return this.http.post<{ battleId: number }>(this.url + `/v1/battles`, {
       battle: {
@@ -250,7 +250,7 @@ export class ApiService {
     return {context: new HttpContext().set(CALLER_HANDLES_ERRORS, true)}
   }
   searchDungeon(dungeonId: string) {
-    return this.http.post(this.url + `/v1/dungeons/${dungeonId}/search`, {}).pipe(
+    return this.http.post(this.url + `/v1/dungeons/${dungeonId}/search`, {}, this.callerHandlesErrors()).pipe(
       map((data: any) => {
         data.dungeon = new Dungeon(data.dungeon, this.timeDifference)
         data.loot = new LootContainer(data.loot)

@@ -3,6 +3,8 @@ import {Dungeon} from "../../../../models/dungeon";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 import {LootContainer} from "../../../../models/loot-container";
 
+const GONE = 'This battle site is gone.';
+
 @Component({
     selector: 'app-battle-site-modal',
     templateUrl: './battle-site-modal.component.html',
@@ -15,18 +17,24 @@ export class BattleSiteModalComponent extends AbstractLocationModalComponent imp
 
   async loadData() {
     this.loading = true;
-    this.api.getDungeon(this.locationId).subscribe((dungeon: Dungeon) => {
-      this.locationObject = dungeon;
-      this.loading = false;
+    this.api.getDungeon(this.locationId).subscribe({
+      next: (dungeon: Dungeon) => {
+        this.locationObject = dungeon;
+        this.loading = false;
+      },
+      error: error => this.onRequestError(error, {gone: GONE, failed: 'Could not load this battle site. Try again.'}),
     })
   }
 
   searchDungeon() {
     this.loading = true;
-    this.api.searchDungeon(this.locationId).subscribe(({loot, dungeon}) => {
-      this.locationObject = dungeon;
-      this.loot = loot;
-      this.loading = false;
+    this.api.searchDungeon(this.locationId).subscribe({
+      next: ({loot, dungeon}) => {
+        this.locationObject = dungeon;
+        this.loot = loot;
+        this.loading = false;
+      },
+      error: error => this.onRequestError(error, {gone: GONE, failed: 'Could not search this battle site. Try again.'}),
     })
   }
 }

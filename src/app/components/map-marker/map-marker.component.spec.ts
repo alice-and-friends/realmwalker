@@ -1,4 +1,7 @@
-import {fakeAsync, flushMicrotasks} from '@angular/core/testing';
+import {CUSTOM_ELEMENTS_SCHEMA} from "@angular/core";
+import {fakeAsync, flushMicrotasks, TestBed, tick} from '@angular/core/testing';
+import {CountdownPipe} from "../../countdown.pipe";
+import {UserService} from "../../services/user.service";
 import {MapMarkerComponent} from './map-marker.component';
 import {LocationStatus, LocationType} from "../../models/realm-location";
 
@@ -64,5 +67,29 @@ describe('MapMarkerComponent', () => {
     flushMicrotasks();
     marker.drawIcon();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  }));
+
+  // As HomePage updates it
+  it('shows the countdown that the last map data asks for', fakeAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [MapMarkerComponent, CountdownPipe],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [{provide: UserService, useValue: {}}],
+    });
+    const fixture = TestBed.createComponent(MapMarkerComponent);
+    const show = (status: LocationStatus, seconds?: number) => {
+      fixture.componentInstance.location = {
+        ...dungeon(status), expiresAt: seconds === undefined ? undefined : new Date(Date.now() + seconds * 1_000),
+      };
+      fixture.changeDetectorRef.detectChanges();
+      return fixture.nativeElement.querySelector('.marker-timer')?.textContent;
+    };
+    expect(show(LocationStatus.Active, 60)).toBe('01:00');
+    tick(2_000);
+    expect(show(LocationStatus.Active, 600)).toBe('10:00');
+    expect(show(LocationStatus.Defeated)).toBeUndefined();
+    tick(700_000);
+    expect(show(LocationStatus.Defeated, 300)).toBe('05:00');
+    fixture.destroy();
   }));
 });

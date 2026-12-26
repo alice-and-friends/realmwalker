@@ -30,7 +30,7 @@ What a player sees, from a click-through in desktop Chrome on 2026-12-13 (API on
 | Runestone | Lore text | **Add to Journal** (counts towards "discovered x/31 runestones") |
 | Renewable | Items growing there | **Take all** |
 | NPC (shop, castle) | Trade offers | **Buy** and **sell** one item at a time, for gold |
-| Battle site | Remains of a fight | **Search** when searchable (dead players' gear can end up in a dungeon's inventory) |
+| Battle site | Remains of a fight | **Search** when searchable (dead players' gear can end up in a dungeon's inventory). If the site has disappeared meanwhile, a message says so |
 | Base | Your storage | Move items between inventory and storage |
 
 ## Battle (`/battle/:id`)

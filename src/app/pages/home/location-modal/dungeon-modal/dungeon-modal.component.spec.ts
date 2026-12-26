@@ -96,4 +96,44 @@ describe('DungeonModalComponent', () => {
     expect(modal.loading || modal.loadingBattle).toBeFalse();
     expect(notifications.presentToast).toHaveBeenCalledTimes(1);
   });
+
+  describe('opening it', () => {
+    const load = (status: number, error: object = {}) => {
+      api.getDungeon = jasmine.createSpy().and.returnValue(throwError(() => new HttpErrorResponse({status, error})));
+      void modal.loadData();
+    };
+
+    it('closes again and updates the map if the monster has left', () => {
+      [410, 404].forEach((status, index) => {
+        modalService.dismiss = jasmine.createSpy();
+        modal.ngOnDestroy();
+        modal = new DungeonModalComponent({} as any, modalService, api, notifications, {} as any, router);
+        modal.refreshMap = refreshMap;
+        load(status);
+        expect(notifications.presentToast).toHaveBeenCalledWith('This monster is gone.', {error: true});
+        expect(refreshMap).toHaveBeenCalledTimes(index + 1);
+        expect(modalService.dismiss).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('says when it failed for another reason', () => {
+      load(500);
+      expect(notifications.presentToast).toHaveBeenCalledOnceWith('Could not load this monster. Try again.', {error: true});
+      expect(refreshMap).not.toHaveBeenCalled();
+      expect(modalService.dismiss).not.toHaveBeenCalled();
+    });
+
+    it('closes nothing else if the player was faster', () => {
+      const answer = new Subject();
+      modalService.dismiss = jasmine.createSpy();
+      api.getDungeon = () => answer;
+      void modal.loadData();
+      modal.returnToMap();
+      modalService.dismiss.calls.reset();
+      answer.error(new HttpErrorResponse({status: 410}));
+      expect(modalService.dismiss).not.toHaveBeenCalled();
+      expect(notifications.presentToast).not.toHaveBeenCalled();
+      expect(refreshMap).toHaveBeenCalledTimes(1);
+    });
+  });
 });
