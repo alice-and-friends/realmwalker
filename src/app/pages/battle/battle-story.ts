@@ -254,7 +254,8 @@ export class BattleStory {
   }
 }
 
-// The server answered, and didn't accept the request. Anything else may work when tried again.
+// The server answered, and didn't accept the request. Anything else may work when tried again. So may a refused login
+// (401), after logging in again, which UserService sees to, and a request that was one too many (429).
 function isRejection(error: any): boolean {
-  return error?.status >= 400 && error.status < 500;
+  return error?.status >= 400 && error.status < 500 && ![401, 429].includes(error.status);
 }

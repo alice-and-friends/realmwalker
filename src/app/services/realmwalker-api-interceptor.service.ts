@@ -9,7 +9,7 @@ import {catchError, from, Observable, of, switchMap, throwError} from 'rxjs';
 import { map } from 'rxjs/operators';
 import {environment as env} from "../../environments/environment";
 import {NotificationService} from "./notification.service";
-import {UserService} from "./user.service";
+import {isLoginRejected, UserService} from "./user.service";
 import {LocationService} from "./location.service";
 import {CALLER_HANDLES_ERRORS, isPlayerDead} from "./http-context";
 
@@ -70,6 +70,7 @@ export class RealmwalkerApiInterceptor implements HttpInterceptor {
         if (this.requestShouldBeIntercepted(req) && isPlayerDead(error)) {
           this.userService.playerDied(error.error.death, life);
         }
+        if (this.requestShouldBeIntercepted(req) && isLoginRejected(error)) this.userService.loginRejected(life);
         return req.context.get(CALLER_HANDLES_ERRORS) ? throwError(() => error) : this.handleError(error);
       }),
       map(response => {

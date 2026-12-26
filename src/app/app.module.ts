@@ -53,14 +53,14 @@ export function initLocationService(locationService: LocationService) {
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: AuthHttpInterceptor,
-      multi: true,
-    },
-    {
-      provide: HTTP_INTERCEPTORS,
       useClass: RealmwalkerApiInterceptor,
       multi: true,
       deps: [NotificationService, UserService, LocationService, MapService]
+    },
+    { // After ours, which has to see it when there is no access token
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthHttpInterceptor,
+      multi: true,
     },
     UserService,
     {

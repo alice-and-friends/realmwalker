@@ -508,4 +508,18 @@ describe('BattleStory', () => {
       finish();
     }));
   });
+
+  [401, 429].forEach(status => {
+    it(`keeps the battle and the turn when it can work later (${status})`, fakeAsync(() => {
+      start();
+      story.play(move('basic_attack') ?? story.battle!.availableActions[0]);
+      reject(status);
+      expect(story.state).toBe('failed');
+      expect(loads.length).toBe(1);
+      story.retry();
+      expect(sent.length).toBe(2);
+      expect(sent[1].turn).toBe(sent[0].turn);
+      finish();
+    }));
+  });
 });

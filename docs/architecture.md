@@ -7,6 +7,7 @@ Status as of 2026-12-13. Branch `main`, last commit `293d718` "Damage type icons
 1. `AppModule` registers two `APP_INITIALIZER`s:
    - `UserService.init()` tries an automatic login. If Auth0 says the user is authenticated, it calls `GET /v1/users/me` and stores the result as `activeUser`.
      - Only a 401, or Auth0 saying that a new login is needed, logs the player out. After anything else (no connection, no answer within 30 s, a 5xx) `AppComponent` shows `NoAnswerComponent` in place of the pages: "Try again" asks again. The address stays, and the page there starts afresh once the server has answered.
+     - Later in the session the same two cases log out too (`UserService.loginRejected`). Logging in again opens an unfinished battle. Auth0's client renews the access token by itself, with the refresh token, for the first request from 60 s before it expires.
    - `LocationService.init()` checks location permission. If it's already granted, it reads one position and starts `watchPosition`.
 2. The default route `''` redirects to `/main-menu`. The main menu handles login (Auth0, with a native browser flow on iOS and Android) and the location permission request.
 3. **An unfinished battle comes first.** `GET /users/me` names it (`battle`), and `UserService.battle` holds it. The battle page updates that sooner: when it opens a battle, and as soon as the last turn has been played, before the player can leave.

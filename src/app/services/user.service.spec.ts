@@ -1,6 +1,6 @@
 import {fakeAsync, tick} from "@angular/core/testing";
 import {NavigationCancel, NavigationCancellationCode, NavigationEnd} from "@angular/router";
-import {of, Subject} from "rxjs";
+import {of, Subject, throwError} from "rxjs";
 import {ActiveBattle, Death, User} from "../models/user";
 import {UserService} from "./user.service";
 
@@ -191,6 +191,45 @@ describe('UserService refresh', () => {
       failLogin({status: 500});
       service.nullifyActiveUser();
       expect(service.loginFailed).toBeFalse();
+    });
+  });
+
+  describe('a login that is refused in the middle of a session', () => {
+    it('ends it, once', () => {
+      login();
+      service.loginRejected(service.life);
+      service.loginRejected(service.life);
+      expect(logout).toHaveBeenCalledTimes(1);
+    });
+
+    it('tries again at the next one when logging out fails', () => {
+      login();
+      logout.and.returnValue(throwError(() => new Error('No browser')));
+      service.loginRejected(service.life);
+      service.loginRejected(service.life);
+      expect(logout).toHaveBeenCalledTimes(2);
+    });
+
+    it('leaves it to the login when one is on its way again', () => {
+      login();
+      void service.getRealmWalkerUser();
+      service.loginRejected(service.life);
+      expect(logout).not.toHaveBeenCalled();
+      requests[1].error({status: 401});
+      expect(logout).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves a new session and a login on its way alone', () => {
+      login();
+      const life = service.life;
+      service.nullifyActiveUser();
+      void service.getRealmWalkerUser();
+      service.loginRejected(service.life);
+      respond(1, user(50));
+      service.loginRejected(life);
+      expect(logout).not.toHaveBeenCalled();
+      service.loginRejected(service.life);
+      expect(logout).toHaveBeenCalledTimes(1);
     });
   });
 

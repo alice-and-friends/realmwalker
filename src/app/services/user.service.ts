@@ -49,6 +49,7 @@ export class UserService {
   private lastRequest = 0;
   private lastAppliedRequest = 0;
   private lastLogin = 0; // The last of them that was for logging in
+  private loggingOut = false;
   private refreshing = false;
   private refreshAgain = false;
   private localChanges = 0; // Parts of activeUser updated from other responses
@@ -79,6 +80,7 @@ export class UserService {
     this.refreshAgain = false;
     this.life++;
     this.loggedIn = false;
+    this.loggingOut = false;
     this.loggingIn = false;
     this.loginFailed = false;
   }
@@ -100,10 +102,14 @@ export class UserService {
 
   logoutAndRedirect() {
     console.log('logoutAndRedirect called...')
+    const failed = (error: any) => {
+      console.error('Log out failed', error)
+      this.loggingOut = false; // The next refused request tries again
+    };
 
     if (this.platform === 'web') {
       console.log('web logout')
-      this.auth.logout({ logoutParams: { returnTo: document.location.origin } })
+      this.auth.logout({ logoutParams: { returnTo: document.location.origin } }).subscribe({ error: failed })
     }
     else {
       console.log('native logout')
@@ -122,7 +128,8 @@ export class UserService {
           next: () => {
             this.nullifyActiveUser()
             void this.router.navigate(['/'])
-          }
+          },
+          error: failed,
         });
     }
   }
@@ -188,6 +195,14 @@ export class UserService {
     if (this.battle && this.battle.id !== id) return; // In another one
     this.battle = null;
     this.localChanges++;
+  }
+
+  // In the middle of a session. Only a new login helps. Nothing is lost: what the server refused hasn't happened, and
+  // logging in opens an unfinished battle again. life: as it was when the refused request was made.
+  loginRejected(life: number) {
+    if (!this.loggedIn || this.loggingIn || this.loggingOut || life !== this.life) return; // While logging in, that request decides
+    this.loggingOut = true; // Several requests can be refused together
+    this.logoutAndRedirect();
   }
 
   retryLogin() {
@@ -300,7 +315,7 @@ export class UserService {
 }
 
 // Only a new login can help
-function isLoginRejected(error: any): boolean {
+export function isLoginRejected(error: any): boolean {
   return error?.status === 401 || LOGIN_LOST.includes(error?.error);
 }
 
