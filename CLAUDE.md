@@ -116,15 +116,8 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - `features/callback/` is an empty component, and web login redirects to the site origin, not to it.
   - Old attempts live on the branches `login2`, `login4` and `main_login`.
   - Server-side notes are in `realmwalker-api/CLAUDE.md` under Future work.
-- **Overhaul the Mapbox integration** (Alice, 2026-12-13). Goals:
-  - Load only one Mapbox GL version.
-  - Show the player's position on the map in desktop browsers too.
-
-  Known so far:
-  - Three Mapbox versions are loaded at once: `src/index.html` pulls `mapbox-gl-js` **v1.0.0** JS and CSS plus **v2.3.1** CSS from the CDN, while the code imports the npm package `mapbox-gl` **^2.15**.
-  - All markers are rebuilt from `GET /v1/home`. In development `mapRefreshRate` is 0, so the map only refreshes when it comes to the front and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
-  - Two GPS sources run side by side: `LocationService` (Capacitor, sent to the server in the `Geolocation` header) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree. In desktop Chrome no player dot was visible at all.
-  - The custom Studio style logs `Source layer "hillshade" does not exist on source "composite"`.
-  - `minZoom` 10 and start zoom 15.5 show much less than the 10 km the server sends.
-  - `map.service.ts` imports `mapbox-gl` as CommonJS, which Angular warns about on every build.
+- **Finish the Mapbox overhaul** (Alice, 2026-12-13). Most of it is built: see the table in [docs/mapbox.md](docs/mapbox.md). Left:
+  - The refresh policy. Production reloads the map every 6 seconds, and nothing refreshes when the player moves.
+  - The zoom levels: `minZoom` 10 and start zoom 15.5 in development show much less than the 10 km the server sends.
+  - The custom Studio style logged `Source layer "hillshade" does not exist on source "composite"` (seen 2026-12-13, not checked since). It has to be fixed in Mapbox Studio.
 - **Design the first-session experience and onboarding** (Alice, 2026-12-13). For example, a new level 1 player can spawn next to a level 14 monster. How to handle that is open: Alice hasn't decided whether difficulty warnings are wanted.
