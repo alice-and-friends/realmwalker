@@ -74,6 +74,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 | `models/` | Plain classes built from API JSON (`new Dungeon(data, timeDifference)`). The API sends camelCase thanks to `olive_branch` on the server |
 | `pages/main-menu/` | Start screen, login and location permission setup |
 | `pages/home/` | The map screen and all modals: character/inventory, journal, events, construction, and one modal per location type under `location-modal/` |
+| `components/ending/` | The full-screen look of a battle's ending, and the death dialog |
 | `pages/battle/` | Full-screen turn-based battle, route `/battle/:id`. `BattleStory` holds the logic |
 | `pages/compendium/` | Monsters, items, weapons, equipment, loot, portraits reference pages |
 | `pages/settings/`, `pages/credits/` | Settings drawer, credits |

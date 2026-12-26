@@ -73,6 +73,7 @@ ion-icon {
 // For screen readers only
 .announcement {
   position: absolute;
+  top: 0; // Below the rest it would make the screen scroll
   width: 1px;
   height: 1px;
   overflow: hidden;

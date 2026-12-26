@@ -15,6 +15,8 @@ import {PlayerStatus} from "./player-status/player-status.component";
 
 // Until this long after a battle, the player's HP and conditions of now still belong on its ending
 export const RECENT_MS = 5 * 60 * 1_000;
+// How long a defeat waits for the server, and so for the death dialog, before it offers the way to the map
+export const DEATH_ANSWER_MS = 5_000;
 
 @Component({
   selector: 'app-battle',
@@ -92,9 +94,9 @@ export class BattlePage implements OnDestroy {
     }
   }
 
-  // Not for a dead player, who has the death dialog. Without an answer about that, the map shows the dialog later.
+  // Not for a dead player, who gets the death dialog. Without an answer about that, the map shows the dialog later.
   get canGoOn(): boolean {
-    return this.endingKind !== 'died' || this.player === 'unknown' || this.player === 'dead' && !this.userService.activeUser?.dead;
+    return this.endingKind !== 'died' || this.player === 'unknown';
   }
 
   async openLog() {
@@ -130,6 +132,10 @@ export class BattlePage implements OnDestroy {
   // The death dialog waits while the story tells how the player died
   private onEnded() {
     if (!this.following) this.followPlayer();
+    const timer = setTimeout(() => {
+      if (this.player === 'asking') this.player = 'unknown'; // An answer can still come
+    }, DEATH_ANSWER_MS);
+    this.following!.add(() => clearTimeout(timer));
     this.updateEnding();
     this.allowDeathDialog();
   }

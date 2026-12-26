@@ -39,10 +39,10 @@ Needs the battle API, which isn't merged yet (2026-12-25). See [combat.md](comba
 
 - The monster is at the top with its level, HP and conditions, and you are at the bottom with yours. Below are your moves, each with a line about what it does. One tap plays a move.
 - What happens is then told line by line. Each line stays for 3 seconds. Tap to skip ahead.
-- **Dying**, in a battle or of poison on the map, opens a dialog with what it cost you: xp, perhaps a level, and items. **Ok** brings you back to the map with full HP and without harmful conditions. Needs the API branch `wip/death-respawn`.
+- **Dying**, in a battle or of poison afterwards, opens a full screen with what it cost you: xp, perhaps a level, and items. **Respawn** brings you back to the map with full HP and without harmful conditions. Needs the API branch `wip/death-respawn`.
 - **Log** shows every turn so far, and stops the story while it's open. **Flee** ends the battle. Both are at the top.
 - Without a connection the screen says "No answer from the server". **Try again** never plays a turn twice.
-- When it's over: "You won.", "You were defeated." or "You got away.", and **Back to the map**. There's no loot or XP summary yet.
+- When it's over, a victory or escape shows your HP and conditions, which go on in real time: poison can still kill you there. **Journey onwards** leads to the map. The xp gained and a warning before a condition kills you need fields the API doesn't send yet. There's no loot yet.
 
 ## Other screens
 

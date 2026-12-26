@@ -15,7 +15,7 @@ import {EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story"
 import {battleData, bleeding, death, poison, turnData} from "./battle-test-data";
 import {PlayerStatusComponent} from "./player-status/player-status.component";
 import {XpGainedComponent} from "./xp-gained/xp-gained.component";
-import {BattlePage, RECENT_MS} from './battle.page';
+import {BattlePage, DEATH_ANSWER_MS, RECENT_MS} from './battle.page';
 
 describe('BattlePage', () => {
   let fixture: ComponentFixture<BattlePage>;
@@ -358,6 +358,19 @@ describe('BattlePage', () => {
       fixture.detectChanges();
       expect(text('app-ending .text')).toBe('You are dead.');
       expect(button('Journey onwards')).toBeDefined();
+      page.ngOnDestroy();
+    }));
+
+    it('has a way out of a defeat when the answer takes long, and still takes it', fakeAsync(() => {
+      playLast({endReason: 'lost', death});
+      tick(EVENT_MS + DEATH_ANSWER_MS - 1);
+      fixture.detectChanges();
+      expect(button('Journey onwards')).toBeUndefined();
+      tick(1);
+      fixture.detectChanges();
+      expect(button('Journey onwards')).toBeDefined();
+      receive({dead: true});
+      expect(button('Journey onwards')).toBeUndefined();
       page.ngOnDestroy();
     }));
 
