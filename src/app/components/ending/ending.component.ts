@@ -42,6 +42,9 @@ const ENDINGS: Record<EndingKind, EndingText> = {
 export class EndingComponent {
   @Input() kind: EndingKind = 'over';
   @Input() opponentIcon: string | undefined; // For a battle that goes on. Same place on every such screen.
+  // Of the picture. Small also leaves out the quote, and gives the content below all the height that is left, so a list
+  // in it can scroll by itself.
+  @Input() size: 'large' | 'medium' | 'small' = 'large';
   @ViewChild('heading') private heading?: ElementRef<HTMLElement>;
 
   get ending(): EndingText {

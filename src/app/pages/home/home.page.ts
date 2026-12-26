@@ -328,6 +328,8 @@ export class HomePage implements OnInit, OnDestroy {
 
     if (location.type === LocationType.Dungeon) {
       modalOpts = { ...modalOpts, breakpoints: [0, 0.60, 0.85], initialBreakpoint: 0.60, handleBehavior: 'none' };
+      // The finds scroll above the button, however far the window is open
+      if (location.status === LocationStatus.Defeated) modalOpts.expandToScroll = false;
     }
 
     if (location.type === LocationType.LeyLine) {

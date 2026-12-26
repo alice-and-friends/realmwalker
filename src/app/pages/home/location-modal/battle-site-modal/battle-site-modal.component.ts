@@ -15,6 +15,15 @@ export class BattleSiteModalComponent extends AbstractLocationModalComponent imp
   override locationObject!: Dungeon
   loot?: LootContainer
 
+  // "46 hours". Null when the API is older.
+  get goneIn(): string | null {
+    const goneAt = this.locationObject?.goneAt;
+    if (!goneAt) return null;
+    const minutes = Math.floor((goneAt.getTime() - Date.now()) / 60_000);
+    if (minutes < 1) return 'less than a minute';
+    return minutes < 60 ? count(minutes, 'minute') : count(Math.floor(minutes / 60), 'hour');
+  }
+
   async loadData() {
     this.loading = true;
     this.api.getDungeon(this.locationId).subscribe({
@@ -42,4 +51,8 @@ export class BattleSiteModalComponent extends AbstractLocationModalComponent imp
       },
     })
   }
+}
+
+function count(number: number, unit: string): string {
+  return `${number} ${unit}${number === 1 ? '' : 's'}`;
 }

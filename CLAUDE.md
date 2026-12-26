@@ -78,7 +78,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 | `pages/battle/` | Full-screen turn-based battle, route `/battle/:id`. `BattleStory` holds the logic |
 | `pages/compendium/` | Monsters, items, weapons, equipment, loot, portraits reference pages |
 | `pages/settings/`, `pages/credits/` | Settings drawer, credits |
-| `components/` | `map-marker` (icon per location), `item-icon`, `modal-header`, `events-toolbar` |
+| `components/` | `map-marker` (icon per location), `item-icon`, `item-list` (rows of items found), `modal-header`, `events-toolbar` |
 | `features/callback/` | Auth0 redirect callback |
 
 ## Conventions

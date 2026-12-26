@@ -335,6 +335,17 @@ button {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-height: 0;
+}
+
+.nothing {
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+}
+
+app-player-status + button {
+  margin-top: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

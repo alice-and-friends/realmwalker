@@ -14,9 +14,11 @@ import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.compo
 import {BattleStatsComponent} from "./battle-stats/battle-stats.component";
 import {EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story";
 import {battleData, bleeding, death, poison, turnData} from "./battle-test-data";
+import {ItemListModule} from "../../components/item-list/item-list.module";
 import {PlayerStatusComponent} from "../../components/ending/player-status/player-status.component";
+import {BattleLootComponent} from "./battle-loot/battle-loot.component";
 import {XpGainedComponent} from "./xp-gained/xp-gained.component";
-import {BattlePage, DEATH_ANSWER_MS, RECENT_MS} from './battle.page';
+import {BattlePage, DEATH_ANSWER_MS, RECENT_MS, ROWS_WITH_QUOTE} from './battle.page';
 
 describe('BattlePage', () => {
   let fixture: ComponentFixture<BattlePage>;
@@ -53,8 +55,8 @@ describe('BattlePage', () => {
     release = jasmine.createSpy();
     deathService = jasmine.createSpyObj('DeathService', {hold: release});
     TestBed.configureTestingModule({
-      imports: [EndingModule],
-      declarations: [BattlePage, BattleStatsComponent, XpGainedComponent],
+      imports: [EndingModule, ItemListModule],
+      declarations: [BattlePage, BattleStatsComponent, BattleLootComponent, XpGainedComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         {provide: ApiService, useValue: api},
@@ -247,7 +249,7 @@ describe('BattlePage', () => {
         dead: false,
         hp: {current: 41, max: 100, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
         conditions: [],
-        xpLevelReport: {level: 4, nextLevelProgress: 60},
+        preferences: {},
         ...user,
       };
       userService.activeUserReceivedAt = userService.hpAnchoredAt = Date.now();
@@ -272,10 +274,10 @@ describe('BattlePage', () => {
       expect(document.activeElement?.textContent).toBe('Victory!');
       expect(element().querySelector('.battle')).toBeNull();
       expect(text('.quote-box')).toBe('With valor and determination, you have conquered the beast.');
-      expect(text('app-xp-gained')).toBe('You gained 120 xpLevel 4');
-      expect(element().querySelector<HTMLElement>('app-xp-gained .fill')!.style.width).toBe('60%');
+      expect(text('app-xp-gained')).toBe('You gained 120 xp');
+      expect(element().textContent).not.toContain('oot'); // The server says nothing about it
       expect(text('app-player-status .hp')).toBe('41 / 100');
-      expect(outcome()).toEqual(['app-xp-gained', 'app-player-status']);
+      expect(outcome()).toEqual(['app-xp-gained']);
       expect(hpRefresh.start).toHaveBeenCalledTimes(1);
       expect(userService.refresh).toHaveBeenCalledTimes(1);
       page.ngOnDestroy();
@@ -310,16 +312,64 @@ describe('BattlePage', () => {
       fixture.destroy();
     }));
 
-    it('puts conditions before the xp, and leaves them there', fakeAsync(() => {
-      playLast({endReason: 'won', rewards});
-      receive({conditions: [poisoned]});
-      toTheEnd();
-      expect(outcome()).toEqual(['app-player-status', 'app-xp-gained']);
-      receive();
-      expect(outcome()).toEqual(['app-player-status', 'app-xp-gained']);
-      page.ngOnDestroy();
-      fixture.destroy();
-    }));
+    describe('with loot', () => {
+      const tail = {name: 'Snake Skin', icon: 'snake-skin', type: 'creature_product', rarity: 'common', bonuses: []};
+      const loot = (count: number, gold = 24) => ({...rewards, loot: {empty: !count && !gold, gold, items: Array(count).fill(tail)}});
+      const rows = () => all('app-item-list ion-row').length;
+      const compact = () => !!element().querySelector('app-ending .small');
+
+      function win(battleRewards: object, user: object = {}) {
+        playLast({endReason: 'won', rewards: battleRewards});
+        receive(user);
+        toTheEnd();
+      }
+
+      it('shows it after the xp, with HP and the way to the map below', fakeAsync(() => {
+        win(loot(2));
+        expect(outcome()).toEqual(['app-xp-gained', 'app-battle-loot']);
+        expect(text('app-battle-loot h2')).toBe('Loot from the fire snake');
+        expect(rows()).toBe(3);
+        expect(element().querySelector('.quote-box')).not.toBeNull();
+        expect(all('.footer > *').map(({tagName}) => tagName)).toEqual(['APP-PLAYER-STATUS', 'BUTTON']);
+        page.ngOnDestroy();
+        fixture.destroy();
+      }));
+
+      it('makes room for a long list', fakeAsync(() => {
+        win(loot(ROWS_WITH_QUOTE));
+        expect(compact()).toBeTrue();
+        expect(text('app-battle-loot .heading')).toContain('4 items');
+        expect(element().querySelector('.quote-box')).toBeNull();
+        page.ngOnDestroy();
+        fixture.destroy();
+      }));
+
+      it('makes room for a condition, also once it is over', fakeAsync(() => {
+        win(loot(1), {conditions: [poisoned]});
+        expect(compact()).toBeTrue();
+        receive();
+        expect(compact()).toBeTrue();
+        page.ngOnDestroy();
+        fixture.destroy();
+      }));
+
+      it('says so when there was none', fakeAsync(() => {
+        win(loot(0, 0), {conditions: [poisoned]});
+        expect(text('.outcome')).toContain('The fire snake carried nothing of value.');
+        expect(rows()).toBe(0);
+        expect(compact()).toBeFalse();
+        page.ngOnDestroy();
+        fixture.destroy();
+      }));
+
+      it('shows it again for an old battle, and without its monster', fakeAsync(() => {
+        open({status: 'completed', endReason: 'won', rewards: loot(1), opponent: null, endedAt: new Date(0).toISOString()});
+        expect(text('app-battle-loot h2')).toBe('Loot from the monster');
+        expect(rows()).toBe(2);
+        page.ngOnDestroy();
+        fixture.destroy();
+      }));
+    });
 
     it('uses nothing of today for an old battle', fakeAsync(() => {
       open({status: 'completed', endReason: 'won', rewards, endedAt: new Date(Date.now() - RECENT_MS).toISOString()});
@@ -333,7 +383,7 @@ describe('BattlePage', () => {
 
     it('shows HP and conditions of a battle that ended moments ago', fakeAsync(() => {
       open({status: 'completed', endReason: 'fled', endedAt: new Date(Date.now() - 5_000).toISOString()});
-      expect(outcome()).toEqual([]);
+      expect(element().querySelector('app-player-status')).toBeNull();
       receive({conditions: [poisoned]});
       expect(text('app-player-status li')).toBe('Poisoned28 s');
       page.ngOnDestroy();

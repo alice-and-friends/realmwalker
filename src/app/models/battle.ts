@@ -1,4 +1,5 @@
 import {BattleParticipant} from "./battle-participant";
+import {LootContainer} from "./loot-container";
 import {FLEE, PlayerAction} from "./player-action";
 import {Death} from "./user";
 
@@ -19,6 +20,7 @@ export interface BattleRewards {
   xpGained: number
   levelBefore: number
   levelAfter: number
+  loot?: LootContainer // Missing if the player did no damage, and when the API is older
 }
 
 export class Battle {
@@ -45,6 +47,7 @@ export class Battle {
     this.log = data.log || []
     this.death = data.death ?? null
     this.rewards = data.rewards ?? null
+    if (this.rewards?.loot) this.rewards = {...this.rewards, loot: new LootContainer(this.rewards.loot)}
     this.endedAt = data.endedAt ?? null
   }
 

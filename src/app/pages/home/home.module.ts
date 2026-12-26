@@ -15,7 +15,7 @@ import {MapMarkerComponent} from "../../components/map-marker/map-marker.compone
 import {CountdownPipe} from "../../countdown.pipe";
 import {RunestoneModalComponent} from "./location-modal/runestone-modal/runestone-modal.component";
 import {HpBarComponent} from "../../components/hp-bar/hp-bar.component";
-import {ItemIconComponent} from "../../components/item-icon/item-icon.component";
+import {ItemListModule} from "../../components/item-list/item-list.module";
 import {LeyLineModalComponent} from "./location-modal/ley-line-modal/ley-line-modal.component";
 import {JournalModalComponent} from "./journal-modal/journal-modal.component";
 import {EventsToolbarComponent} from "../../components/events-toolbar/events-toolbar.component";
@@ -32,6 +32,7 @@ import {BattleStripComponent} from "./battle-strip/battle-strip.component";
         IonicModule,
         HomePageRoutingModule,
         DirectivesModule,
+        ItemListModule,
     ],
     exports: [
         ModalHeaderComponent
@@ -50,7 +51,6 @@ import {BattleStripComponent} from "./battle-strip/battle-strip.component";
         MapMarkerComponent,
         CountdownPipe,
         HpBarComponent,
-        ItemIconComponent,
         EventsToolbarComponent,
         EventModalComponent,
         RenewableModalComponent,

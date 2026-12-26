@@ -1,6 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 import {BattleRewards} from "../../../models/battle";
-import {User} from "../../../models/user";
 
 // The xp of a won battle
 @Component({
@@ -12,7 +11,6 @@ import {User} from "../../../models/user";
 })
 export class XpGainedComponent {
   @Input() rewards!: BattleRewards;
-  @Input() report: User['xpLevelReport'] | undefined; // For the bar. Of now, so not for an old battle.
   @Input() detailed = true; // False for an old battle: only the xp
 
   get levelUp(): boolean {

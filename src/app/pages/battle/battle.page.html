@@ -73,24 +73,29 @@
   (over)="onAbandoned($event)">
 </app-abandon-battle>
 
-<app-ending *ngIf="endingKind as kind" [kind]="kind">
+<app-ending *ngIf="endingKind as kind" [kind]="kind" [size]="endingSize">
   <app-death-losses *ngIf="kind === 'died' || kind === 'lost'" [death]="story.battle?.death"></app-death-losses>
 
-  <div *ngIf="kind === 'won' || kind === 'fled'" class="outcome">
-    <ng-container *ngIf="!statusFirst" [ngTemplateOutlet]="xp"></ng-container>
-    <app-player-status *ngIf="status" [status]="status"></app-player-status>
-    <ng-container *ngIf="statusFirst" [ngTemplateOutlet]="xp"></ng-container>
-    <ng-template #xp>
-      <app-xp-gained
-        *ngIf="story.battle?.rewards as rewards"
-        [rewards]="rewards"
-        [report]="xpReport"
-        [detailed]="story.endedHere">
-      </app-xp-gained>
-    </ng-template>
+  <ng-container *ngIf="kind === 'fled'" [ngTemplateOutlet]="hp"></ng-container>
+
+  <div *ngIf="kind === 'won' && story.battle?.rewards as rewards" class="outcome">
+    <p *ngIf="rewards.loot?.empty" class="nothing">The {{monsterName}} carried nothing of value.</p>
+    <app-xp-gained [class.start]="rewards.loot && !rewards.loot.empty" [rewards]="rewards" [detailed]="story.endedHere"></app-xp-gained>
+    <app-battle-loot
+      *ngIf="rewards.loot && !rewards.loot.empty"
+      [loot]="rewards.loot"
+      [from]="monsterName"
+      [compact]="endingSize === 'small'">
+    </app-battle-loot>
   </div>
 
   <ng-container ngProjectAs="[footer]">
+    <!-- Here it stays in sight when the loot has to scroll -->
+    <ng-container *ngIf="kind === 'won'" [ngTemplateOutlet]="hp"></ng-container>
     <button *ngIf="canGoOn" type="button" (click)="goToMap()">Journey onwards</button>
   </ng-container>
 </app-ending>
+
+<ng-template #hp>
+  <app-player-status *ngIf="status" [status]="status"></app-player-status>
+</ng-template>

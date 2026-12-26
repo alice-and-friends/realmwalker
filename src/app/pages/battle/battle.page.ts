@@ -6,7 +6,7 @@ import {EndingComponent, EndingKind} from "../../components/ending/ending.compon
 import {Battle} from "../../models/battle";
 import {BattleParticipant} from "../../models/battle-participant";
 import {PlayerAction} from "../../models/player-action";
-import {ActiveBattle, User} from "../../models/user";
+import {ActiveBattle} from "../../models/user";
 import {AbandonedBattle} from "../../services/api.service";
 import {PlayerStatus} from "../../components/ending/player-status/player-status.component";
 import {DeathService} from "../../services/death.service";
@@ -20,6 +20,8 @@ import {BattleStory} from "./battle-story";
 export const RECENT_MS = 5 * 60 * 1_000;
 // How long a defeat waits for the server, and so for the death dialog, before it offers the way to the map
 export const DEATH_ANSWER_MS = 5_000;
+// With more rows of loot than this the quote makes way
+export const ROWS_WITH_QUOTE = 4;
 
 @Component({
   selector: 'app-battle',
@@ -37,8 +39,7 @@ export class BattlePage implements OnDestroy {
 
   // For the ending
   status: PlayerStatus | undefined;
-  statusFirst = false; // With a condition it comes before the xp, and stays there once the condition is over
-  xpReport: User['xpLevelReport'] | undefined;
+  private hadCondition = false; // Stays true once the condition is over, so nothing jumps
   // What the server says about the player since the battle ended. Stays dead: respawning leaves this page.
   private player: 'asking' | 'alive' | 'dead' | 'unknown' = 'asking';
   private following: Subscription | undefined;
@@ -151,6 +152,18 @@ export class BattlePage implements OnDestroy {
     return this.player === 'dead' && !!diedAt && diedAt === this.userService.activeUser?.death?.diedAt;
   }
 
+  // Makes room for the loot: with a condition, whose warning needs it too, or with much of it
+  get endingSize(): EndingComponent['size'] {
+    const loot = this.endingKind === 'won' ? this.story.battle?.rewards?.loot : undefined;
+    if (!loot) return 'large';
+    if (loot.empty) return 'medium';
+    return this.hadCondition || loot.items.length + (loot.gold ? 1 : 0) > ROWS_WITH_QUOTE ? 'small' : 'medium';
+  }
+
+  get monsterName(): string {
+    return this.story.battle?.opponent?.name.toLowerCase() ?? 'monster';
+  }
+
   // Not for a dead player, who gets the death dialog. Without an answer about that, the map shows the dialog later.
   get canGoOn(): boolean {
     return this.endingKind !== 'died' || this.player === 'unknown';
@@ -223,7 +236,7 @@ export class BattlePage implements OnDestroy {
   private followPlayer() {
     this.stopFollowing();
     this.player = this.userService.activeUser?.dead ? 'dead' : 'asking';
-    this.statusFirst = false;
+    this.hadCondition = false;
     this.following = this.userService.userUpdates$.subscribe(update => {
       if (update === 'received' && this.player !== 'dead') {
         this.player = this.userService.activeUser?.dead ? 'dead' : 'alive';
@@ -246,7 +259,6 @@ export class BattlePage implements OnDestroy {
     if (state !== 'ended' || !battle) return;
 
     const user = this.player === 'alive' || this.player === 'dead' ? this.userService.activeUser : undefined;
-    this.xpReport = endedHere && user?.xpLevelReport.level === battle.rewards?.levelAfter ? user?.xpLevelReport : undefined;
     if (user?.hp && (endedHere || isRecent(battle.endedAt))) {
       this.status = {
         hp: user.hp,
@@ -257,7 +269,7 @@ export class BattlePage implements OnDestroy {
     } else {
       this.status = endedHere ? statusAtTheEnd(battle.player) : undefined;
     }
-    this.statusFirst ||= !!this.status?.conditions.length;
+    this.hadCondition ||= !!this.status?.conditions.length;
   }
 
   private allowDeathDialog() {

@@ -16,14 +16,13 @@ describe('XpGainedComponent', () => {
     return fixture.nativeElement.textContent.replace(/\s+/g, ' ').trim();
   }
 
-  it('shows the xp and the level', () => {
-    expect(show(1_200, 4)).toBe('You gained 1,200 xpLevel 4');
-    expect(show(1_200, 5)).toBe('You advanced to level 5.You gained 1,200 xpLevel 5');
-    expect(fixture.nativeElement.querySelector('[role=progressbar]')).toBeNull(); // No report
+  it('shows the xp and a new level', () => {
+    expect(show(1_200, 4)).toBe('You gained 1,200 xp');
+    expect(show(1_200, 5)).toBe('You gained 1,200 xpYou reached level 5');
   });
 
   it('leaves out xp that wasn\'t gained', () => {
-    expect(show(0, 4)).toBe('Level 4');
+    expect(show(0, 4)).toBe('');
   });
 
   it('shows only the xp for an old battle', () => {

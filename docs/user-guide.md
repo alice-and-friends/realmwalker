@@ -30,7 +30,7 @@ What a player sees, from a click-through in desktop Chrome on 2026-12-13 (API on
 | Runestone | Lore text | **Add to Journal** (counts towards "discovered x/31 runestones") |
 | Renewable | Items growing there | **Take all** |
 | NPC (shop, castle) | Trade offers | **Buy** and **sell** one item at a time, for gold |
-| Battle site | Remains of a fight | **Search** when searchable (dead players' gear can end up in a dungeon's inventory). If the site has disappeared meanwhile, a message says so |
+| Battle site | Remains of a fight | **Search the area**, once. The finds go straight into your inventory, and can include what a dead player lost there. The window says how long the site stays. If the site has disappeared meanwhile, a message says so |
 | Base | Your storage | Move items between inventory and storage |
 
 ## Battle (`/battle/:id`)
@@ -43,7 +43,7 @@ Needs the battle API, which isn't merged yet (2026-12-25). See [combat.md](comba
 - **Log** shows every turn so far, and stops the story while it's open. **Flee** ends the battle. Both are at the top.
 - Without a connection the screen says "No answer from the server". **Try again** never plays a turn twice. **Abandon battle** gets you out of a broken one.
 - **Opening or reloading the game during a battle** first asks whether to **Continue** or **Abandon battle**. Abandoning counts as fleeing. If a battle is stuck without saying so, close and reopen the game.
-- When it's over, a victory or escape shows your HP and conditions, which go on in real time: poison can still kill you there. **Journey onwards** leads to the map. The xp gained and a warning before a condition kills you need fields the API doesn't send yet. There's no loot yet.
+- When it's over, a victory or escape shows your HP and conditions, which go on in real time: poison can still kill you there. **Journey onwards** leads to the map. After a victory you also see the xp you gained and the loot, which is in your inventory already.
 
 ## Other screens
 

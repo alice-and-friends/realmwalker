@@ -25,6 +25,7 @@ Flow:
 |---|---|
 | `battle-story.ts` | `BattleStory`: the states (loading, choosing, waiting, failed, telling, ended), all timers and requests. One per page, no DOM |
 | `battle.page.*` | The scene and the move area. Opens and closes the story when the page is entered and left |
+| `battle-loot/` | The loot of a win |
 | `player-status/`, `xp-gained/` | HP, conditions and the death warning, and the xp, on the ending |
 | `battle-stats/` | Name, level, HP bar and conditions of one fighter |
 | `battle-log-modal/` | The full-screen log |
@@ -44,10 +45,12 @@ Alice picked 5A (victory), 5C (victory with conditions), 5D (defeat) and 5E (esc
 
 - **HP and conditions go on in real time after a battle.** `BattlePage` asks for the user as soon as the server has decided the battle, while the last turn is still being told, and then uses `HpRefreshService` until it's left. Dying on the ending opens the death dialog.
 - **The warning** that a condition will kill the player comes from `hp.diesInSeconds`. The client doesn't know the damage of a condition, so without that field there is no warning, only the condition.
-- **Condition first:** with a condition, HP comes before the xp, and stays there once the condition is over.
-- **Old battles:** the API sends the HP and conditions of today for a finished battle. They are only shown if the player saw the battle end here, or if `endedAt` is less than 5 minutes ago. The level and xp bar are only shown in the first case.
+- **Loot** (Alice picked 9A, 9B and 9E on 2026-12-26) comes with the battle, in `rewards.loot`. The server has already put it into the inventory, so there is nothing to collect, and one tap leads to the map. The key is missing if the player did no damage, and with an older API. Then the screen says nothing about loot. It is shown again for an old battle.
+- **The order of a win:** xp and a new level, then the loot, then HP and conditions beside the button, where they never scroll away. With a condition, or more than `ROWS_WITH_QUOTE` rows of loot, the quote goes, the banner shrinks, and only the list scrolls. In a window lower than 560px everything above HP scrolls together.
+- **Rows of items** are `ItemListComponent` (`components/item-list/`), also used by the mine or forest window and the battle site.
+- **Old battles:** the API sends the HP and conditions of today for a finished battle. They are only shown if the player saw the battle end here, or if `endedAt` is less than 5 minutes ago. A new level is only mentioned in the first case.
 - **An old defeat** of a player who has respawned says "You were defeated." and what it cost. A new one looks like the death dialog, which then fades in over it. If the server doesn't answer within 5 s, **Journey onwards** appears, and the map shows the dialog later.
-- **Not there on purpose:** loot, antidotes, and the battle log, so the last turns can't be read again after the end.
+- **Not there on purpose:** antidotes, and the battle log, so the last turns can't be read again after the end.
 
 ## Death and respawning
 
@@ -83,9 +86,8 @@ Alice wants to keep how death worked before the combat rework: the penalties are
 
 Suggestions, not agreed work.
 
-1. **Loot after a won fight**, with a quick way to take it: the player may need to hurry to a cure (Alice, 2026-12-26).
-2. **Resume:** nothing sends the player back to an ongoing battle after a restart of the app, until they tap **Battle!** again.
-3. **The map after a win:** the map loads `GET /v1/home` again every time it comes to the front, and the marker of a dungeon that is now `defeated` becomes a battle site (`MapMarkerComponent.drawIcon()`). This needs the API to mark the dungeon as defeated when a battle is won. An `active` dungeon with 0 HP keeps its monster marker; "Battle!" is then refused (`opponent_down`), which closes the modal and reloads the map.
-4. **PvP:** needs polling or a push for the other player's turn.
-5. **Background variants:** Alice wants to try a few different ones later, maybe following the moon cycle, since some events depend on it (2026-12-25). The background is only CSS: `.scene`, `.mountains` and `.ground` in `battle.page.scss`. To settle first: the server's "Full moon" event is the 13th to the 15th of each calendar month (`Event::FULL_MOON`), not the real moon. A moon drawn from the real phase would often not match the event. The battle API sends no events, but `GET /v1/home` sends the active ones (`events.active`), including "Night time".
-6. **Bargaining after a death** that decides the losses and how the player respawns (Alice, 2026-12-26).
+1. **Resume:** nothing sends the player back to an ongoing battle after a restart of the app, until they tap **Battle!** again.
+2. **The map after a win:** the map loads `GET /v1/home` again every time it comes to the front, and the marker of a dungeon that is now `defeated` becomes a battle site (`MapMarkerComponent.drawIcon()`). This needs the API to mark the dungeon as defeated when a battle is won. An `active` dungeon with 0 HP keeps its monster marker; "Battle!" is then refused (`opponent_down`), which closes the modal and reloads the map.
+3. **PvP:** needs polling or a push for the other player's turn.
+4. **Background variants:** Alice wants to try a few different ones later, maybe following the moon cycle, since some events depend on it (2026-12-25). The background is only CSS: `.scene`, `.mountains` and `.ground` in `battle.page.scss`. To settle first: the server's "Full moon" event is the 13th to the 15th of each calendar month (`Event::FULL_MOON`), not the real moon. A moon drawn from the real phase would often not match the event. The battle API sends no events, but `GET /v1/home` sends the active ones (`events.active`), including "Night time".
+5. **Bargaining after a death** that decides the losses and how the player respawns (Alice, 2026-12-26).

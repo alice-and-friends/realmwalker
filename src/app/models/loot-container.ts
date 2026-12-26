@@ -1,21 +1,18 @@
-import {Item} from "./item";
-import {capitalize, determineArticle} from "../lib/util";
+import {Item, RarityGrade} from "./item";
 
+const RARITIES: string[] = Object.values(RarityGrade); // From always to legendary
+
+// What a won battle or a searched battle site gave. It is in the player's inventory already.
 export class LootContainer {
-  empty!: boolean;
+  empty: boolean;
   gold: number;
-  items: Item[];
+  items: Item[]; // The rarest first
 
   constructor(data: any) {
     this.empty = data.empty;
     this.gold = data.gold || 0;
-    this.items = data.items || [];
-  }
-
-  formattedLootList() {
-    let loot: string[] = []
-    for (let item of this.items!) loot.push(`${determineArticle(item.name)} ${item.name.toLowerCase()}`)
-    if (this.gold) loot.push(`${this.gold} gold coins`)
-    return capitalize(loot.join(', '))
+    this.items = [...(data.items || [])]
+      .sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity))
+      .map((item: any) => new Item(item));
   }
 }

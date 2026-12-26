@@ -7,6 +7,7 @@ export class Dungeon extends RealmLocation {
   public defeatedBy?: any[];
   public searchable!: boolean;
   public alreadySearched!: boolean;
+  public goneAt?: Date; // When a battle site leaves the map. Missing when the API is older.
   public _description?: string;
 
   constructor(data: any, timeDiff: number) {
@@ -15,6 +16,7 @@ export class Dungeon extends RealmLocation {
     this.defeatedBy = data.defeatedBy;
     this.searchable = data.searchable;
     this.alreadySearched = data.alreadySearched;
+    if (data.goneAt) this.goneAt = new Date(new Date(data.goneAt).getTime() + timeDiff);
 
     if(this.defeatedBy) {
       const names: string[] = this.defeatedBy.map((actor: any) => actor.name);

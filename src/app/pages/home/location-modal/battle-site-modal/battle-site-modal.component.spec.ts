@@ -3,6 +3,7 @@ import {TestBed} from "@angular/core/testing";
 import {HttpErrorResponse} from "@angular/common/http";
 import {of, Subject, throwError} from "rxjs";
 import {LootContainer} from "../../../../models/loot-container";
+import {ItemListModule} from "../../../../components/item-list/item-list.module";
 import {AnalyticsService} from "../../../../services/analytics.service";
 import {ApiService} from "../../../../services/api.service";
 import {ModalService} from "../../../../services/modal.service";
@@ -88,11 +89,12 @@ describe('BattleSiteModalComponent', () => {
   });
 
   describe('on screen', () => {
-    const BEFORE = 'You\'ve searched this area before';
+    const BEFORE = 'You have already searched this battle site.';
 
-    function show(alreadySearched = false) {
-      api.getDungeon = jasmine.createSpy().and.returnValue(of({searchable: !alreadySearched, alreadySearched}));
+    function show(alreadySearched = false, values: object = {}) {
+      api.getDungeon = jasmine.createSpy().and.returnValue(of({searchable: !alreadySearched, alreadySearched, ...values}));
       TestBed.configureTestingModule({
+        imports: [ItemListModule],
         declarations: [BattleSiteModalComponent],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
         providers: [
@@ -126,6 +128,39 @@ describe('BattleSiteModalComponent', () => {
         expect(text()).toContain('Journey onwards');
         TestBed.resetTestingModule();
       });
+    });
+
+    it('lists the finds, also what a dead player lost', () => {
+      const {text, search} = show();
+      const potion = {name: 'Health Potion', icon: 'health-potion', type: 'miscellaneous', rarity: null, bonuses: []};
+      const spear = {name: 'Spear', icon: 'spear', type: 'weapon', rarity: 'uncommon', twoHanded: true, bonuses: []};
+      api.searchDungeon.and.returnValue(found({empty: false, gold: 24, items: [potion, spear]}));
+      search();
+      expect(text().replace(/\s+/g, ' ')).toMatch(/You found ?24 gold coins ?Added to your gold ?Spear ?uncommon weapon, two-handed ?Health Potion ?miscellaneous/);
+    });
+
+    it('says that it is searching until the answer comes', () => {
+      const {text, search} = show();
+      expect(text()).toContain('You can search a battle site once.');
+      const answer = new Subject<any>();
+      api.searchDungeon.and.returnValue(answer);
+      search();
+      expect(text()).toContain('You search the area');
+      expect(text()).toContain('Searching');
+      expect(text()).not.toContain('once');
+      answer.error(new HttpErrorResponse({status: 500}));
+      expect(text()).toContain('Search the area');
+      expect(text()).toContain('You can search a battle site once.');
+    });
+
+    it('says how long the site stays, if the server tells', () => {
+      const HOUR = 3_600_000;
+      [[46.5 * HOUR, 'Gone in 46 hours'], [HOUR + 1_000, 'Gone in 1 hour'], [HOUR - 1_000, 'Gone in 59 minutes'], [-1, 'Gone in less than a minute']]
+        .forEach(([left, expected]) => {
+          expect(show(false, {goneAt: new Date(Date.now() + (left as number))}).text()).toContain(expected as string);
+          TestBed.resetTestingModule();
+        });
+      expect(show().text()).not.toContain('Gone in');
     });
 
     it('says that it was searched before when the player comes back', () => {
