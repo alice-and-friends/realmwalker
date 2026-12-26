@@ -18,7 +18,7 @@ export abstract class AbstractLocationModalComponent implements OnInit, OnDestro
   title!: string
   refreshMap!: Function
   user: User
-  private closed = false
+  protected closed = false
 
   constructor(
     public analytics: AnalyticsService,

@@ -76,6 +76,17 @@ describe('BattleSiteModalComponent', () => {
     expect(api.searchDungeon).toHaveBeenCalledTimes(1);
   });
 
+  it('loads nothing more once it is closed', () => {
+    const answer = new Subject();
+    void modal.loadData();
+    api.searchDungeon.and.returnValue(answer);
+    modal.searchDungeon();
+    modal.returnToMap();
+    api.getDungeon = jasmine.createSpy();
+    answer.error(new HttpErrorResponse({status: 403}));
+    expect(api.getDungeon).not.toHaveBeenCalled();
+  });
+
   describe('on screen', () => {
     const BEFORE = 'You\'ve searched this area before';
 
