@@ -90,10 +90,9 @@ export class CharacterModalComponent  implements OnInit {
     this.regroup()
   }
 
+  // Nothing moves until the server has made the change: equipping may first ask what comes off
   toggleEquipped(item: InventoryItem) {
     const desiredState = !item.equipped
-    item.equipped = desiredState; // Optimistic update
-    this.regroup()
     this.api.setEquipped(item.id, desiredState).subscribe(
       async (response: any) => {
         if (desiredState && !response.equipped && response.unequipItems.length) {
@@ -101,28 +100,17 @@ export class CharacterModalComponent  implements OnInit {
             response.unequipItems.map((a:any) => a['name']),
             () => {
               this.api.setEquipped(item.id, desiredState, true).subscribe(
-                async (response: any) => {
-                  this.setInventory(response.inventory)
-                },
-                error => {
-                  item.equipped = !desiredState; // Undo optimistic change
-                  this.regroup()
-                  console.error(error)
-                },
+                (response: any) => this.setInventory(response.inventory),
+                error => console.error(error),
               );
             },
-            () => {
-              item.equipped = !desiredState; // Undo optimistic change
-              this.regroup()
-            }
+            () => {}
           )
+        } else {
+          this.setInventory(response.inventory)
         }
       },
-      error => {
-        item.equipped = !desiredState; // Undo optimistic change
-        this.regroup()
-        console.error(error)
-      },
+      error => console.error(error),
     );
   }
 

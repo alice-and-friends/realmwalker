@@ -99,4 +99,45 @@ describe('CharacterModalComponent', () => {
     const icons = [...fixture.nativeElement.querySelectorAll('.totals ion-icon')] as any[];
     expect(icons.map(icon => icon.src)).toEqual(['/assets/icon/inventory/slot-sword.svg', '/assets/icon/inventory/slot-shield.svg']);
   });
+
+  describe('equipping', () => {
+    const worn = {id: 1, name: 'Broken Amulet', type: 'amulet', equipable: true, equipped: true};
+    const loose = {id: 2, name: 'Amulet of Life', type: 'amulet', equipable: true, equipped: false};
+    const inventory = (items: object[]) => ({id: '1', gold: 0, items});
+
+    function equip(answer: object) {
+      const api = jasmine.createSpyObj('ApiService', ['setEquipped']);
+      api.setEquipped.and.returnValue(of(answer));
+      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any);
+      component.setInventory(inventory([{...worn}, {...loose}]) as any);
+      const confirm = spyOn(component, 'confirmEquipmentChange').and.resolveTo();
+      component.toggleEquipped(component.groups.bag[0]);
+      return {component, api, confirm};
+    }
+
+    const names = (component: CharacterModalComponent) => component.groups.worn.map(i => i.name);
+
+    it('moves nothing while asking about what comes off, nor after Cancel', () => {
+      const {component, confirm} = equip({equipped: false, unequipItems: [worn], inventory: inventory([worn, loose])});
+      expect(names(component)).toEqual(['Broken Amulet']);
+      expect(component.groups.bag.map(i => i.equipped)).toEqual([false]);
+
+      confirm.calls.mostRecent().args[2]();
+      expect(names(component)).toEqual(['Broken Amulet']);
+    });
+
+    it('shows the new inventory after Okay', () => {
+      const {component, api, confirm} = equip({equipped: false, unequipItems: [worn], inventory: inventory([worn, loose])});
+      api.setEquipped.and.returnValue(of({inventory: inventory([{...worn, equipped: false}, {...loose, equipped: true}])}));
+      confirm.calls.mostRecent().args[1]();
+      expect(api.setEquipped).toHaveBeenCalledWith(2, true, true);
+      expect(names(component)).toEqual(['Amulet of Life']);
+    });
+
+    it("shows the server's inventory when nothing has to come off", () => {
+      const {component, confirm} = equip({equipped: true, unequipItems: [], inventory: inventory([worn, {...loose, equipped: true}])});
+      expect(confirm).not.toHaveBeenCalled();
+      expect(names(component)).toEqual(['Amulet of Life', 'Broken Amulet']);
+    });
+  });
 });
