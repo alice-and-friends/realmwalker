@@ -6,6 +6,7 @@ import {UserService} from "../../../services/user.service";
 import {User} from "../../../models/user";
 import {Inventory} from "../../../models/inventory";
 import {ModalService} from "../../../services/modal.service";
+import {NotificationService} from "../../../services/notification.service";
 import {groupItems, statLine, wornTotals} from "../../../models/equipment";
 import {map, Observable} from "rxjs";
 
@@ -24,7 +25,8 @@ export class CharacterModalComponent  implements OnInit {
     private modalService: ModalService,
     private alertController:AlertController,
     private api: ApiService,
-    public userService: UserService
+    public userService: UserService,
+    private notifications: NotificationService
   ) {}
 
   // Read live: a refresh replaces the object
@@ -96,25 +98,34 @@ export class CharacterModalComponent  implements OnInit {
 
   split(amount: number) {
     const {id} = this.splitting!
-    this.changeInventory(() => this.api.splitStack(id, amount))
+    this.changeInventory(() => this.api.splitStack(id, amount), () => this.reloadRefused())
     this.splitting = undefined
   }
 
   combine(other: InventoryItem) {
     const {id} = this.inspected!
-    this.changeInventory(() => this.api.combineStacks(id, other.id))
+    this.changeInventory(() => this.api.combineStacks(id, other.id), () => this.reloadRefused())
   }
 
   changing = false // The inventory, on the server
 
   // One at a time: each answer is the whole inventory, and a late older one would undo a newer
-  private changeInventory(change: () => Observable<Inventory>) {
+  private changeInventory(change: () => Observable<Inventory>, failed?: () => void) {
     if (this.changing) return
     this.changing = true
     change().subscribe({
       next: inventory => this.setInventory(inventory),
-      error: error => console.error(error),
+      error: error => {
+        console.error(error)
+        failed?.()
+      },
     }).add(() => this.changing = false)
+  }
+
+  // The stacks weren't what this screen showed
+  private reloadRefused() {
+    this.notifications.presentToast("That didn't work. Your bag has been reloaded.")
+    this.api.getInventory().subscribe(inventory => this.setInventory(inventory))
   }
 
   typeLabel(type: string): string {

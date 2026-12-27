@@ -2,17 +2,18 @@ import {CommonModule} from "@angular/common";
 import {NO_ERRORS_SCHEMA} from "@angular/core";
 import {TestBed} from "@angular/core/testing";
 import {IonicModule} from "@ionic/angular/lazy";
-import {EMPTY, of, Subject} from 'rxjs';
+import {EMPTY, of, Subject, throwError} from 'rxjs';
 import {ItemListModule} from "../../../components/item-list/item-list.module";
 import {ApiService} from "../../../services/api.service";
 import {ModalService} from "../../../services/modal.service";
+import {NotificationService} from "../../../services/notification.service";
 import {UserService} from "../../../services/user.service";
 import {CharacterModalComponent} from "./character-modal.component";
 
 describe('CharacterModalComponent', () => {
   it('refreshes the user when it opens, and shows the live one', () => {
     const userService: any = {activeUser: {name: 'before'}, refresh: jasmine.createSpy('refresh')};
-    const component = new CharacterModalComponent({} as any, {} as any, {getInventory: () => EMPTY} as any, userService);
+    const component = new CharacterModalComponent({} as any, {} as any, {getInventory: () => EMPTY} as any, userService, {} as any);
     component.ngOnInit();
     expect(userService.refresh).toHaveBeenCalledOnceWith({joinInFlight: true});
 
@@ -21,7 +22,7 @@ describe('CharacterModalComponent', () => {
   });
 
   it('groups the inventory and follows the inspected item through a new inventory', () => {
-    const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any);
+    const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any, {} as any);
     const sword = {id: 1, name: 'Shortsword', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
     const tail = {id: 2, name: 'Scorpion Tail', type: 'creature_product', equipable: false, equipped: false};
     component.setInventory({id: '1', gold: 5, items: [sword, tail] as any});
@@ -41,7 +42,7 @@ describe('CharacterModalComponent', () => {
     TestBed.configureTestingModule({
       imports: [CommonModule, IonicModule, ItemListModule], // Not forRoot: it makes the tags real elements in every later test
       declarations: [CharacterModalComponent],
-      providers: [{provide: UserService, useValue: userService}, {provide: ModalService, useValue: {}},
+      providers: [{provide: UserService, useValue: userService}, {provide: ModalService, useValue: {}}, {provide: NotificationService, useValue: {}},
         {provide: ApiService, useValue: {getInventory: () => of({id: '1', gold: 0, items: [sword]})}}],
       schemas: [NO_ERRORS_SCHEMA],
     });
@@ -59,7 +60,7 @@ describe('CharacterModalComponent', () => {
   });
 
   it('filters the bag by type, and shows all again when the last of that type leaves it', () => {
-    const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any);
+    const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any, {} as any);
     const bow = {id: 1, name: 'Bow', type: 'weapon', equipable: true, equipped: false};
     const tail = {id: 2, name: 'Scorpion Tail', type: 'creature_product', equipable: false, equipped: false};
     const helmet = {id: 3, name: 'Helmet', type: 'helmet', equipable: true, equipped: true};
@@ -76,7 +77,7 @@ describe('CharacterModalComponent', () => {
   });
 
   it('hands over the same lists until the inventory changes', () => {
-    const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any);
+    const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any, {} as any);
     component.setInventory({id: '1', gold: 0, items: [{id: 1, name: 'Bow', type: 'weapon', equipable: true, equipped: true}] as any});
     expect(component.groups).toBe(component.groups);
     expect(component.totals).toBe(component.totals);
@@ -90,7 +91,7 @@ describe('CharacterModalComponent', () => {
     TestBed.configureTestingModule({
       imports: [CommonModule, IonicModule, ItemListModule],
       declarations: [CharacterModalComponent],
-      providers: [{provide: UserService, useValue: userService}, {provide: ModalService, useValue: {}},
+      providers: [{provide: UserService, useValue: userService}, {provide: ModalService, useValue: {}}, {provide: NotificationService, useValue: {}},
         {provide: ApiService, useValue: {getInventory: () => of({id: '1', gold: 0, items: [sword]})}}],
       schemas: [NO_ERRORS_SCHEMA],
     });
@@ -108,7 +109,7 @@ describe('CharacterModalComponent', () => {
     function equip(answer: object) {
       const api = jasmine.createSpyObj('ApiService', ['setEquipped']);
       api.setEquipped.and.returnValue(of(answer));
-      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any);
+      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any, {} as any);
       component.setInventory(inventory([{...worn}, {...loose}]) as any);
       const confirm = spyOn(component, 'confirmEquipmentChange').and.resolveTo();
       component.toggleEquipped(component.groups.bag[0]);
@@ -148,7 +149,7 @@ describe('CharacterModalComponent', () => {
 
     function open(...items: object[]) {
       const api = jasmine.createSpyObj('ApiService', ['splitStack', 'combineStacks']);
-      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any);
+      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any, {} as any);
       component.setInventory(inventory(...items));
       return {component, api};
     }
@@ -181,6 +182,28 @@ describe('CharacterModalComponent', () => {
       expect(api.combineStacks).toHaveBeenCalledWith(1, 2);
       expect(component.inspected?.quantity).toBe(5);
       expect(component.otherStacks).toEqual([]);
+    });
+
+    it('says so and reloads the bag when the server refuses a split or combine', () => {
+      const api = jasmine.createSpyObj('ApiService', ['splitStack', 'combineStacks', 'getInventory']);
+      const notifications = jasmine.createSpyObj('NotificationService', ['presentToast']);
+      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any, notifications);
+      component.setInventory(inventory(stack(1, 5), stack(2, 2)));
+      api.getInventory.and.returnValue(of(inventory(stack(1, 4))));
+      api.splitStack.and.returnValue(throwError(() => ({status: 422})));
+      api.combineStacks.and.returnValue(throwError(() => ({status: 404})));
+      spyOn(console, 'error');
+
+      component.askSplit(component.groups.bag[0]);
+      component.split(2);
+      expect(notifications.presentToast).toHaveBeenCalledWith("That didn't work. Your bag has been reloaded.");
+      expect(component.shownBag.map(item => item.quantity)).toEqual([4]);
+
+      component.setInventory(inventory(stack(1, 5), stack(2, 2)));
+      component.inspect(component.groups.bag[0]);
+      component.combine(component.otherStacks[0]);
+      expect(api.getInventory).toHaveBeenCalledTimes(2);
+      expect(component.changing).toBeFalse();
     });
 
     it('offers no combining that the server would refuse', () => {
