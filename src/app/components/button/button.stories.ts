@@ -91,6 +91,12 @@ export const TodayAndNew: Story = {
       <app-button kind="secondary">No thanks</app-button>
     `},
     {title: 'Item sheet', screen: 'sheet', space: '8px 20px', buttons: '<app-button kind="secondary">Equip</app-button>'},
+    {title: 'Splitting a stack', screen: 'split', space: '8px 15.5px; --margin: 0', buttons: `
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+        <app-button kind="secondary">Cancel</app-button>
+        <app-button>Split</app-button>
+      </div>
+    `},
   ]),
 };
 
@@ -98,12 +104,7 @@ export const TodayAndNewSmall: Story = {
   name: 'Today and new: small buttons',
   render: () => compare([
     {title: 'Splitting a stack', screen: 'split', space: '12px 15.5px; --margin: 0', buttons: `
-      <div style="display: grid; justify-items: center; gap: 16px">${stepper}
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%">
-          <app-button kind="secondary">Cancel</app-button>
-          <app-button>Split</app-button>
-        </div>
-      </div>
+      <div style="display: grid; justify-items: center">${stepper}</div>
     `},
     {title: 'Selling', screen: 'sell', space: '8px 10px', buttons: `
       <div style="display: flex; align-items: center; justify-content: space-between">${stepper}<app-button size="compact">Sell 3 for 150 gold</app-button></div>
