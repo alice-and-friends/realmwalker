@@ -47,4 +47,10 @@ describe('SplitStackComponent', () => {
     expect(amount).toBe(3);
     expect(cancelled).toBeTrue();
   });
+
+  // Ionic's side padding made each button draw wider than its 44px, over the number on one side
+  it('keeps the buttons inside their own width', () => {
+    const style = getComputedStyle(show(3).button('stepper ion-button'));
+    expect([style.getPropertyValue('--padding-start').trim(), style.getPropertyValue('--padding-end').trim()]).toEqual(['0', '0']);
+  });
 });

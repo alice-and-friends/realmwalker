@@ -40,6 +40,8 @@
     height: 44px;
     margin: 0;
     font-size: 22px;
+    --padding-start: 0; // Or the button draws wider than this, over the number
+    --padding-end: 0;
   }
 }
 
