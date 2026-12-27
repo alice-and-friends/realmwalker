@@ -1,5 +1,6 @@
 // The colors are fixed: Ionic's "light" and "dark" swap with the phone's theme, and the game looks like a dark phone.
-// Two classes, so that a screen's own "button" styles don't win.
+// Two classes, to win over a plain "button" style in a screen, as in the battle. The ending's button styles are stronger:
+// remove them when the ending starts to use this button.
 :host(.rw-button) {
   --background: #f4f5f8;
   --pressed: #d7d8da;

@@ -107,7 +107,7 @@ export const TodayAndNewSmall: Story = {
     <div><button appButton kind="secondary" size="compact">Equip</button></div>
     ${note('Icon only')}
     <ion-buttons><ion-button color="medium" aria-label="Close"><ion-icon name="close"></ion-icon></ion-button></ion-buttons>
-    <div><button appButton size="icon" aria-label="Close"><ion-icon name="close"></ion-icon></button></div>
+    <div><button appButton size="icon" aria-label="Close"><ion-icon name="close" aria-hidden="true"></ion-icon></button></div>
   `),
 };
 
@@ -168,9 +168,9 @@ export const EveryState: Story = {
         <div style="display: flex; align-items: center; gap: 16px">
           <button appButton size="compact" disabled>Sell</button>
           <button appButton size="compact" busy busyLabel="Selling">Sell</button>
-          <button appButton size="icon" aria-label="Close"><ion-icon name="close"></ion-icon></button>
-          <button appButton size="icon" aria-label="Close" disabled><ion-icon name="close"></ion-icon></button>
-          <button appButton size="icon" aria-label="Close" busy><ion-icon name="close"></ion-icon></button>
+          <button appButton size="icon" aria-label="Close"><ion-icon name="close" aria-hidden="true"></ion-icon></button>
+          <button appButton size="icon" aria-label="Close" disabled><ion-icon name="close" aria-hidden="true"></ion-icon></button>
+          <button appButton size="icon" aria-label="Close" busy><ion-icon name="close" aria-hidden="true"></ion-icon></button>
         </div>
       </div>
     `,
