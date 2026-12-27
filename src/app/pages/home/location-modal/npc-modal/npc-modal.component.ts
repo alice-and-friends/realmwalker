@@ -46,7 +46,7 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
       if (!items.length) return []
       if (!items[0].stackable) return [{offer, held: count(items), amount: 1}]
       return items.map(stack => ({offer, stack, held: stack.quantity, amount: 1}))
-    }).map(row => ({...row, amount: Math.min(picked.get(this.byStack(0, row)) ?? 1, row.held)}))
+    }).map((row: SellRow) => ({...row, amount: Math.min(picked.get(this.byStack(0, row)) ?? 1, row.held)}))
     this.locationObject.sellOffers.forEach((offer: any) => {
       offer._userHas = count(held(offer.name))
     })
