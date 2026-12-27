@@ -91,9 +91,9 @@
               <span *ngIf="!row.stack">• {{row.held}} in inventory</span>
             </p>
             <div *ngIf="row.stack && row.held > 1" class="stepper">
-              <ion-button size="small" color="medium" fill="outline" aria-label="One less" [disabled]="row.amount <= 1" (click)="step(row, -1)">−</ion-button>
+              <ion-button size="small" color="medium" fill="outline" aria-label="One less" [disabled]="trading || row.amount <= 1" (click)="step(row, -1)">−</ion-button>
               <strong aria-live="polite">{{row.amount}}</strong>
-              <ion-button size="small" color="medium" fill="outline" aria-label="One more" [disabled]="row.amount >= row.held" (click)="step(row, 1)">+</ion-button>
+              <ion-button size="small" color="medium" fill="outline" aria-label="One more" [disabled]="trading || row.amount >= row.held" (click)="step(row, 1)">+</ion-button>
             </div>
           </ion-col>
           <ion-col size="auto">

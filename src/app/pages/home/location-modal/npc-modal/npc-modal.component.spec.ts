@@ -100,6 +100,10 @@ describe('NpcModalComponent selling', () => {
       .find(button => button.textContent!.includes('Sell 1 for'))!.click();
     expect(api.sellItem).toHaveBeenCalledTimes(1);
 
+    template.componentInstance.trading = true;
+    template.changeDetectorRef.detectChanges();
+    const steppers = [...template.nativeElement.querySelectorAll('.stepper ion-button')] as any[];
+    expect(steppers.map(button => button.disabled)).toEqual([true, true]);
     template.componentInstance.tradingMode = 'buy';
     template.componentInstance.trading = true;
     template.componentInstance.locationObject.sellOffers = [offer(4, 'Dagger', 6)];
