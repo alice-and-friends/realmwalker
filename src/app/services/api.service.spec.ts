@@ -112,4 +112,19 @@ describe('ApiService', () => {
     expect(typeof error).toBe('string');
     expect(notifications.presentToast).toHaveBeenCalledTimes(1);
   });
+
+  // The screens word a refusal by its status, so the error has to reach them as it is
+  it('hands a refused split, combine or sale to its caller with the status', () => {
+    const changes: [string, any][] = [
+      [`${url}/inventory/split`, service.splitStack('1', 1)],
+      [`${url}/inventory/combine`, service.combineStacks('1', '2')],
+      [`${url}/npcs/n/trade_offers/t/sell`, service.sellItem({npcId: 'n', tradeOfferId: 't', quantity: 1})],
+    ];
+    for (const [address, change] of changes) {
+      let status: number | undefined;
+      change.subscribe({error: (failure: HttpErrorResponse) => status = failure.status});
+      http.expectOne(address).flush({error: 'no'}, {status: 422, statusText: 'Unprocessable'});
+      expect(status).withContext(address).toBe(422);
+    }
+  });
 });
