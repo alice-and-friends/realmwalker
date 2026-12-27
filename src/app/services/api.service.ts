@@ -140,6 +140,14 @@ export class ApiService {
       })
     );
   }
+  splitStack(itemId: string, amount: number): Observable<Inventory> {
+    return this.http.post(this.url + '/v1/inventory/split', {'item_id': itemId, 'amount': amount}, this.callerHandlesErrors())
+      .pipe(map((data: any) => new Inventory(data)));
+  }
+  combineStacks(itemId: string, withId: string): Observable<Inventory> {
+    return this.http.post(this.url + '/v1/inventory/combine', {'item_id': itemId, 'with_id': withId}, this.callerHandlesErrors())
+      .pipe(map((data: any) => new Inventory(data)));
+  }
   updateItem(id: string, params: object) {
     return this.http.patch(this.url + `/v1/inventory_items/${id}`, {
       'inventory_item': params
@@ -275,8 +283,9 @@ export class ApiService {
       })
     );
   }
-  sellItem({npcId, tradeOfferId}: any) {
-    return this.http.post(this.url + `/v1/npcs/${npcId}/trade_offers/${tradeOfferId}/sell`, {})
+  sellItem({npcId, tradeOfferId, quantity, inventoryItemId}: any) {
+    return this.http.post(this.url + `/v1/npcs/${npcId}/trade_offers/${tradeOfferId}/sell`,
+      {'quantity': quantity, 'inventory_item_id': inventoryItemId}, this.callerHandlesErrors())
       .pipe(
       map((data: any) => {
         data.inventory = new Inventory(data.inventory)

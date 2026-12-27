@@ -68,7 +68,7 @@
         </ion-text>
       </ion-col>
       <ion-col *ngIf="item.equipable" size="auto">
-        <ion-button size="small" color="dark" fill="outline" (click)="$event.stopPropagation(); toggleEquipped(item)">
+        <ion-button size="small" color="dark" fill="outline" [disabled]="changing" (click)="$event.stopPropagation(); toggleEquipped(item)">
           {{item.equipped ? 'Unequip' : 'Equip'}}
         </ion-button>
       </ion-col>
@@ -78,7 +78,14 @@
   <ion-modal class="item-sheet-modal" [isOpen]="!!inspected" [initialBreakpoint]="1" [breakpoints]="[0, 1]"
              (didDismiss)="inspect(undefined)">
     <ng-template>
-      <app-item-sheet *ngIf="inspected as item" [item]="item" [worn]="groups.worn" (toggle)="toggleEquipped($event)"></app-item-sheet>
+      <app-item-sheet *ngIf="inspected as item" [item]="item" [worn]="groups.worn" [otherStacks]="otherStacks" [busy]="changing"
+                      (toggle)="toggleEquipped($event)" (split)="askSplit($event)" (combine)="combine($event)"></app-item-sheet>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal class="split-stack-modal" [isOpen]="!!splitting" (didDismiss)="splitting = undefined">
+    <ng-template>
+      <app-split-stack *ngIf="splitting as item" [item]="item" (split)="split($event)" (cancel)="splitting = undefined"></app-split-stack>
     </ng-template>
   </ion-modal>
 </ion-content>

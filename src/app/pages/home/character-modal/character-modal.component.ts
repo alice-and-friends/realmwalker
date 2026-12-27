@@ -6,7 +6,11 @@ import {UserService} from "../../../services/user.service";
 import {User} from "../../../models/user";
 import {Inventory} from "../../../models/inventory";
 import {ModalService} from "../../../services/modal.service";
+import {NotificationService} from "../../../services/notification.service";
 import {groupItems, statLine, wornTotals} from "../../../models/equipment";
+import {catchError, map, Observable, tap, throwError} from "rxjs";
+import {isPlayerDead} from "../../../services/http-context";
+import {changeFailedMessage} from "../../../lib/refusal";
 
 @Component({
     selector: 'app-character-modal',
@@ -23,7 +27,8 @@ export class CharacterModalComponent  implements OnInit {
     private modalService: ModalService,
     private alertController:AlertController,
     private api: ApiService,
-    public userService: UserService
+    public userService: UserService,
+    private notifications: NotificationService
   ) {}
 
   // Read live: a refresh replaces the object
@@ -74,6 +79,58 @@ export class CharacterModalComponent  implements OnInit {
 
   inspect(item: InventoryItem | undefined) {
     this.inspectedId = item?.id
+    this.findStacks()
+  }
+
+  otherStacks: InventoryItem[] = [] // Of what is inspected. Kept, like the groups
+  splitting: InventoryItem | undefined
+
+  private findStacks() {
+    const chosen = this.inspected
+    this.otherStacks = chosen?.stackable && !chosen.equipped
+      ? this.inventoryItems!.filter(item => item.itemId === chosen.itemId && item.id !== chosen.id && !item.equipped)
+      : []
+  }
+
+  askSplit(item: InventoryItem) {
+    if (this.changing) return // The stack may be about to change
+    this.splitting = item
+    this.inspect(undefined)
+  }
+
+  split(amount: number) {
+    const {id} = this.splitting!
+    this.changeInventory(() => this.reloadIfRefused(this.api.splitStack(id, amount)))
+    this.splitting = undefined
+  }
+
+  combine(other: InventoryItem) {
+    const {id} = this.inspected!
+    this.changeInventory(() => this.reloadIfRefused(this.api.combineStacks(id, other.id)))
+  }
+
+  changing = false // The inventory, on the server
+
+  // One at a time: each answer is the whole inventory, and a late older one would undo a newer
+  private changeInventory(change: () => Observable<Inventory>) {
+    if (this.changing) return
+    this.changing = true
+    change().subscribe({
+      next: inventory => this.setInventory(inventory),
+      error: error => console.error(error),
+    }).add(() => this.changing = false)
+  }
+
+  // Refused, the stacks weren't what this screen showed: what they are now takes the place of the answer
+  private reloadIfRefused(change: Observable<Inventory>): Observable<Inventory> {
+    return change.pipe(catchError(error => {
+      if (isPlayerDead(error)) return throwError(() => error) // The death screen takes over
+      console.error(error)
+      return this.api.getInventory().pipe(tap({
+        next: () => this.notifications.presentToast(changeFailedMessage(error)),
+        error: () => this.notifications.presentToast("That didn't work, and your bag could not be reloaded."),
+      }))
+    }))
   }
 
   typeLabel(type: string): string {
@@ -88,22 +145,20 @@ export class CharacterModalComponent  implements OnInit {
     this.gold = inventory.gold
     this.inventoryItems = inventory.items
     this.regroup()
+    this.findStacks()
   }
 
   // Nothing moves until the server has made the change: equipping may first ask what comes off
   toggleEquipped(item: InventoryItem) {
+    if (this.changing) return
+    this.changing = true
     const desiredState = !item.equipped
     this.api.setEquipped(item.id, desiredState).subscribe(
       async (response: any) => {
         if (desiredState && !response.equipped && response.unequipItems.length) {
           await this.confirmEquipmentChange(
             response.unequipItems.map((a:any) => a['name']),
-            () => {
-              this.api.setEquipped(item.id, desiredState, true).subscribe(
-                (response: any) => this.setInventory(response.inventory),
-                error => console.error(error),
-              );
-            },
+            () => this.changeInventory(() => this.api.setEquipped(item.id, desiredState, true).pipe(map((forced: any) => forced.inventory))),
             () => {}
           )
         } else {
@@ -111,7 +166,7 @@ export class CharacterModalComponent  implements OnInit {
         }
       },
       error => console.error(error),
-    );
+    ).add(() => this.changing = false);
   }
 
   async confirmEquipmentChange(itemsToBeUnequipped: string[], callback: any, cancelCallback: any) {
