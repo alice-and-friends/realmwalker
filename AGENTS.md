@@ -90,6 +90,10 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 - Time-sensitive models take `timeDifference` (client minus server clock) so countdowns use server time.
 - Icons are SVGs under `src/assets/icon/<category>/<name>.svg`, mostly from game-icons.net. Monster icons are derived from the monster name in kebab case.
 - Location modals extend `AbstractLocationModalComponent` and receive `locationId`, `refreshMap`, `changeEquipment` and `openInventory` as component props.
+- **Red buttons (tentative, Alice, 2026-12-28).** The brand red `#A5292A` is Ionic's `danger` color, so `color="danger"` doesn't mean "destructive" here.
+  - Solid red: go play or fight. Used by "Play now" (`main-menu`) and "Battle!" (`dungeon-modal`). The "Return" strip to a running battle (`battle-strip`) is a darker red.
+  - Red outline or red text: permanently deletes something, such as a future "Delete account". The button says what it does and asks for confirmation. None exist yet.
+  - Don't put both kinds on the same screen.
 
 ## Gotchas
 
