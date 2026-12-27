@@ -140,8 +140,7 @@ export const EveryState: Story = {
   }),
 };
 
-// Each of these screens is in one place. Not here yet: death, settings, base building and storage, runestone, ley line, event,
-// the battle itself, no answer, searching a battle site, and the round buttons on the map
+// Some of the game's screens, each in one place. The others are left out on purpose: see the design rules
 
 export const TodayAndNew: Story = {
   name: 'Today and new: places on the map',

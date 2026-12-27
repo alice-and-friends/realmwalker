@@ -4,7 +4,7 @@ What changes in the components, their stories and the design rules. The newest f
 
 ## 2026-12-28
 
-- **Added** a tentative rule for red buttons.
+- **Added** a tentative rule for red buttons, and that Storybook documents components, not every use of them.
 - **Fixed** Button: only the button itself takes presses, not the space a screen gives it. Its spinner replaces its icon, and `seeThrough` leaves an icon button without a background.
 - **Fixed** the HP Bar stories, which were always full, and the empty docs page of No Answer.
 - **Changed** the Button stories: each compared screen is there once, whole, as today and with the new buttons.
