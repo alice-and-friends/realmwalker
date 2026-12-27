@@ -13,7 +13,10 @@ import {compareWithWorn, Comparison, Difference, typeName} from "../../models/eq
 export class ItemSheetComponent implements OnChanges {
   @Input({required: true}) item!: InventoryItem;
   @Input() worn: InventoryItem[] = []; // What the player wears now, to compare with
+  @Input() otherStacks: InventoryItem[] = []; // Of the same thing, to combine with
   @Output() toggle = new EventEmitter<InventoryItem>();
+  @Output() split = new EventEmitter<InventoryItem>();
+  @Output() combine = new EventEmitter<InventoryItem>(); // With the chosen stack
 
   typeName = typeName;
 
@@ -25,6 +28,10 @@ export class ItemSheetComponent implements OnChanges {
 
   byStat(_: number, {stat}: Difference): string {
     return stat;
+  }
+
+  byId(_: number, {id}: InventoryItem): string {
+    return id;
   }
 
   signed({by}: Difference): string {

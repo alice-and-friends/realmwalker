@@ -1,0 +1,57 @@
+.split-stack {
+  padding: 18px 14px;
+  text-align: center;
+
+  h1 { margin-top: 0; }
+}
+
+.stacks {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  app-item-icon { font-size: 64px; }
+}
+
+.arrow {
+  font-size: 30px;
+  line-height: 64px;
+  color: var(--ion-color-secondary);
+}
+
+.new-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  ion-button {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    font-size: 22px;
+  }
+}
+
+.amount {
+  min-width: 34px;
+  font-size: 20px;
+}
+
+.answers {
+  display: flex;
+  gap: 8px;
+
+  ion-button {
+    flex: 1;
+    margin: 0;
+  }
+}

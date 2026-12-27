@@ -8,11 +8,12 @@ describe('ItemSheetComponent', () => {
   const item = (data: object) => new InventoryItem({itemId: 1, icon: 'x', rarity: 'legendary', bonuses: [], attack: 0, defense: 0, ...data});
   const worn = item({id: 1, name: 'Shortsword', itemType: 'weapon', equipable: true, equipped: true, attack: 8});
 
-  function show(shown: InventoryItem, wearing: InventoryItem[] = [worn]) {
+  function show(shown: InventoryItem, wearing: InventoryItem[] = [worn], stacks: InventoryItem[] = []) {
     TestBed.configureTestingModule({imports: [ItemListModule], providers: [{provide: UserService, useValue: {}}]});
     const fixture = TestBed.createComponent(ItemSheetComponent);
     fixture.componentRef.setInput('item', shown);
     fixture.componentRef.setInput('worn', wearing);
+    fixture.componentRef.setInput('otherStacks', stacks);
     fixture.detectChanges();
     return {fixture, text: fixture.nativeElement.textContent.replace(/\s+/g, ' ') as string};
   }
@@ -69,5 +70,29 @@ describe('ItemSheetComponent', () => {
     const icons = [...fixture.nativeElement.querySelectorAll('.stats ion-icon')] as any[];
     expect(icons.map(icon => icon.src)).toEqual(['/assets/icon/inventory/slot-sword.svg', '/assets/icon/inventory/slot-shield.svg']);
     expect(icons.every(icon => icon.getAttribute('aria-hidden') === 'true')).toBeTrue();
+  });
+
+  describe('a stack', () => {
+    const emeralds = (id: number, quantity: number) =>
+      item({id, quantity, name: 'Small Emerald', itemType: 'valuable', equipable: false, stackable: true});
+    const buttons = (element: HTMLElement) => [...element.querySelectorAll('ion-button')] as HTMLElement[];
+    const labels = (element: HTMLElement) => buttons(element).map(button => button.textContent!.trim());
+
+    it('can be split, and combined with another stack of the same', () => {
+      const other = emeralds(8, 3);
+      const {fixture} = show(emeralds(7, 2), [], [other]);
+      expect(labels(fixture.nativeElement)).toEqual(['Combine with stack of 3', 'Split stack']);
+
+      let combined: InventoryItem | undefined, split: InventoryItem | undefined;
+      fixture.componentInstance.combine.subscribe((chosen: InventoryItem) => combined = chosen);
+      fixture.componentInstance.split.subscribe((chosen: InventoryItem) => split = chosen);
+      buttons(fixture.nativeElement).forEach(button => button.click());
+      expect(combined).toBe(other);
+      expect(split?.id).toBe(7 as any);
+    });
+
+    it('of one cannot be split', () => {
+      expect(labels(show(emeralds(7, 1), []).fixture.nativeElement)).toEqual([]);
+    });
   });
 });

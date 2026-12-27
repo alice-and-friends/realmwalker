@@ -140,4 +140,47 @@ describe('CharacterModalComponent', () => {
       expect(names(component)).toEqual(['Amulet of Life', 'Broken Amulet']);
     });
   });
+
+  describe('stacks', () => {
+    const stack = (id: number, quantity: number, itemId = 4) =>
+      ({id, itemId, quantity, name: 'Small Emerald', type: 'valuable', equipable: false, equipped: false, stackable: true});
+    const inventory = (...items: object[]) => ({id: '1', gold: 0, items}) as any;
+
+    function open(...items: object[]) {
+      const api = jasmine.createSpyObj('ApiService', ['splitStack', 'combineStacks']);
+      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any);
+      component.setInventory(inventory(...items));
+      return {component, api};
+    }
+
+    it('splits the chosen stack and closes the question', () => {
+      const {component, api} = open(stack(1, 5));
+      api.splitStack.and.returnValue(of(inventory(stack(1, 3), stack(2, 2))));
+
+      component.inspect(component.groups.bag[0]);
+      component.askSplit(component.groups.bag[0]);
+      expect(component.inspected).toBeUndefined();
+      expect(component.splitting?.id).toBe(1 as any);
+      component.split(2);
+
+      expect(api.splitStack).toHaveBeenCalledWith(1, 2);
+      expect(component.splitting).toBeUndefined();
+      expect(component.shownBag.map(item => item.quantity)).toEqual([3, 2]);
+    });
+
+    it('offers the other stacks of the same thing, and combines with the chosen one', () => {
+      const {component, api} = open(stack(1, 2), stack(2, 3), stack(3, 1, 9));
+      component.inspect(component.groups.bag[0]);
+      expect(component.otherStacks.map(item => item.id)).toEqual([2 as any]);
+      const before = component.otherStacks;
+      expect(component.otherStacks).toBe(before); // Kept, so that checking for changes settles
+
+      api.combineStacks.and.returnValue(of(inventory(stack(1, 5), stack(3, 1, 9))));
+      component.combine(component.otherStacks[0]);
+
+      expect(api.combineStacks).toHaveBeenCalledWith(1, 2);
+      expect(component.inspected?.quantity).toBe(5);
+      expect(component.otherStacks).toEqual([]);
+    });
+  });
 });

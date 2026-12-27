@@ -78,7 +78,14 @@
   <ion-modal class="item-sheet-modal" [isOpen]="!!inspected" [initialBreakpoint]="1" [breakpoints]="[0, 1]"
              (didDismiss)="inspect(undefined)">
     <ng-template>
-      <app-item-sheet *ngIf="inspected as item" [item]="item" [worn]="groups.worn" (toggle)="toggleEquipped($event)"></app-item-sheet>
+      <app-item-sheet *ngIf="inspected as item" [item]="item" [worn]="groups.worn" [otherStacks]="otherStacks"
+                      (toggle)="toggleEquipped($event)" (split)="askSplit($event)" (combine)="combine($event)"></app-item-sheet>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal class="split-stack-modal" [isOpen]="!!splitting" (didDismiss)="splitting = undefined">
+    <ng-template>
+      <app-split-stack *ngIf="splitting as item" [item]="item" (split)="split($event)" (cancel)="splitting = undefined"></app-split-stack>
     </ng-template>
   </ion-modal>
 </ion-content>

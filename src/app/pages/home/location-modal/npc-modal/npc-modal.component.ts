@@ -4,6 +4,15 @@ import {Inventory} from "../../../../models/inventory";
 import {TradeOffer} from "../../../../models/trade-offer";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 import {SoundAsset} from "../../../../services/sound.service";
+import {InventoryItem} from "../../../../models/inventory-item";
+
+// One thing the player can sell here: a stack of its own, or all the copies of something that doesn't stack
+export interface SellRow {
+  offer: TradeOffer
+  stack?: InventoryItem
+  held: number
+  amount: number // Picked to sell
+}
 
 @Component({
     selector: 'app-npc-modal',
@@ -12,7 +21,7 @@ import {SoundAsset} from "../../../../services/sound.service";
     standalone: false
 })
 export class NpcModalComponent extends AbstractLocationModalComponent implements OnInit {
-  buyOffersFiltered: TradeOffer[] = [] // Contains npc buy offers but only the ones where the user actually has the items
+  sellRows: SellRow[] = [] // What the npc buys, of what the player has
   tradingMode: 'sell'|'buy' = 'buy'
   inventory: Inventory | undefined
   override title: string = 'NPC'
@@ -25,13 +34,26 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
   }
 
   setOfferInventoryCount() {
-    this.locationObject.buyOffers.forEach((offer: any) => {
-      offer._userHas = this.inventory!.items.filter( item => item.name === offer.name ).length
+    const held = (name: string) => this.inventory!.items.filter(item => item.name === name)
+    const count = (items: InventoryItem[]) => items.reduce((sum, item) => sum + item.quantity, 0)
+
+    this.sellRows = this.locationObject.buyOffers.flatMap((offer: any): SellRow[] => {
+      const items = held(offer.name)
+      if (!items.length) return []
+      if (!items[0].stackable) return [{offer, held: count(items), amount: 1}]
+      return items.map(stack => ({offer, stack, held: stack.quantity, amount: 1}))
     })
-    this.buyOffersFiltered = this.locationObject.buyOffers.filter((offer: any) => offer._userHas >= 1);
     this.locationObject.sellOffers.forEach((offer: any) => {
-      offer._userHas = this.inventory!.items.filter( item => item.name === offer.name ).length
+      offer._userHas = count(held(offer.name))
     })
+  }
+
+  step(row: SellRow, by: number) {
+    row.amount = Math.min(Math.max(row.amount + by, 1), row.held)
+  }
+
+  byStack(_: number, {offer, stack}: SellRow) {
+    return `${offer.id}-${stack?.id}`
   }
 
   async loadNpc(): Promise<void> {
@@ -68,14 +90,13 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
     })
   }
 
-  sellOne(tradeOffer: TradeOffer) {
-    this.api.sellItem({ npcId: this.locationObject.id, tradeOfferId: tradeOffer.id}).subscribe((data: any) => {
-      this.inventory = data.inventory;
-      this.setOfferInventoryCount()
-      this.notifications.presentToast(`Sold 1x ${tradeOffer.name} for ${tradeOffer.buyOffer} gold.`)
-    }).add(() => {
-      // TODO: Prevent actions while transaction in progress?
-    })
+  sell({offer, stack, amount}: SellRow) {
+    this.api.sellItem({npcId: this.locationObject.id, tradeOfferId: offer.id, quantity: amount, inventoryItemId: stack?.id})
+      .subscribe((data: any) => {
+        this.inventory = data.inventory;
+        this.setOfferInventoryCount()
+        this.notifications.presentToast(`Sold ${amount}x ${offer.name} for ${amount * offer.buyOffer!} gold.`)
+      })
   }
 
     protected readonly SoundAsset = SoundAsset;

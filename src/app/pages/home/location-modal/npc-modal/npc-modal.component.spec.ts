@@ -1,0 +1,47 @@
+import {of} from "rxjs";
+import {NpcModalComponent} from "./npc-modal.component";
+
+describe('NpcModalComponent selling', () => {
+  const emeralds = (id: number, quantity: number) => ({id, quantity, name: 'Small Emerald', stackable: true, equipped: false});
+  const spear = (id: number) => ({id, quantity: 1, name: 'Spear', stackable: false, equipped: false});
+  const offer = (id: number, name: string, buyOffer: number) => ({id, name, buyOffer, sellOffer: 99});
+
+  function trade(items: object[]) {
+    const api = jasmine.createSpyObj('ApiService', ['sellItem']);
+    const notifications = jasmine.createSpyObj('NotificationService', ['presentToast']);
+    const component = Object.create(NpcModalComponent.prototype) as NpcModalComponent;
+    Object.assign(component, {
+      api, notifications, sellRows: [], inventory: {gold: 0, items},
+      locationObject: {id: 'npc', buyOffers: [offer(1, 'Small Emerald', 50), offer(2, 'Spear', 12), offer(3, 'Dagger', 6)], sellOffers: []},
+    });
+    component.setOfferInventoryCount();
+    return {component, api, notifications};
+  }
+
+  it('lists each stack on its own, and things that do not stack together', () => {
+    const {component} = trade([emeralds(1, 3), emeralds(2, 2), spear(3), spear(4)]);
+    expect(component.sellRows.map(row => [row.offer.name, row.stack?.id, row.held, row.amount]))
+      .toEqual([['Small Emerald', 1, 3, 1], ['Small Emerald', 2, 2, 1], ['Spear', undefined, 2, 1]] as any);
+  });
+
+  it('picks no fewer than one and no more than the stack holds', () => {
+    const {component} = trade([emeralds(1, 3)]);
+    const [row] = component.sellRows;
+    component.step(row, -1);
+    expect(row.amount).toBe(1);
+    [1, 1, 1].forEach(by => component.step(row, by));
+    expect(row.amount).toBe(3);
+  });
+
+  it('sells the picked number from that stack', () => {
+    const {component, api, notifications} = trade([emeralds(1, 3)]);
+    api.sellItem.and.returnValue(of({inventory: {gold: 100, items: [emeralds(1, 1)]}}));
+    component.step(component.sellRows[0], 1);
+
+    component.sell(component.sellRows[0]);
+
+    expect(api.sellItem).toHaveBeenCalledWith({npcId: 'npc', tradeOfferId: 1, quantity: 2, inventoryItemId: 1});
+    expect(notifications.presentToast).toHaveBeenCalledWith('Sold 2x Small Emerald for 100 gold.');
+    expect(component.sellRows.map(row => row.held)).toEqual([1]);
+  });
+});

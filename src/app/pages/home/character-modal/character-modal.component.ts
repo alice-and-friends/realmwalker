@@ -74,6 +74,37 @@ export class CharacterModalComponent  implements OnInit {
 
   inspect(item: InventoryItem | undefined) {
     this.inspectedId = item?.id
+    this.findStacks()
+  }
+
+  otherStacks: InventoryItem[] = [] // Of what is inspected. Kept, like the groups
+  splitting: InventoryItem | undefined
+
+  private findStacks() {
+    const chosen = this.inspected
+    this.otherStacks = chosen?.stackable
+      ? this.inventoryItems!.filter(item => item.itemId === chosen.itemId && item.id !== chosen.id)
+      : []
+  }
+
+  askSplit(item: InventoryItem) {
+    this.splitting = item
+    this.inspect(undefined)
+  }
+
+  split(amount: number) {
+    this.api.splitStack(this.splitting!.id, amount).subscribe({
+      next: inventory => this.setInventory(inventory),
+      error: error => console.error(error),
+    })
+    this.splitting = undefined
+  }
+
+  combine(other: InventoryItem) {
+    this.api.combineStacks(this.inspected!.id, other.id).subscribe({
+      next: inventory => this.setInventory(inventory),
+      error: error => console.error(error),
+    })
   }
 
   typeLabel(type: string): string {
@@ -88,6 +119,7 @@ export class CharacterModalComponent  implements OnInit {
     this.gold = inventory.gold
     this.inventoryItems = inventory.items
     this.regroup()
+    this.findStacks()
   }
 
   // Nothing moves until the server has made the change: equipping may first ask what comes off

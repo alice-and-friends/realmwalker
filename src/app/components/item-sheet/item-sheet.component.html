@@ -35,4 +35,9 @@
   <ion-button *ngIf="item.equipable" expand="block" color="light" (click)="toggle.emit(item)">
     {{item.equipped ? 'Unequip' : 'Equip'}}
   </ion-button>
+
+  <ion-button *ngFor="let other of otherStacks; trackBy: byId" expand="block" fill="outline" color="light" (click)="combine.emit(other)">
+    Combine with stack of {{other.quantity}}
+  </ion-button>
+  <ion-button *ngIf="item.quantity > 1" expand="block" color="light" (click)="split.emit(item)">Split stack</ion-button>
 </div>
