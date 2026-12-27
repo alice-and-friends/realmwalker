@@ -91,6 +91,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 - Time-sensitive models take `timeDifference` (client minus server clock) so countdowns use server time.
 - Icons are SVGs under `src/assets/icon/<category>/<name>.svg`, mostly from game-icons.net. Monster icons are derived from the monster name in kebab case.
 - Location modals extend `AbstractLocationModalComponent` and receive `locationId`, `refreshMap`, `changeEquipment` and `openInventory` as component props.
+- **Red buttons (tentative, Alice, 2026-12-28).** The rule is on the Design Rules page (`src/design/design-rules.mdx`). In the code: red is Ionic's `danger` color, which is also the brand red `#A5292A`, so `color="danger"` doesn't mean "destructive" here.
 
 ## Gotchas
 
