@@ -10,7 +10,7 @@ const death: Death = {
   xpLost: 1234,
   levelBefore: 5,
   levelAfter: 4,
-  itemsLost: [{name: 'Snake skin', quantity: 1}, {name: 'Health Potion', quantity: 2}],
+  itemsLost: [{name: 'Snake skin', quantity: 1, text: 'Snake skin'}, {name: 'Health Potion', quantity: 2, text: '2 Health Potions'}],
   amuletUsed: null,
   diedAt: '2026-12-25T02:00:00Z',
 };
@@ -58,15 +58,15 @@ describe('DeathModalComponent', () => {
       'You were not wearing an amulet of life.',
       'You lost 1,234 xp.',
       'You were demoted to level 4.',
-      'You lost Snake skin and 2 × Health Potion.',
+      'You lost Snake skin and 2 Health Potions.',
     ]);
     expect(Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('b')).map(b => b.textContent))
-      .toEqual(['1,234 xp', 'level 4', 'Snake skin', '2 × Health Potion']);
+      .toEqual(['1,234 xp', 'level 4', 'Snake skin', '2 Health Potions']);
     expect(document.activeElement?.textContent).toBe('Defeat');
   });
 
   it('separates more than two items', () => {
-    show({...death, itemsLost: ['A', 'B', 'C'].map(name => ({name, quantity: 1}))});
+    show({...death, itemsLost: ['A', 'B', 'C'].map(name => ({name, quantity: 1, text: name}))});
     expect(lines()[3]).toBe('You lost A, B, and C.');
   });
 

@@ -51,5 +51,5 @@ export function turnData() {
 }
 
 export const death = {
-  xpLost: 40, levelBefore: 4, levelAfter: 4, itemsLost: [{name: 'Torch', quantity: 1}], amuletUsed: null, diedAt: '2026-12-25T02:00:00Z',
+  xpLost: 40, levelBefore: 4, levelAfter: 4, itemsLost: [{name: 'Torch', quantity: 1, text: 'Torch'}], amuletUsed: null, diedAt: '2026-12-25T02:00:00Z',
 };

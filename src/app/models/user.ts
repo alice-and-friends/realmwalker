@@ -29,7 +29,7 @@ export interface Death {
   xpLost: number;
   levelBefore: number;
   levelAfter: number;
-  itemsLost: { name: string, quantity: number }[];
+  itemsLost: { name: string, quantity: number, text: string }[]; // text: "3 Small Emeralds", or only the name for one
   amuletUsed: string | null; // Its name
   diedAt: string;
 }

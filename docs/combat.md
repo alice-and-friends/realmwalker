@@ -84,7 +84,7 @@ Alice wants to keep how death worked before the combat rework: the penalties are
 - `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines: [{ text, parts }] }]`, `death` (null if the player survived)
 - `parts`: `[{ text, damageType }]`, which joined are the text. `damageType` is only there on what gets a color. Old rounds have no `parts`
 - Asked for, not in the API yet, and optional in the client (2026-12-26): `battle.rewards: { xpGained, levelBefore, levelAfter }` (null unless won), `battle.endedAt` (ISO time), and in `GET /v1/users/me` `hp.diesInSeconds` (null if the active conditions won't kill the player)
-- `death`, here and in `GET /v1/users/me` next to `dead`: `xpLost`, `levelBefore`, `levelAfter`, `itemsLost: [{ name, quantity }]`, `amuletUsed` (its name or null), `diedAt`
+- `death`, here and in `GET /v1/users/me` next to `dead`: `xpLost`, `levelBefore`, `levelAfter`, `itemsLost: [{ name, quantity, text }]` (`text` is what to show, such as "3 Small Emeralds"), `amuletUsed` (its name or null), `diedAt`
 - Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, damageType, turnsLeft }]`. The conditions have the other fields of `/users/me` too, but in battle only turns count. `opponent` is null once its dungeon is gone. Without an `icon`, the monster's icon comes from its name.
 - Action: `key`, `name`, `description`, `descriptionParts`, `inventoryItemId`, `disabled`. Moves that aren't possible are left out or `disabled`. Fleeing is the action with key `flee`.
 - Monsters only use Unarmed Strike for now (Alice, 2026-12-25).
