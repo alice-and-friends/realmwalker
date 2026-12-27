@@ -22,6 +22,7 @@ export interface SellRow {
 })
 export class NpcModalComponent extends AbstractLocationModalComponent implements OnInit {
   sellRows: SellRow[] = [] // What the npc buys, of what the player has
+  selling = false // A sale is on its way
   tradingMode: 'sell'|'buy' = 'buy'
   inventory: Inventory | undefined
   override title: string = 'NPC'
@@ -91,12 +92,14 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
   }
 
   sell({offer, stack, amount}: SellRow) {
+    if (this.selling) return
+    this.selling = true
     this.api.sellItem({npcId: this.locationObject.id, tradeOfferId: offer.id, quantity: amount, inventoryItemId: stack?.id})
       .subscribe((data: any) => {
         this.inventory = data.inventory;
         this.setOfferInventoryCount()
         this.notifications.presentToast(`Sold ${amount}x ${offer.name} for ${amount * offer.buyOffer!} gold.`)
-      })
+      }).add(() => this.selling = false)
   }
 
     protected readonly SoundAsset = SoundAsset;

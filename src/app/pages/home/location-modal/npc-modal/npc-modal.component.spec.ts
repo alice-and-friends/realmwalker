@@ -1,4 +1,4 @@
-import {of} from "rxjs";
+import {of, Subject} from "rxjs";
 import {NpcModalComponent} from "./npc-modal.component";
 
 describe('NpcModalComponent selling', () => {
@@ -43,5 +43,20 @@ describe('NpcModalComponent selling', () => {
     expect(api.sellItem).toHaveBeenCalledWith({npcId: 'npc', tradeOfferId: 1, quantity: 2, inventoryItemId: 1});
     expect(notifications.presentToast).toHaveBeenCalledWith('Sold 2x Small Emerald for 100 gold.');
     expect(component.sellRows.map(row => row.held)).toEqual([1]);
+  });
+
+  it('sells nothing more until the last sale is answered', () => {
+    const {component, api} = trade([emeralds(1, 3)]);
+    const answer = new Subject<object>();
+    api.sellItem.and.returnValue(answer);
+
+    component.sell(component.sellRows[0]);
+    component.sell(component.sellRows[0]);
+    expect(api.sellItem).toHaveBeenCalledTimes(1);
+    expect(component.selling).toBeTrue();
+
+    answer.next({inventory: {gold: 50, items: [emeralds(1, 2)]}});
+    answer.complete();
+    expect(component.selling).toBeFalse();
   });
 });
