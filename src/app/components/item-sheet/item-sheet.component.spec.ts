@@ -95,4 +95,9 @@ describe('ItemSheetComponent', () => {
       expect(labels(show(emeralds(7, 1), []).fixture.nativeElement)).toEqual([]);
     });
   });
+
+  // Ionic then scrolls the list on a downward swipe, and doesn't drag the sheet away
+  it('tells Ionic that it scrolls', () => {
+    expect(show(worn).fixture.nativeElement.querySelector('.item-sheet').classList).toContain('ion-content-scroll-host');
+  });
 });
