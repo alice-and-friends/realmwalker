@@ -1,14 +1,5 @@
-import {CUSTOM_ELEMENTS_SCHEMA} from "@angular/core";
-import {TestBed} from "@angular/core/testing";
-import {Router} from "@angular/router";
 import {HttpErrorResponse} from "@angular/common/http";
 import {of, Subject, throwError} from "rxjs";
-import {ButtonModule} from "../../../../components/button/button.module";
-import {AnalyticsService} from "../../../../services/analytics.service";
-import {ApiService} from "../../../../services/api.service";
-import {ModalService} from "../../../../services/modal.service";
-import {NotificationService} from "../../../../services/notification.service";
-import {UserService} from "../../../../services/user.service";
 import {DungeonModalComponent} from "./dungeon-modal.component";
 
 describe('DungeonModalComponent', () => {
@@ -144,23 +135,5 @@ describe('DungeonModalComponent', () => {
       expect(notifications.presentToast).not.toHaveBeenCalled();
       expect(refreshMap).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('shows on its buttons that the battle is starting', () => {
-    api.getDungeon = () => of({status: 'active', monster: {name: 'Scorpion', level: 3}});
-    api.startBattle.and.returnValue(new Subject());
-    TestBed.configureTestingModule({
-      imports: [ButtonModule], declarations: [DungeonModalComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{provide: ApiService, useValue: api}, {provide: ModalService, useValue: modalService}, {provide: Router, useValue: router},
-        ...[AnalyticsService, NotificationService, UserService].map(provide => ({provide, useValue: {}}))],
-    });
-    const fixture = TestBed.createComponent(DungeonModalComponent);
-    fixture.detectChanges();
-    const [change, battle]: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('app-button')];
-    expect([change, battle].map(button => button.textContent!.trim())).toEqual(['Change equipment', 'Battle!']);
-    battle.click();
-    fixture.changeDetectorRef.detectChanges();
-    expect([change, battle].map(button => button.textContent!.trim())).toEqual(['Change equipment', 'Starting']);
-    expect([change, battle].map(button => (button.querySelector('ion-button') as any).disabled)).toEqual([true, true]);
   });
 });

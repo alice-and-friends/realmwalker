@@ -2,14 +2,14 @@ import type {Meta, StoryObj} from '@storybook/angular';
 import {moduleMetadata} from '@storybook/angular';
 import {IonicModule} from '@ionic/angular/lazy';
 
-// How the game used Ionic's buttons before the shared one (Design System/Button)
+// How the game uses Ionic's buttons, until the shared one replaces them (Design System/Button)
 const meta: Meta = {
   title: 'Buttons/Ionic Buttons',
   tags: ['autodocs'],
   decorators: [moduleMetadata({imports: [IonicModule]})],
   parameters: {
     layout: 'centered',
-    docs: {description: {component: 'Ionic buttons as they were before the shared Button. The game still uses the small ones like this. New screens use Design System/Button.'}},
+    docs: {description: {component: 'The Ionic buttons in the game today. Design System/Button is meant to replace them.'}},
   },
 };
 

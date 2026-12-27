@@ -31,10 +31,10 @@
     </ion-grid>
     <div class="padding-10 modal-controls">
       <div *ngIf="locationObject.inventory.items.length">
-        <app-button kind="success" (click)="collectAll()">Take all</app-button>
+        <ion-button expand="block" fill="solid" color="success" (click)="collectAll()">Take all</ion-button>
       </div>
       <div>
-        <app-button [kind]="locationObject.inventory.items.length ? 'secondary' : 'primary'" (click)="returnToMap()">{{locationObject.inventory.items.length ? 'No thanks': 'Close'}}</app-button>
+        <ion-button expand="block" fill="solid" color="dark" (click)="returnToMap()">{{locationObject.inventory.items.length ? 'No thanks': 'Close'}}</ion-button>
       </div>
     </div>
   </div>

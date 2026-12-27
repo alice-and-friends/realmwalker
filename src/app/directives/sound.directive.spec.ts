@@ -7,7 +7,6 @@ import {SoundDirective} from './sound.directive';
   template: `
     <ion-button id="default"></ion-button>
     <ion-button id="trade" [app-sound]="trade"></ion-button>
-    <app-button id="shared"></app-button>
     <ion-button id="silent" [app-sound]="false"></ion-button>
   `,
   standalone: false,
@@ -34,11 +33,6 @@ describe('SoundDirective', () => {
 
   it('plays the click sound on a button by default', () => {
     click('default');
-    expect(sound.playSound).toHaveBeenCalledOnceWith(SoundAsset.Click);
-  });
-
-  it('plays it on the shared button too', () => {
-    click('shared');
     expect(sound.playSound).toHaveBeenCalledOnceWith(SoundAsset.Click);
   });
 

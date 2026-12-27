@@ -104,7 +104,6 @@ const screens: Record<string, Screen> = {
   sheet: {component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]]}},
   busySheet: {
     component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]], busy: true},
-    ready: (screen: ItemSheetComponent) => screen.pressed = screen.item,
   },
   split: {component: SplitStackComponent, height: 0, box: true, props: {item: inventory().items[2]}},
 };

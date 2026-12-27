@@ -30,9 +30,11 @@
         <p *ngIf="locationObject.searchable && loading">You search the area<span aria-hidden="true"> . . .</span></p>
       </ng-template>
     </div>
-    <app-button *ngIf="locationObject.searchable" (click)="searchDungeon()" [busy]="loading" busyLabel="Searching">Search the area</app-button>
+    <ion-button *ngIf="locationObject.searchable" expand="block" color="dark" (click)="searchDungeon()" [disabled]="loading">
+      {{loading ? 'Searching' : 'Search the area'}}
+    </ion-button>
   </div>
 </ion-content>
 <ion-footer *ngIf="locationObject && !locationObject.searchable" class="ion-no-border">
-  <app-button (click)="returnToMap()">Journey onwards</app-button>
+  <ion-button expand="block" color="dark" (click)="returnToMap()">Journey onwards</ion-button>
 </ion-footer>

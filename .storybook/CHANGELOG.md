@@ -5,7 +5,7 @@ What changes in the components, their stories and the design rules. The newest f
 ## 2026-12-27
 
 - **Added** Storybook, with the first stories: buttons, HP bar, item icon, loot list, item sheet, split stack and recovery actions.
-- **Added** Button (`<app-button>`), one shared look for every button: sizes, margins and letters as on Android today, on every phone, with thin gray borders, dark gray secondary buttons and 6px corners. The full buttons in the game use it, except on the login screen, in the battle and on its ending. Its stories show the game's real screens.
+- **Added** Button (`<app-button>`), one shared look for every button: sizes, margins and letters as on Android today, on every phone, with thin gray borders, dark gray secondary buttons and 6px corners. No game screen uses it yet. Its stories show it next to the game's real screens.
 - **Added** `seeThrough` to Button, for buttons on a picture. No game screen uses it yet.
 - **Added** a draft of the design rules, and accessibility hints that never hold anything up.
 - **Changed** the loot list story to say why repeated items are not stacked.
