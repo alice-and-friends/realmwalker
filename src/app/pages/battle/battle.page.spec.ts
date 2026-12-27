@@ -136,6 +136,7 @@ describe('BattlePage', () => {
     fixture.detectChanges();
     expect(text('[role=status] .spoken')).toBe('One.');
     expect(text('.hints')).toBe('Tap to skip ahead'); // No counter
+    expect(getComputedStyle(button('Tap to skip ahead')).fontSize).toBe('12px');
     expect(element().querySelector<HTMLElement>('.opponent .fill')!.style.width).toBe('40%');
 
     const progress = element().querySelector('.progress .fill');
