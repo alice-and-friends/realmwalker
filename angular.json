@@ -65,6 +65,14 @@
               "sourceMap": true,
               "namedChunks": true
             },
+            "storybook": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": false,
+              "namedChunks": true
+            },
             "ci": {
               "progress": false
             }
@@ -98,6 +106,26 @@
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
             "buildTarget": "app:build"
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "app:build:storybook",
+            "tsConfig": "tsconfig.storybook.json",
+            "port": 6006,
+            "compodoc": false
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "app:build:storybook",
+            "tsConfig": "tsconfig.storybook.json",
+            "outputDir": "dist/storybook/app",
+            "compodoc": false
           }
         },
         "test": {

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/storybook",
+    "types": ["geojson", "node"],
+    "skipLibCheck": true
+  },
+  "files": ["src/polyfills.ts"],
+  "include": [
+    ".storybook/**/*.ts",
+    "src/**/*.stories.ts",
+    "src/**/*.d.ts"
+  ]
+}

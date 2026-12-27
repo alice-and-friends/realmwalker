@@ -1,0 +1,31 @@
+import {importProvidersFrom} from '@angular/core';
+import {IonicModule} from '@ionic/angular/lazy';
+import {applicationConfig} from '@storybook/angular';
+import type {Preview} from '@storybook/angular';
+import {create} from 'storybook/theming';
+
+const docsTheme = create({
+  base: 'dark',
+  appBg: '#121212',
+  appContentBg: '#121212',
+  barBg: '#1e1e1e',
+});
+
+const preview: Preview = {
+  decorators: [
+    applicationConfig({providers: [importProvidersFrom(IonicModule.forRoot())]}),
+  ],
+  parameters: {
+    layout: 'centered',
+    backgrounds: {
+      options: {
+        game: {name: 'Game', value: '#121212'},
+        light: {name: 'Light', value: '#ffffff'},
+      },
+    },
+    docs: {theme: docsTheme},
+  },
+  initialGlobals: {backgrounds: {value: 'game'}},
+};
+
+export default preview;
