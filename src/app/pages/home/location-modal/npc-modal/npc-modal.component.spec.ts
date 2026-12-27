@@ -57,6 +57,17 @@ describe('NpcModalComponent selling', () => {
     expect(component.sellRows.map(row => row.held)).toEqual([1]);
   });
 
+  it('keeps what was picked on other stacks after a sale', () => {
+    const {component, api} = trade([emeralds(1, 3), emeralds(2, 4)]);
+    component.step(component.sellRows[0], 1);
+    component.step(component.sellRows[1], 3);
+    api.sellItem.and.returnValue(of({inventory: {gold: 100, items: [emeralds(1, 1), emeralds(2, 4)]}}));
+
+    component.sell(component.sellRows[0]);
+
+    expect(component.sellRows.map(row => row.amount)).toEqual([1, 4]);
+  });
+
   it('sells nothing more until the last sale is answered', () => {
     const {component, api} = trade([emeralds(1, 3)]);
     const answer = new Subject<object>();

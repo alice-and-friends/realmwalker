@@ -34,7 +34,10 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
     this.loading = false;
   }
 
-  setOfferInventoryCount() {
+  setOfferInventoryCount(sold?: SellRow) {
+    // What was picked on the other rows stays picked
+    const picked = new Map(this.sellRows.map(row => [this.byStack(0, row), row.amount]))
+    if (sold) picked.delete(this.byStack(0, sold))
     const held = (name: string) => this.inventory!.items.filter(item => item.name === name)
     const count = (items: InventoryItem[]) => items.reduce((sum, item) => sum + item.quantity, 0)
 
@@ -43,7 +46,7 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
       if (!items.length) return []
       if (!items[0].stackable) return [{offer, held: count(items), amount: 1}]
       return items.map(stack => ({offer, stack, held: stack.quantity, amount: 1}))
-    })
+    }).map(row => ({...row, amount: Math.min(picked.get(this.byStack(0, row)) ?? 1, row.held)}))
     this.locationObject.sellOffers.forEach((offer: any) => {
       offer._userHas = count(held(offer.name))
     })
@@ -91,13 +94,14 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
     }).add(() => this.trading = false)
   }
 
-  sell({offer, stack, amount}: SellRow) {
+  sell(row: SellRow) {
+    const {offer, stack, amount} = row
     if (this.trading) return
     this.trading = true
     this.api.sellItem({npcId: this.locationObject.id, tradeOfferId: offer.id, quantity: amount, inventoryItemId: stack?.id})
       .subscribe((data: any) => {
         this.inventory = data.inventory;
-        this.setOfferInventoryCount()
+        this.setOfferInventoryCount(row)
         this.notifications.presentToast(`Sold ${amount}x ${offer.name} for ${amount * offer.buyOffer!} gold.`)
       }).add(() => this.trading = false)
   }
