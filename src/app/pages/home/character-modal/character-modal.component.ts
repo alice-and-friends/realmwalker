@@ -7,6 +7,7 @@ import {User} from "../../../models/user";
 import {Inventory} from "../../../models/inventory";
 import {ModalService} from "../../../services/modal.service";
 import {groupItems, statLine, wornTotals} from "../../../models/equipment";
+import {Observable} from "rxjs";
 
 @Component({
     selector: 'app-character-modal',
@@ -93,18 +94,26 @@ export class CharacterModalComponent  implements OnInit {
   }
 
   split(amount: number) {
-    this.api.splitStack(this.splitting!.id, amount).subscribe({
-      next: inventory => this.setInventory(inventory),
-      error: error => console.error(error),
-    })
+    const {id} = this.splitting!
+    this.changeStacks(() => this.api.splitStack(id, amount))
     this.splitting = undefined
   }
 
   combine(other: InventoryItem) {
-    this.api.combineStacks(this.inspected!.id, other.id).subscribe({
+    const {id} = this.inspected!
+    this.changeStacks(() => this.api.combineStacks(id, other.id))
+  }
+
+  private changingStacks = false
+
+  // One at a time: each answer is the whole inventory, and a late older one would undo a newer
+  private changeStacks(change: () => Observable<Inventory>) {
+    if (this.changingStacks) return
+    this.changingStacks = true
+    change().subscribe({
       next: inventory => this.setInventory(inventory),
       error: error => console.error(error),
-    })
+    }).add(() => this.changingStacks = false)
   }
 
   typeLabel(type: string): string {

@@ -2,7 +2,7 @@ import {CommonModule} from "@angular/common";
 import {NO_ERRORS_SCHEMA} from "@angular/core";
 import {TestBed} from "@angular/core/testing";
 import {IonicModule} from "@ionic/angular/lazy";
-import {EMPTY, of} from "rxjs";
+import {EMPTY, of, Subject} from 'rxjs';
 import {ItemListModule} from "../../../components/item-list/item-list.module";
 import {ApiService} from "../../../services/api.service";
 import {ModalService} from "../../../services/modal.service";
@@ -181,6 +181,23 @@ describe('CharacterModalComponent', () => {
       expect(api.combineStacks).toHaveBeenCalledWith(1, 2);
       expect(component.inspected?.quantity).toBe(5);
       expect(component.otherStacks).toEqual([]);
+    });
+
+    it('makes one change at a time, and carries on after a failed one', () => {
+      const {component, api} = open(stack(1, 2), stack(2, 3), stack(3, 1));
+      const answer = new Subject<any>();
+      api.combineStacks.and.returnValue(answer);
+      component.inspect(component.groups.bag[0]);
+
+      component.combine(component.otherStacks[0]);
+      component.combine(component.otherStacks[1]);
+      expect(api.combineStacks).toHaveBeenCalledTimes(1);
+
+      spyOn(console, 'error');
+      answer.error('no');
+      api.combineStacks.and.returnValue(of(inventory(stack(1, 6))));
+      component.combine(component.otherStacks[1]);
+      expect(api.combineStacks).toHaveBeenCalledTimes(2);
     });
   });
 });

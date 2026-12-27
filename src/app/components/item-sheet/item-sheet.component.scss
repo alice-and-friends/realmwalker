@@ -36,3 +36,9 @@
     border-top: 1px solid rgba(255, 255, 255, 0.15);
   }
 }
+
+// Each other stack adds a button, so this can outgrow a phone
+.item-sheet {
+  max-height: 80vh;
+  overflow-y: auto;
+}
