@@ -10,24 +10,8 @@ import {Meta} from '@storybook/addon-docs/blocks';
 - **One look.** Don't build separate styles for iPhone and Android. Where Ionic draws its other components differently, that is fine.
 - **Contrast.** Text should be easy to read on its background: white or light gray on dark, black on light. Aim for 4.5:1.
 - **Touch size.** Anything to tap takes taps in at least 48 × 48px, even if it looks smaller.
-- **Color.** Green is for taking something. Say what a color means in words too, never with color alone. For red, see below.
+- **Color.** Green is for taking something. Say what a color means in words too, never with color alone. What red means on a button is not settled yet. **Play now** on the login screen is red because that is also the brand color: `kind="brand"`.
 - **Text.** Buttons say what they do, in one to three words: "Take all", not "OK". An icon alone gets an `aria-label`.
 - **One exception.** In the inventory list the button shows a state: a filled "✔ Equipped" for what you wear, and "Equip" for the rest. That mixes a button with an indicator, on purpose, because you see at a glance what you wear. Don't do it elsewhere without asking Alice.
-
-## Red buttons
-
-**Draft: the wording is Alice's to decide.**
-
-A red button means danger: you can lose something by pressing it. The one exception is **Play now** on the login screen, which is red because it is also the brand color. Use `kind="brand"` there and `kind="destructive"` for danger. They are the same red today, and can differ later.
-
-What is red and can be pressed in the game now:
-
-| Where | What | What red means there |
-|---|---|---|
-| Login screen | Play now | The brand |
-| Monster | Battle! | A fight starts. **Open:** does that count as danger? If not, the rule needs a second exception, or the button another color |
-| Map, during a battle | The strip "You are fighting…", with Return (a darker red) | A battle is waiting. **Open:** the same question |
-
-**Abandon battle** is dark gray, although you lose the xp and loot of that fight.
 
 The Accessibility tab below a story gives hints. They are only hints, and never a reason to hold up a change.
