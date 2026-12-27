@@ -65,16 +65,21 @@ interface Screen {
   component: Type<unknown>;
   height: number; // Enough to see the buttons
   props?: object; // As componentProps of a modal
+  ready?: (screen: any) => void; // What the player does once it shows
   box?: boolean; // Not a page: as tall as its content
 }
 
 const screens: Record<string, Screen> = {
   dungeon: {component: DungeonModalComponent, height: 370, props: {locationId: 'monster', refreshMap: () => {}}},
+  busyDungeon: {
+    component: DungeonModalComponent, height: 370, props: {locationId: 'monster', refreshMap: () => {}},
+    ready: (screen: DungeonModalComponent) => screen.battle(),
+  },
   site: {component: BattleSiteModalComponent, height: 260, props: {locationId: 'site', refreshMap: () => {}}},
   renewable: {component: RenewableModalComponent, height: 400, props: {locationId: 'renewable'}},
   buy: {component: NpcModalComponent, height: 330, props: {locationId: 'npc'}},
-  sell: {component: NpcModalComponent, height: 360, props: {locationId: 'npc', tradingMode: 'sell'}},
-  character: {component: CharacterModalComponent, height: 660},
+  sell: {component: NpcModalComponent, height: 450, props: {locationId: 'npc', tradingMode: 'sell'}},
+  character: {component: CharacterModalComponent, height: 700},
   sheet: {component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]]}},
   busySheet: {component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]], busy: true}},
   split: {component: SplitStackComponent, height: 0, box: true, props: {item: inventory().items[2]}},
@@ -146,12 +151,13 @@ export class StoryScreenComponent implements OnInit {
   }
 
   ngOnInit() {
-    const {component, props, box} = screens[this.screen];
+    const {component, props, ready, box} = screens[this.screen];
     const made = this.container.createComponent(component);
     Object.assign(made.instance as object, props);
     if (!box) made.location.nativeElement.classList.add('ion-page');
     // Angular puts it after this element. It belongs inside
     this.container.element.nativeElement.append(made.location.nativeElement);
+    if (ready) setTimeout(() => ready(made.instance));
   }
 }
 

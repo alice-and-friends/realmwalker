@@ -114,6 +114,7 @@
             "configDir": ".storybook",
             "browserTarget": "app:build:storybook",
             "tsConfig": "tsconfig.storybook.json",
+            "experimentalZoneless": false,
             "port": 6006,
             "compodoc": false
           }
@@ -124,6 +125,7 @@
             "configDir": ".storybook",
             "browserTarget": "app:build:storybook",
             "tsConfig": "tsconfig.storybook.json",
+            "experimentalZoneless": false,
             "outputDir": "dist/storybook/app",
             "compodoc": false
           }

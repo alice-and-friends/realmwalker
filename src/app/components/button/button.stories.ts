@@ -13,7 +13,7 @@ const meta: Meta<ButtonComponent> = {
   decorators: [
     moduleMetadata({imports: [ButtonModule, EndingModule, IonicModule, StoryScreensModule]}),
     componentWrapperDecorator(story => `
-      <div style="box-sizing: border-box; min-height: 100vh; background: #1e1e1e; color: #fff">${story}</div>
+      <div style="background: #1e1e1e; color: #fff">${story}</div>
     `),
   ],
   parameters: {
@@ -59,7 +59,7 @@ const compare = (rows: Comparison[]) => ({template: rows.map(({title, screen, sp
     <section><p style="margin: 0 16px 8px">New, both</p><div style="box-sizing: border-box; width: 375px; background: #121212; padding: ${space}">${buttons}</div></section>
   </div>
 `).join('')});
-const stack = (buttons: string) => `<div style="display: grid; gap: 8px">${buttons}</div>`;
+const stack = (buttons: string) => `<div style="display: grid; gap: 4px">${buttons}</div>`;
 const stepper = `
   <div style="display: flex; align-items: center; gap: 8px">
     <button appButton kind="secondary" size="compact" aria-label="One less">−</button>
@@ -123,19 +123,12 @@ export const TodayAndNewSmall: Story = {
 export const TodayAndNewStates: Story = {
   name: 'Today and new: disabled and busy',
   render: () => compare([
-    {title: 'Busy: a battle starts', screen: 'dungeon', space: '12px', buttons: stack(`
+    {title: 'Busy: a battle starts', screen: 'busyDungeon', space: '12px', buttons: stack(`
       <button appButton kind="secondary" disabled>Change equipment</button>
       <button appButton kind="destructive" busy busyLabel="Starting">Battle!</button>
     `)},
     {title: 'Busy: an item is being equipped', screen: 'busySheet', space: '12px 22px', buttons: '<button appButton kind="secondary" busy busyLabel="Equipping">Equip</button>'},
   ]),
-  // The sample server never answers, so this stays busy
-  play: async ({canvasElement}) => {
-    for (let tries = 0; tries < 40 && canvasElement.querySelectorAll('ion-button.hydrated[color=danger]').length < 2; tries++) {
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    canvasElement.querySelectorAll<HTMLElement>('ion-button[color=danger]').forEach(button => button.click());
-  },
 };
 
 // The ending screen brings its own button styles, so today's are shown in the real component

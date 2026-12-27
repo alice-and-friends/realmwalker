@@ -13,7 +13,7 @@ const docsTheme = create({
 
 const preview: Preview = {
   decorators: [
-    // As in main.ts: without it, a story does not show what arrives later
+    // As in main.ts: without it, a story does not show what arrives later. Goes with experimentalZoneless in angular.json
     applicationConfig({providers: [provideZoneChangeDetection(), importProvidersFrom(IonicModule.forRoot())]}),
   ],
   parameters: {
