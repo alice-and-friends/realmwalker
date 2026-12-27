@@ -8,7 +8,8 @@ import {Inventory} from "../../../models/inventory";
 import {ModalService} from "../../../services/modal.service";
 import {NotificationService} from "../../../services/notification.service";
 import {groupItems, statLine, wornTotals} from "../../../models/equipment";
-import {catchError, map, Observable, tap} from "rxjs";
+import {catchError, map, Observable, tap, throwError} from "rxjs";
+import {isPlayerDead} from "../../../services/http-context";
 import {changeFailedMessage} from "../../../lib/refusal";
 
 @Component({
@@ -123,6 +124,7 @@ export class CharacterModalComponent  implements OnInit {
   // Refused, the stacks weren't what this screen showed: what they are now takes the place of the answer
   private reloadIfRefused(change: Observable<Inventory>): Observable<Inventory> {
     return change.pipe(catchError(error => {
+      if (isPlayerDead(error)) return throwError(() => error) // The death screen takes over
       console.error(error)
       return this.api.getInventory().pipe(tap({
         next: () => this.notifications.presentToast(changeFailedMessage(error)),

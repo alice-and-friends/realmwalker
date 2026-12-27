@@ -96,6 +96,19 @@ describe('NpcModalComponent selling', () => {
       .toHaveBeenCalledWith('No answer from the server. Your bag has been reloaded: check it before trying again.');
   });
 
+  it('leaves a death to the death screen', () => {
+    const {component, api, notifications} = trade([emeralds(1, 3)]);
+    api.sellItem.and.returnValue(throwError(() => ({status: 409, error: {error: 'player_dead'}})));
+    api.getInventory = jasmine.createSpy();
+    spyOn(console, 'error');
+
+    component.sell(component.sellRows[0]);
+
+    expect(api.getInventory).not.toHaveBeenCalled();
+    expect(notifications.presentToast).not.toHaveBeenCalled();
+    expect(component.trading).toBeFalse();
+  });
+
   it('sells nothing more until the last sale is answered', () => {
     const {component, api} = trade([emeralds(1, 3)]);
     const answer = new Subject<object>();

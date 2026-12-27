@@ -4,7 +4,8 @@ import {Inventory} from "../../../../models/inventory";
 import {TradeOffer} from "../../../../models/trade-offer";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 import {SoundAsset} from "../../../../services/sound.service";
-import {catchError, tap} from "rxjs";
+import {catchError, tap, throwError} from "rxjs";
+import {isPlayerDead} from "../../../../services/http-context";
 import {changeFailedMessage} from "../../../../lib/refusal";
 import {InventoryItem} from "../../../../models/inventory-item";
 
@@ -115,6 +116,7 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
 
   // Refused, what this screen offered wasn't what the player has
   private reloadRefused(refusal: unknown) {
+    if (isPlayerDead(refusal)) return throwError(() => refusal) // The death screen takes over
     console.error(refusal)
     return this.api.getInventory().pipe(tap({
       next: inventory => {

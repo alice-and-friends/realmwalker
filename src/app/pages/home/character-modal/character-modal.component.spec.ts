@@ -216,6 +216,22 @@ describe('CharacterModalComponent', () => {
       expect(component.changing).toBeFalse();
     });
 
+    it('leaves a death to the death screen', () => {
+      const api = jasmine.createSpyObj('ApiService', ['combineStacks', 'getInventory']);
+      const notifications = jasmine.createSpyObj('NotificationService', ['presentToast']);
+      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any, notifications);
+      component.setInventory(inventory(stack(1, 5), stack(2, 2)));
+      api.combineStacks.and.returnValue(throwError(() => ({status: 409, error: {error: 'player_dead'}})));
+      spyOn(console, 'error');
+
+      component.inspect(component.groups.bag[0]);
+      component.combine(component.otherStacks[0]);
+
+      expect(api.getInventory).not.toHaveBeenCalled();
+      expect(notifications.presentToast).not.toHaveBeenCalled();
+      expect(component.changing).toBeFalse();
+    });
+
     it('does not claim a reload that failed', () => {
       const api = jasmine.createSpyObj('ApiService', ['combineStacks', 'getInventory']);
       const notifications = jasmine.createSpyObj('NotificationService', ['presentToast']);
