@@ -51,7 +51,7 @@ Needs the battle API, which isn't merged yet (2026-12-25). See [combat.md](comba
 - **Character / Inventory:** name, level, XP bar ("200 XP for next level" at level 1), gold, and the item list with Equipped toggles. A new character starts with Brass Helmet, Leather Armor and Shortsword equipped and 10 gold.
 - **Journal:** runestone discovery count. Nothing else yet.
 - **Settings:** Sound, Item frames, Map tilt, Conditions on map (below or inside the HP bar), Levels on map, Developer mode, Credits, User ID, **Go to menu screen**, **Log out**.
-- **Compendium (`/compendium/...`):** Alice's own developer tool, not a player feature. There's no link to it from the game UI. It lists items, monsters, weapons, equipment, loot and portraits. The items view shows each item's price and bonus, and which monsters drop it, with "add" and remove (red ✕) controls that edit drop tables. Treat those controls as data-changing.
+- **Compendium (`/compendium/...`):** Alice's own developer tool, not a player feature. There's no link to it from the game UI. It lists items, monsters, weapons, equipment, loot and portraits. Tapping a monster in the monsters grid opens everything about it: health, defense, damage, attacks, immunities, resistances, loot and how it spawns. Nothing is hidden, because players don't see it (Alice, 2026-12-27). The items view shows each item's price and bonus, and which monsters drop it, with "add" and remove (red ✕) controls that edit drop tables. Treat those controls as data-changing.
 
 ## Bugs and rough edges seen
 

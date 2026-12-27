@@ -7,11 +7,14 @@ import { IonicModule } from '@ionic/angular/lazy';
 import { CompendiumRoutingModule } from './compendium-routing.module';
 
 import { MonstersPage } from './monsters.page';
+import { MonsterModalComponent } from './monster-modal.component';
 import { ItemsPage } from './items.page';
 import { LootPage } from './loot.page';
 import {EquipmentPage} from "./equipment.page";
 import {PortraitPage} from "./portrait.page";
 import {HomePageModule} from "../home/home.module";
+import {ItemListModule} from "../../components/item-list/item-list.module";
+import {TypedTextModule} from "../../components/typed-text/typed-text.module";
 import {WeaponsPage} from "./weapons.page";
 
 @NgModule({
@@ -21,7 +24,9 @@ import {WeaponsPage} from "./weapons.page";
     IonicModule,
     CompendiumRoutingModule,
     HomePageModule,
+    ItemListModule,
+    TypedTextModule,
   ],
-  declarations: [MonstersPage, ItemsPage, LootPage, EquipmentPage, WeaponsPage, PortraitPage]
+  declarations: [MonstersPage, MonsterModalComponent, ItemsPage, LootPage, EquipmentPage, WeaponsPage, PortraitPage]
 })
 export class CompendiumModule {}

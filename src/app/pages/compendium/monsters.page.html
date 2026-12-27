@@ -13,8 +13,10 @@
         <td><b>{{ level }}</b></td>
         <td *ngFor="let classification of classifications">
           <ul style="list-style: none; margin: 0; padding: 5px">
-            <li *ngFor="let monster of getMonsters(level, classification)" title="{{monster.name}}" style="display: inline-block; margin: 0; padding: 0;">
-              <ion-icon [src]="monster.icon" color="dark" style="width: 40px; height: 40px;"></ion-icon>
+            <li *ngFor="let monster of getMonsters(level, classification)" style="display: inline-block; margin: 0; padding: 0;">
+              <button type="button" title="{{monster.name}}" (click)="open(monster)" style="padding: 0; background: none;">
+                <ion-icon [src]="monster.icon" color="dark" aria-hidden="true" style="width: 40px; height: 40px;"></ion-icon>
+              </button>
             </li>
           </ul>
         </td>

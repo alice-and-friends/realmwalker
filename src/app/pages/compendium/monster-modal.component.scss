@@ -1,0 +1,44 @@
+.spawning, .no-loot, .label {
+  color: var(--ion-color-medium);
+  font-size: 13px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 10px 0;
+  text-align: center;
+  background: var(--ion-item-background);
+}
+
+.stat {
+  .number, .label {
+    display: block;
+  }
+
+  .number {
+    font-size: 22px;
+  }
+}
+
+h2 {
+  margin: 20px 0 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1); // As .rw-list-item
+
+  p {
+    margin: 3px 0 0;
+    font-size: 14px;
+  }
+
+  ion-icon {
+    flex: none;
+    font-size: 22px;
+  }
+}
