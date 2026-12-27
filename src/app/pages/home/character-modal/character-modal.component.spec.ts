@@ -1,4 +1,12 @@
-import {EMPTY} from "rxjs";
+import {CommonModule} from "@angular/common";
+import {NO_ERRORS_SCHEMA} from "@angular/core";
+import {TestBed} from "@angular/core/testing";
+import {IonicModule} from "@ionic/angular/lazy";
+import {EMPTY, of} from "rxjs";
+import {ItemListModule} from "../../../components/item-list/item-list.module";
+import {ApiService} from "../../../services/api.service";
+import {ModalService} from "../../../services/modal.service";
+import {UserService} from "../../../services/user.service";
 import {CharacterModalComponent} from "./character-modal.component";
 
 describe('CharacterModalComponent', () => {
@@ -25,5 +33,28 @@ describe('CharacterModalComponent', () => {
     expect(component.inspected?.equipped).toBeFalse();
     component.setInventory({id: '1', gold: 5, items: []});
     expect(component.inspected).toBeUndefined();
+  });
+
+  it('has an Unequip button on each worn item, which takes it off', () => {
+    const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
+    const userService = {activeUser: {name: 'Player', xpLevelReport: {level: 1, xp: 0, nextLevelProgress: 0, toNextLevel: 1}}, refresh: () => {}};
+    TestBed.configureTestingModule({
+      imports: [CommonModule, IonicModule.forRoot(), ItemListModule],
+      declarations: [CharacterModalComponent],
+      providers: [{provide: UserService, useValue: userService}, {provide: ModalService, useValue: {}},
+        {provide: ApiService, useValue: {getInventory: () => of({id: '1', gold: 0, items: [sword]})}}],
+      schemas: [NO_ERRORS_SCHEMA],
+    });
+    const fixture = TestBed.createComponent(CharacterModalComponent);
+    const toggle = spyOn(fixture.componentInstance, 'toggleEquipped');
+    const inspect = spyOn(fixture.componentInstance, 'inspect');
+    fixture.detectChanges();
+
+    const button = [...fixture.nativeElement.querySelectorAll('ion-row ion-button')]
+      .find((element: any) => element.textContent.trim() === 'Unequip') as HTMLElement;
+    expect(button).toBeDefined();
+    button.click();
+    expect(toggle).toHaveBeenCalledOnceWith(sword as any);
+    expect(inspect).not.toHaveBeenCalled();
   });
 });
