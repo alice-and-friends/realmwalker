@@ -54,7 +54,7 @@ export function compareWithWorn(item: InventoryItem, items: InventoryItem[]): Co
   const worn = items.filter(isWorn);
   const same = worn.filter(other => other.type === item.type);
   if (item.type === 'ring' && same.length < 2) return undefined; // There is room for two
-  const [replaced] = same;
+  const [replaced] = same.sort((a, b) => Number(a.id) - Number(b.id)); // The server takes the oldest ring
 
   let others: InventoryItem[] = [];
   if (item.type === 'weapon' && item.twoHanded) others = worn.filter(other => other.type === 'shield');

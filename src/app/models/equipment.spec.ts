@@ -63,4 +63,11 @@ describe('equipment', () => {
     expect(wornTotals([junk, sword])).toEqual({attack: 8, defense: 0});
     expect(compareWithWorn(bow, [junk, sword])?.removes).toEqual([]);
   });
+
+  it('compares a third ring with the one the server takes off, the oldest in the inventory', () => {
+    const ring = (id: number, name: string, defense: number, equipped = true) =>
+      item({id, name, defense, equipped, itemType: 'ring', equipable: true});
+    const compared = compareWithWorn(ring(9, 'New Ring', 5, false), [ring(8, 'Alpha Ring', 2), ring(3, 'Zeta Ring', 1)]);
+    expect(compared?.against).toBe('Zeta Ring');
+  });
 });
