@@ -53,6 +53,15 @@ describe('MonsterModalComponent', () => {
     expect(element().querySelectorAll('.attack [data-damage-type="poison"]').length).toBe(1);
   });
 
+  it('has an icon for each stat, hidden from screen readers because the label says the same', () => {
+    show();
+    const icons = Array.from(element().querySelectorAll<HTMLElement & {src: string}>('.stat ion-icon'));
+    expect(icons.map(icon => icon.src)).toEqual([
+      '/assets/icon/damage-type/healing.svg', '/assets/icon/inventory/slot-shield.svg', '/assets/icon/inventory/slot-sword.svg',
+    ]);
+    expect(icons.every(icon => icon.getAttribute('aria-hidden') === 'true')).toBeTrue();
+  });
+
   it('shows one number for damage without a range', () => {
     show({minDamage: 3, maxDamage: 3});
     expect(texts('.stat')).toContain('3 Damage');
