@@ -4,22 +4,16 @@ import {componentWrapperDecorator, moduleMetadata} from '@storybook/angular';
 import {EndingModule} from '../ending/ending.module';
 import {ButtonComponent} from './button.component';
 import {ButtonModule} from './button.module';
-
-// Ionic swaps these with the phone's theme. Fixed here, so that today's buttons look as on a dark phone on any computer.
-const darkPhone = `
-  --ion-color-dark: #f4f5f8; --ion-color-dark-contrast: #000000; --ion-color-dark-shade: #d7d8da; --ion-color-dark-tint: #f5f6f9;
-  --ion-color-medium: #989aa2; --ion-color-medium-contrast: #000000; --ion-color-medium-shade: #86888f; --ion-color-medium-tint: #a2a4ab;
-  --ion-color-light: #222428; --ion-color-light-contrast: #ffffff; --ion-color-light-shade: #1e2023; --ion-color-light-tint: #383a3e;
-`;
+import {StoryScreen, StoryScreensModule} from './story-screens';
 
 const meta: Meta<ButtonComponent> = {
   title: 'Design System/Button',
   component: ButtonComponent,
   tags: ['autodocs'],
   decorators: [
-    moduleMetadata({imports: [ButtonModule, EndingModule, IonicModule]}),
+    moduleMetadata({imports: [ButtonModule, EndingModule, IonicModule, StoryScreensModule]}),
     componentWrapperDecorator(story => `
-      <div style="${darkPhone} box-sizing: border-box; width: 375px; max-width: 100%; padding: 16px; background: #1e1e1e; color: #fff">${story}</div>
+      <div style="box-sizing: border-box; min-height: 100vh; background: #1e1e1e; color: #fff">${story}</div>
     `),
   ],
   parameters: {
@@ -47,10 +41,31 @@ The one button of the game: \`<button appButton>\`, from \`ButtonModule\`. No ga
 export default meta;
 type Story = StoryObj<ButtonComponent>;
 
-const columns = 'display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center';
-const head = '<strong>Today</strong><strong>New</strong>';
-const note = (text: string) => `<small style="grid-column: 1 / -1; margin-top: 8px; opacity: 0.7">${text}</small>`;
-const compare = (rows: string) => ({template: `<div style="${columns}">${head}${rows}</div>`});
+const phone = (content: string) => `<div style="box-sizing: border-box; width: 375px; max-width: 100%; padding: 16px">${content}</div>`;
+
+interface Comparison {
+  title: string;
+  screen: StoryScreen;
+  space: string; // Around the new buttons: as on the screen
+  buttons: string;
+}
+
+// The game's real screens on both kinds of phone, and the new buttons as wide as they would be there
+const compare = (rows: Comparison[]) => ({template: rows.map(({title, screen, space, buttons}) => `
+  <h2 style="margin: 0; padding: 24px 16px 0">${title}</h2>
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 24px; padding: 12px 0 8px">
+    <section><p style="margin: 0 16px 8px">Today, Android</p><app-story-screen screen="${screen}" phone="md"></app-story-screen></section>
+    <section><p style="margin: 0 16px 8px">Today, iPhone</p><app-story-screen screen="${screen}" phone="ios"></app-story-screen></section>
+    <section><p style="margin: 0 16px 8px">New, both</p><div style="box-sizing: border-box; width: 375px; background: #121212; padding: ${space}">${buttons}</div></section>
+  </div>
+`).join('')});
+const stack = (buttons: string) => `<div style="display: grid; gap: 8px">${buttons}</div>`;
+const stepper = `
+  <div style="display: flex; align-items: center; gap: 8px">
+    <button appButton kind="secondary" size="compact" aria-label="One less">−</button>
+    <strong style="min-width: 30px; text-align: center">3x</strong>
+    <button appButton kind="secondary" size="compact" aria-label="One more">+</button>
+  </div>`;
 
 export const Playground: Story = {
   args: {kind: 'primary', size: 'full', disabled: false, busy: false, busyLabel: 'Equipping'},
@@ -60,92 +75,88 @@ export const Playground: Story = {
   },
   render: args => ({
     props: args,
-    template: `<button appButton [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel">Equip</button>`,
+    template: phone(`<button appButton [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel">Equip</button>`),
   }),
 };
 
 export const TodayAndNew: Story = {
   name: 'Today and new: full buttons',
-  render: () => compare(`
-    ${note('Main action')}
-    <ion-button expand="block" color="dark">Journey onwards</ion-button>
-    <button appButton>Journey onwards</button>
-    ${note('Red')}
-    <ion-button expand="block" color="danger"><ion-icon slot="start" src="/assets/icon/light-sabers.svg"></ion-icon>Battle!</ion-button>
-    <button appButton kind="destructive"><ion-icon src="/assets/icon/light-sabers.svg" aria-hidden="true"></ion-icon>Battle!</button>
-    ${note('Green')}
-    <ion-button expand="block" color="success">Take all</ion-button>
-    <button appButton kind="success">Take all</button>
-    ${note('Second choice, which has three looks today')}
-    <ion-button expand="block" color="medium" fill="outline">Cancel</ion-button>
-    <button appButton kind="secondary">Cancel</button>
-    <ion-button expand="block" color="dark" fill="outline"><ion-icon slot="start" src="/assets/icon/switch-weapon.svg"></ion-icon>Change</ion-button>
-    <button appButton kind="secondary"><ion-icon src="/assets/icon/switch-weapon.svg" aria-hidden="true"></ion-icon>Change</button>
-    <ion-button expand="block" color="light">Equip</ion-button>
-    <button appButton kind="secondary">Equip</button>
-  `),
+  render: () => compare([
+    {title: 'Monster', screen: 'dungeon', space: '12px', buttons: stack(`
+      <button appButton kind="secondary"><ion-icon src="/assets/icon/switch-weapon.svg" aria-hidden="true"></ion-icon>Change equipment</button>
+      <button appButton kind="destructive"><ion-icon src="/assets/icon/light-sabers.svg" aria-hidden="true"></ion-icon>Battle!</button>
+    `)},
+    {title: 'Battle site', screen: 'site', space: '12px 20px', buttons: '<button appButton>Journey onwards</button>'},
+    {title: 'Landmark', screen: 'renewable', space: '12px', buttons: stack(`
+      <button appButton kind="success">Take all</button>
+      <button appButton>No thanks</button>
+    `)},
+    {title: 'Item sheet', screen: 'sheet', space: '12px 22px', buttons: '<button appButton kind="secondary">Equip</button>'},
+  ]),
 };
 
 export const TodayAndNewSmall: Story = {
   name: 'Today and new: small buttons',
-  render: () => compare(`
-    ${note('Minus and plus')}
-    <div style="display: flex; align-items: center; gap: 8px">
-      <ion-button size="small" color="medium" fill="outline" aria-label="One less">−</ion-button>
-      <strong>3x</strong>
-      <ion-button size="small" color="medium" fill="outline" aria-label="One more">+</ion-button>
-    </div>
-    <div style="display: flex; align-items: center; gap: 8px">
-      <button appButton kind="secondary" size="compact" aria-label="One less">−</button>
-      <strong style="min-width: 30px; text-align: center">3x</strong>
-      <button appButton kind="secondary" size="compact" aria-label="One more">+</button>
-    </div>
-    ${note('In a row')}
-    <div><ion-button size="small" color="dark">Buy</ion-button></div>
-    <div><button appButton size="compact">Buy</button></div>
-    <div><ion-button size="small" color="dark" fill="outline">Equip</ion-button></div>
-    <div><button appButton kind="secondary" size="compact">Equip</button></div>
-    ${note('Icon only')}
-    <ion-buttons><ion-button color="medium" aria-label="Close"><ion-icon name="close"></ion-icon></ion-button></ion-buttons>
-    <div><button appButton size="icon" aria-label="Close"><ion-icon name="close" aria-hidden="true"></ion-icon></button></div>
-  `),
+  render: () => compare([
+    {title: 'Splitting a stack', screen: 'split', space: '12px 16px', buttons: `
+      <div style="display: grid; justify-items: center; gap: 16px">${stepper}
+        <div style="display: flex; gap: 8px; width: 100%">
+          <button appButton kind="secondary">Cancel</button>
+          <button appButton kind="secondary">Split</button>
+        </div>
+      </div>
+    `},
+    {title: 'Selling', screen: 'sell', space: '12px', buttons: `
+      <div style="display: flex; align-items: center; justify-content: space-between">${stepper}<button appButton size="compact">Sell 3 for 150 gold</button></div>
+    `},
+    {title: 'Buying', screen: 'buy', space: '12px', buttons: '<div style="display: flex; justify-content: flex-end"><button appButton size="compact">Buy</button></div>'},
+    {title: 'Character', screen: 'character', space: '12px', buttons: `
+      <div style="display: grid; justify-items: end; gap: 16px">
+        <button appButton size="icon" aria-label="Close"><ion-icon name="close" aria-hidden="true"></ion-icon></button>
+        <button appButton kind="secondary" size="compact">Unequip</button>
+        <button appButton kind="secondary" size="compact">Equip</button>
+      </div>
+    `},
+  ]),
 };
 
 export const TodayAndNewStates: Story = {
   name: 'Today and new: disabled and busy',
-  render: () => compare(`
-    ${note('Disabled')}
-    <ion-button expand="block" color="dark" disabled>Search</ion-button>
-    <button appButton disabled>Search</button>
-    <ion-button expand="block" color="medium" fill="outline" disabled>Cancel</ion-button>
-    <button appButton kind="secondary" disabled>Cancel</button>
-    ${note('Busy')}
-    <ion-button expand="block" color="danger"><ion-spinner></ion-spinner></ion-button>
-    <button appButton kind="destructive" busy busyLabel="Starting">Battle!</button>
-    <ion-button expand="block" color="light" disabled>Equip</ion-button>
-    <button appButton kind="secondary" busy busyLabel="Equipping">Equip</button>
-  `),
+  render: () => compare([
+    {title: 'Busy: a battle starts', screen: 'dungeon', space: '12px', buttons: stack(`
+      <button appButton kind="secondary" disabled>Change equipment</button>
+      <button appButton kind="destructive" busy busyLabel="Starting">Battle!</button>
+    `)},
+    {title: 'Busy: an item is being equipped', screen: 'busySheet', space: '12px 22px', buttons: '<button appButton kind="secondary" busy busyLabel="Equipping">Equip</button>'},
+  ]),
+  // The sample server never answers, so this stays busy
+  play: async ({canvasElement}) => {
+    for (let tries = 0; tries < 40 && canvasElement.querySelectorAll('ion-button.hydrated[color=danger]').length < 2; tries++) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    canvasElement.querySelectorAll<HTMLElement>('ion-button[color=danger]').forEach(button => button.click());
+  },
 };
 
 // The ending screen brings its own button styles, so today's are shown in the real component
 export const TodayEnding: Story = {
-  name: 'Today: battle ending',
+  name: 'Today and new: battle ending',
   render: () => ({template: `
-    <div style="position: relative; height: 560px; overflow: hidden">
-      <app-ending kind="over" size="small">
-        <button footer type="button">Keep fighting</button>
-        <button footer type="button" class="secondary">Abandon battle</button>
-      </app-ending>
-    </div>
-  `}),
-};
-
-export const NewEnding: Story = {
-  name: 'New: battle ending buttons',
-  render: () => ({template: `
-    <div style="display: grid; gap: 10px">
-      <button appButton>Keep fighting</button>
-      <button appButton kind="secondary">Abandon battle</button>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 16px 0">
+      <section><p style="margin: 0 16px 8px">Today, both</p>
+        <div style="position: relative; width: 375px; height: 560px; overflow: hidden">
+          <app-ending kind="over" size="small">
+            <button footer type="button">Keep fighting</button>
+            <button footer type="button" class="secondary">Abandon battle</button>
+          </app-ending>
+        </div>
+      </section>
+      <section><p style="margin: 0 16px 8px">New, both</p>
+        <div style="box-sizing: border-box; display: grid; gap: 10px; width: 375px; padding: 16px 20px; background: #121212">
+          <button appButton>Keep fighting</button>
+          <button appButton kind="secondary">Abandon battle</button>
+        </div>
+      </section>
     </div>
   `}),
 };
@@ -153,11 +164,11 @@ export const NewEnding: Story = {
 export const EveryState: Story = {
   render: () => ({
     props: {kinds: ['primary', 'secondary', 'destructive', 'success']},
-    template: `
+    template: phone(`
       <div style="display: grid; gap: 12px">
         <ng-container *ngFor="let kind of kinds">
           <button appButton [kind]="kind">{{kind}}</button>
-          <div style="${columns}">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
             <button appButton [kind]="kind" disabled>Disabled</button>
             <button appButton [kind]="kind" busy busyLabel="Working">Busy</button>
           </div>
@@ -173,6 +184,6 @@ export const EveryState: Story = {
           <button appButton size="icon" aria-label="Close" busy><ion-icon name="close" aria-hidden="true"></ion-icon></button>
         </div>
       </div>
-    `,
+    `),
   }),
 };

@@ -1,4 +1,4 @@
-import {importProvidersFrom} from '@angular/core';
+import {importProvidersFrom, provideZoneChangeDetection} from '@angular/core';
 import {IonicModule} from '@ionic/angular/lazy';
 import {applicationConfig} from '@storybook/angular';
 import type {Preview} from '@storybook/angular';
@@ -13,7 +13,8 @@ const docsTheme = create({
 
 const preview: Preview = {
   decorators: [
-    applicationConfig({providers: [importProvidersFrom(IonicModule.forRoot())]}),
+    // As in main.ts: without it, a story does not show what arrives later
+    applicationConfig({providers: [provideZoneChangeDetection(), importProvidersFrom(IonicModule.forRoot())]}),
   ],
   parameters: {
     layout: 'centered',

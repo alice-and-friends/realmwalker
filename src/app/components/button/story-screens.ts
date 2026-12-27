@@ -1,0 +1,175 @@
+import {CommonModule} from '@angular/common';
+import {Component, HostBinding, Input, NgModule, OnInit, Type, ViewContainerRef} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {Router} from '@angular/router';
+import {IonicModule} from '@ionic/angular/lazy';
+import {NEVER, of} from 'rxjs';
+import {CountdownPipe} from '../../countdown.pipe';
+import {DirectivesModule} from '../../directives/directives.module';
+import {Dungeon} from '../../models/dungeon';
+import {Inventory} from '../../models/inventory';
+import {Npc} from '../../models/npc';
+import {Renewable} from '../../models/renewable';
+import {CharacterModalComponent} from '../../pages/home/character-modal/character-modal.component';
+import {BattleSiteModalComponent} from '../../pages/home/location-modal/battle-site-modal/battle-site-modal.component';
+import {DungeonModalComponent} from '../../pages/home/location-modal/dungeon-modal/dungeon-modal.component';
+import {NpcModalComponent} from '../../pages/home/location-modal/npc-modal/npc-modal.component';
+import {RenewableModalComponent} from '../../pages/home/location-modal/renewable-modal/renewable-modal.component';
+import {AnalyticsService} from '../../services/analytics.service';
+import {ApiService} from '../../services/api.service';
+import {ModalService} from '../../services/modal.service';
+import {NotificationService} from '../../services/notification.service';
+import {SoundService} from '../../services/sound.service';
+import {UserService} from '../../services/user.service';
+import {HpBarComponent} from '../hp-bar/hp-bar.component';
+import {ItemListModule} from '../item-list/item-list.module';
+import {ItemSheetComponent} from '../item-sheet/item-sheet.component';
+import {ModalHeaderComponent} from '../modal-header/modal-header.component';
+import {SplitStackComponent} from '../split-stack/split-stack.component';
+
+// The game's own screens for the stories, so that "today" always is what the game shows. Local sample data, no API.
+
+const sword = {
+  id: 'sword-1', itemId: 'shortsword', itemType: 'weapon', name: 'Shortsword', icon: 'gladius', rarity: 'common',
+  equipable: true, equipped: true, attack: 8, defense: 0, bonuses: [],
+};
+const blade = {...sword, id: 'blade-1', itemId: 'sun-blade', name: 'Sun Blade', icon: 'sun-blade', rarity: 'legendary', equipped: false, attack: 14};
+const emeralds = {
+  id: 'emeralds-1', itemId: 'small-emerald', itemType: 'valuable', name: 'Small Emerald', icon: 'topaz', rarity: 'rare',
+  equipable: false, equipped: false, stackable: true, quantity: 7, attack: 0, defense: 0, bonuses: [], value: 400,
+};
+const inventory = () => new Inventory({id: '1', gold: 1240, items: [sword, blade, emeralds, {...emeralds, id: 'emeralds-2', quantity: 3}]});
+const place = {id: '1', name: 'Flower Forest', coordinates: {latitude: 0, longitude: 0}};
+const monster = {name: 'Scorpion', icon: 'scorpion', level: 3, classification: 'beast', description: 'It waits in the sand.'};
+
+const api = {
+  getDungeon: (id: string) => of(new Dungeon({
+    ...place, type: 'Dungeon', status: id === 'site' ? 'defeated' : 'active', monster, searchable: false, alreadySearched: true,
+  }, 0)),
+  getRenewable: () => of(new Renewable({...place, type: 'Renewable', renewableType: 'flower_forest', inventory: {items: [emeralds]}}, 0)),
+  getNpc: () => of(new Npc({
+    ...place, type: 'Npc', name: 'Bram', species: 'human', role: 'shopkeeper', shopType: 'equipment', portrait: 'alchemist',
+    buyOffers: [{...emeralds, type: 'valuable', buyOffer: 50}], sellOffers: [{...sword, type: 'weapon', sellOffer: 120}],
+  }, 0)),
+  getInventory: () => of(inventory()),
+  startBattle: () => NEVER, // Stays busy
+};
+
+const user = {
+  name: 'Player', preferences: {itemFrames: 'None'}, conditions: [],
+  hp: {current: 68, max: 100, regenPerHour: 0, progress: 0, nextChangeInSeconds: null},
+  xpLevelReport: {level: 4, xp: 1200, nextLevelProgress: 40, toNextLevel: 800},
+};
+
+interface Screen {
+  component: Type<unknown>;
+  height: number; // Enough to see the buttons
+  props?: object; // As componentProps of a modal
+  box?: boolean; // Not a page: as tall as its content
+}
+
+const screens: Record<string, Screen> = {
+  dungeon: {component: DungeonModalComponent, height: 370, props: {locationId: 'monster', refreshMap: () => {}}},
+  site: {component: BattleSiteModalComponent, height: 260, props: {locationId: 'site', refreshMap: () => {}}},
+  renewable: {component: RenewableModalComponent, height: 400, props: {locationId: 'renewable'}},
+  buy: {component: NpcModalComponent, height: 330, props: {locationId: 'npc'}},
+  sell: {component: NpcModalComponent, height: 360, props: {locationId: 'npc', tradingMode: 'sell'}},
+  character: {component: CharacterModalComponent, height: 660},
+  sheet: {component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]]}},
+  busySheet: {component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]], busy: true}},
+  split: {component: SplitStackComponent, height: 0, box: true, props: {item: inventory().items[2]}},
+};
+
+export type StoryScreen = keyof typeof screens;
+
+// One screen, as wide as on a phone. Ionic draws what is inside an element with a mode attribute in that mode.
+// The colors are those of a dark phone (theme/variables.scss), which the computer may not be.
+@Component({
+  selector: 'app-story-screen',
+  template: '',
+  styles: [`
+    :host {
+      --ion-color-dark: #f4f5f8;
+      --ion-color-dark-contrast: #000;
+      --ion-color-medium: #989aa2;
+      --ion-color-medium-contrast: #000;
+      --ion-color-light: #222428;
+      --ion-color-light-contrast: #fff;
+      --ion-text-color: #fff;
+      --ion-text-color-rgb: 255, 255, 255;
+      --ion-background-color: #121212;
+      --ion-toolbar-background: #1f1f1f;
+      --ion-item-background: #1e1e1e;
+      --ion-font-family: Roboto, "Helvetica Neue", sans-serif;
+
+      position: relative;
+      display: block;
+      box-sizing: border-box;
+      width: 375px;
+      overflow: hidden;
+      background: var(--ion-background-color);
+      color: var(--ion-text-color);
+      font-family: var(--ion-font-family);
+    }
+
+    :host([mode=ios]) {
+      --ion-background-color: #1a1a1a;
+      --ion-toolbar-background: #262626;
+      --ion-item-background: #000;
+      --ion-font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, sans-serif;
+    }
+
+    /* As Ionic does in a modal: html.ios ion-modal ion-toolbar in its core.css */
+    :host([mode=ios]) ::ng-deep ion-toolbar {
+      padding-right: 8px;
+      padding-left: 8px;
+    }
+
+    /* As ion-modal.split-stack-modal in global.scss */
+    :host([data-screen=split]) {
+      box-sizing: content-box;
+      width: 360px;
+      border: 1px solid #6b5a43;
+      border-radius: 8px;
+    }
+  `],
+  standalone: false,
+})
+export class StoryScreenComponent implements OnInit {
+  @Input({required: true}) @HostBinding('attr.data-screen') screen!: StoryScreen;
+  @Input() @HostBinding('attr.mode') phone: 'md' | 'ios' = 'md'; // Android or iPhone
+
+  constructor(private container: ViewContainerRef) {}
+
+  @HostBinding('style.height.px') get height() {
+    return screens[this.screen].height || null;
+  }
+
+  ngOnInit() {
+    const {component, props, box} = screens[this.screen];
+    const made = this.container.createComponent(component);
+    Object.assign(made.instance as object, props);
+    if (!box) made.location.nativeElement.classList.add('ion-page');
+    // Angular puts it after this element. It belongs inside
+    this.container.element.nativeElement.append(made.location.nativeElement);
+  }
+}
+
+@NgModule({
+  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule],
+  declarations: [
+    StoryScreenComponent, DungeonModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
+    CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe,
+  ],
+  exports: [StoryScreenComponent],
+  providers: [
+    {provide: ApiService, useValue: api},
+    {provide: UserService, useValue: {activeUser: user, refresh: () => {}}},
+    {provide: ModalService, useValue: {dismiss: () => {}}},
+    {provide: NotificationService, useValue: {presentToast: () => {}}},
+    {provide: SoundService, useValue: {playSound: () => {}}},
+    {provide: AnalyticsService, useValue: {}},
+    {provide: Router, useValue: {}},
+  ],
+})
+export class StoryScreensModule {}
