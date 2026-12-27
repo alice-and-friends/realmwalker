@@ -8,7 +8,7 @@ const loginState = (loggingIn: boolean) => moduleMetadata({
 });
 
 const meta: Meta<NoAnswerComponent> = {
-  title: 'Buttons/Recovery Actions',
+  title: 'Components/No Answer',
   component: NoAnswerComponent,
   tags: ['autodocs'],
   decorators: [],
