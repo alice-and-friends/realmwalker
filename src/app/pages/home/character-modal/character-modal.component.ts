@@ -105,7 +105,7 @@ export class CharacterModalComponent  implements OnInit {
     this.changeInventory(() => this.api.combineStacks(id, other.id))
   }
 
-  private changing = false // The inventory, on the server
+  changing = false // The inventory, on the server
 
   // One at a time: each answer is the whole inventory, and a late older one would undo a newer
   private changeInventory(change: () => Observable<Inventory>) {

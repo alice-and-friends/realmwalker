@@ -14,6 +14,7 @@ export class ItemSheetComponent implements OnChanges {
   @Input({required: true}) item!: InventoryItem;
   @Input() worn: InventoryItem[] = []; // What the player wears now, to compare with
   @Input() otherStacks: InventoryItem[] = []; // Of the same thing, to combine with
+  @Input() busy = false; // A change is on its way
   @Output() toggle = new EventEmitter<InventoryItem>();
   @Output() split = new EventEmitter<InventoryItem>();
   @Output() combine = new EventEmitter<InventoryItem>(); // With the chosen stack

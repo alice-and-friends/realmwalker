@@ -100,4 +100,12 @@ describe('ItemSheetComponent', () => {
   it('tells Ionic that it scrolls', () => {
     expect(show(worn).fixture.nativeElement.querySelector('.item-sheet').classList).toContain('ion-content-scroll-host');
   });
+
+  it('disables every action while a change is on its way', () => {
+    const {fixture} = show(item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true}), [], [worn]);
+    fixture.componentRef.setInput('busy', true);
+    fixture.detectChanges();
+    const buttons = [...fixture.nativeElement.querySelectorAll('ion-button')] as any[];
+    expect(buttons.map(button => button.disabled)).toEqual([true, true, true]);
+  });
 });
