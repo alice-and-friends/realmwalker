@@ -173,8 +173,63 @@ button {
   }
 }
 
-.story {
+.said {
   flex: none;
+}
+
+// The newest line stays at the bottom, and pushes the earlier ones up and out
+.telling .said {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 16px);
+
+  > * {
+    flex: none;
+  }
+}
+
+.older p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  opacity: 0.2;
+  transition: font-size 0.35s, opacity 0.35s;
+
+  &:nth-last-child(2) {
+    font-size: 14px;
+    opacity: 0.35;
+  }
+
+  &:last-child {
+    font-size: 16px;
+    opacity: 0.55;
+    animation: recede 0.35s;
+  }
+}
+
+.telling .newest {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: arrive 0.35s;
+
+  > p {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+@keyframes recede {
+  from { font-size: 20px; opacity: 1; }
+}
+
+@keyframes arrive {
+  from { grid-template-rows: 0fr; opacity: 0; }
+}
+
+.story {
 
   p {
     margin: 0 0 8px;
@@ -300,7 +355,7 @@ button {
   .hints {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     color: #b0b0b0;
     font-size: 14px;
   }
@@ -311,15 +366,15 @@ button {
   }
 
   .track {
-    height: 6px;
+    height: 2px;
     overflow: hidden;
-    border-radius: 3px;
+    border-radius: 1px;
     background: #333;
   }
 
   .fill {
     height: 100%;
-    border-radius: 3px;
+    border-radius: 1px;
     background: #d0d0d0;
     transform-origin: left;
     animation: fill 3s linear both; // EVENT_MS
@@ -349,7 +404,13 @@ app-player-status + button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dots i {
+  .dots i,
+  .older p:last-child,
+  .telling .newest {
     animation: none;
+  }
+
+  .older p {
+    transition: none;
   }
 }

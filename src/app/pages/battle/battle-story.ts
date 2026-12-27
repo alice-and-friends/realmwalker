@@ -7,6 +7,8 @@ import {FLEE, PlayerAction} from "../../models/player-action";
 import {TextPart} from "../../models/typed-text";
 
 export const EVENT_MS = 3_000;
+// Shown above the line being told
+export const EARLIER_LINES = 3;
 export const SLOW_AFTER_MS = 5_000;
 export const TIMEOUT_MS = 15_000;
 // When the screen changes by itself, a tap this soon after was meant for what was there before
@@ -89,6 +91,13 @@ export class BattleStory {
   // Of the text, for its colors
   get parts(): TextPart[] | undefined {
     return this.state === 'telling' ? this.events[this.eventIndex].parts : undefined;
+  }
+
+  // The lines before the one being told, also of turns before. The index counts from the first line of the battle.
+  get earlier(): {index: number, text: string, parts?: TextPart[]}[] {
+    if (this.state !== 'telling') return [];
+    const lines = this.log.flatMap(turn => turn.lines);
+    return lines.map((line, index) => ({...line, index})).slice(-1 - EARLIER_LINES, -1);
   }
 
   // With what has been told of the current turn

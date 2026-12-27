@@ -25,11 +25,26 @@
   </div>
 
   <!-- A tap anywhere on the box goes on. The button in it does the same for keyboards and screen readers. -->
-  <div class="area" [class.box]="story.state !== 'choosing'" (click)="story.tap()">
-    <div class="story" role="status">
-      <p *ngIf="story.text" class="text"><app-typed-text [text]="story.text" [parts]="story.parts"></app-typed-text></p>
-      <p *ngIf="story.state === 'waiting' && story.slow">This is taking longer than usual.</p>
-      <p *ngIf="story.state === 'failed'">Your fight is safe. Check your connection and try again.</p>
+  <div
+    class="area"
+    [class.box]="story.state !== 'choosing'"
+    [class.telling]="story.state === 'telling'"
+    (click)="story.tap()">
+    <div class="said">
+      <!-- Told before, so screen readers don't get them again -->
+      <div class="older" aria-hidden="true">
+        <p *ngFor="let line of story.earlier; trackBy: byLine"><app-typed-text [text]="line.text" [parts]="line.parts"></app-typed-text></p>
+      </div>
+      <div class="story" role="status">
+        <!-- A new element for each event, so that it arrives again -->
+        <ng-container *ngIf="story.text">
+          <div class="newest" *ngFor="let event of [story.eventIndex]">
+            <p class="text"><app-typed-text [text]="story.text" [parts]="story.parts"></app-typed-text></p>
+          </div>
+        </ng-container>
+        <p *ngIf="story.state === 'waiting' && story.slow">This is taking longer than usual.</p>
+        <p *ngIf="story.state === 'failed'">Your fight is safe. Check your connection and try again.</p>
+      </div>
     </div>
 
     <ng-container [ngSwitch]="story.state">
@@ -55,7 +70,6 @@
 
       <div *ngSwitchCase="'telling'" class="progress">
         <div class="hints">
-          <span>{{story.eventIndex + 1}} of {{story.events.length}}</span>
           <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>
         </div>
         <div *ngIf="!story.reducedMotion" class="track">
