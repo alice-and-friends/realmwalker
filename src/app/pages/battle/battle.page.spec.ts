@@ -135,22 +135,66 @@ describe('BattlePage', () => {
     answer.next(new BattleTurnResult(turnData()));
     fixture.detectChanges();
     expect(text('[role=status] .spoken')).toBe('One.');
-    expect(text('.hints')).toBe('1 of 3Tap to skip ahead');
+    expect(text('.hints')).toBe('Tap to skip ahead'); // No counter
+    expect(getComputedStyle(button('Tap to skip ahead')).fontSize).toBe('12px');
     expect(element().querySelector<HTMLElement>('.opponent .fill')!.style.width).toBe('40%');
 
     const progress = element().querySelector('.progress .fill');
     tick(TAP_GUARD_MS);
     click('Tap to skip ahead'); // One event, though the box around it listens too
-    expect(text('.hints span')).toBe('2 of 3');
+    expect(text('.story .text')).toBe('Two.');
     expect(element().querySelector('.progress .fill')).not.toBe(progress); // Starts again
     element().querySelector<HTMLElement>('.area')!.click();
     fixture.detectChanges();
-    expect(text('.hints span')).toBe('3 of 3');
+    expect(text('.story .text')).toBe('Three.');
     tick(EVENT_MS);
     fixture.detectChanges();
     expect(all('.move').length).toBe(2);
     expect(text('h1')).toBe('Turn 4');
     page.ngOnDestroy();
+  }));
+
+  it('keeps up to three earlier lines above the newest, out of the screen reader\'s way', fakeAsync(() => {
+    const older = () => all('.older p').map(line => line.querySelector('.spoken')?.textContent ?? line.textContent!.trim());
+    open({log: [{turn: 1, lines: [{text: 'Long ago.'}]}, {turn: 2, lines: [{text: 'Before.'}, {text: 'Earlier.'}]}]});
+    expect(older()).toEqual([]); // Choosing
+    click('Unarmed Strike');
+    expect(older()).toEqual(['Long ago.', 'Before.', 'Earlier.']); // Waiting, above what the player does
+    const data = turnData();
+    data.battle.log = [{turn: 1, lines: [{text: 'Long ago.'}]}, {turn: 2, lines: [{text: 'Before.'}, {text: 'Earlier.'}]}, data.battle.log[1]];
+    answer.next(new BattleTurnResult(data));
+    fixture.detectChanges();
+    expect(older()).toEqual(['Long ago.', 'Before.', 'Earlier.']);
+    expect(element().querySelector('.older')!.getAttribute('aria-hidden')).toBe('true');
+    expect(element().querySelector('[role=status] .older')).toBeNull();
+
+    const kept = all('.older p')[1];
+    tick(EVENT_MS);
+    fixture.detectChanges();
+    expect(older()).toEqual(['Before.', 'Earlier.', 'One.']);
+    expect(all('.older p')[0]).toBe(kept); // The same element, so it can move and fade
+    expect(all('.older p')[2].querySelector('[data-damage-type=poison]')!.textContent).toBe('One');
+    expect(text('.story .text')).toBe('Two.');
+    page.ngOnDestroy();
+    flush();
+  }));
+
+  it('has the line about the move where the newest line of the story is', fakeAsync(() => {
+    const fromBottom = () => Math.round(element().querySelector('.area')!.getBoundingClientRect().bottom
+      - element().querySelector('.story .text')!.getBoundingClientRect().bottom);
+    const settle = () => document.getAnimations()
+      .filter(animation => animation.effect!.getComputedTiming().iterations !== Infinity) // The dots go on
+      .forEach(animation => animation.finish());
+    open();
+    click('Unarmed Strike');
+    settle();
+    const waiting = fromBottom();
+    answer.next(new BattleTurnResult(turnData()));
+    fixture.detectChanges();
+    settle();
+    expect(waiting).toBe(fromBottom());
+    page.ngOnDestroy();
+    flush();
   }));
 
   it('shows the player alone when the opponent is gone', fakeAsync(() => {
@@ -166,7 +210,7 @@ describe('BattlePage', () => {
     click('Unarmed Strike');
     answer.next(new BattleTurnResult(turnData()));
     fixture.detectChanges();
-    expect(text('.hints')).toBe('1 of 3Tap to go on');
+    expect(text('.hints')).toBe('Tap to go on');
     expect(element().querySelector('.progress .track')).toBeNull();
     page.ngOnDestroy();
   }));
