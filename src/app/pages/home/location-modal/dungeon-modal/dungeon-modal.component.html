@@ -16,16 +16,13 @@
     ></app-modal-header>
     <p *ngIf="defeated; else fight" class="ion-text-center">This monster has already been defeated.</p>
     <ng-template #fight>
-      <ion-button expand="block" fill="outline" color="dark" (click)="changeEquipment()" [disabled]="loading || loadingBattle">
+      <app-button kind="secondary" (click)="changeEquipment()" [disabled]="loading || loadingBattle">
         <ion-icon slot="start" src="/assets/icon/switch-weapon.svg"></ion-icon> Change equipment
-      </ion-button>
+      </app-button>
 
-      <ion-button expand="block" color="danger" (click)="battle()" [disabled]="loading">
-        <ion-spinner *ngIf="loadingBattle; else battleCTA"></ion-spinner>
-        <ng-template #battleCTA>
-          <ion-icon slot="start" src="/assets/icon/light-sabers.svg"></ion-icon> Battle!
-        </ng-template>
-      </ion-button>
+      <app-button kind="destructive" (click)="battle()" [disabled]="loading" [busy]="loadingBattle" busyLabel="Starting">
+        <ion-icon slot="start" src="/assets/icon/light-sabers.svg"></ion-icon> Battle!
+      </app-button>
     </ng-template>
   </div>
 </ion-content>

@@ -32,12 +32,15 @@
 
   <p *ngIf="item.value">Value: {{item.value | number}} gold</p>
 
-  <ion-button *ngIf="item.equipable" expand="block" color="light" [disabled]="busy" (click)="toggle.emit(item)">
+  <app-button *ngIf="item.equipable" kind="secondary" [disabled]="busy" [busy]="busy && pressed === item"
+              [busyLabel]="item.equipped ? 'Unequipping' : 'Equipping'" (click)="pressed = item; toggle.emit(item)">
     {{item.equipped ? 'Unequip' : 'Equip'}}
-  </ion-button>
+  </app-button>
 
-  <ion-button *ngFor="let other of otherStacks; trackBy: byId" expand="block" fill="outline" color="medium" [disabled]="busy" (click)="combine.emit(other)">
+  <app-button *ngFor="let other of otherStacks; trackBy: byId" kind="secondary" [disabled]="busy" [busy]="busy && pressed === other"
+              busyLabel="Combining" (click)="pressed = other; combine.emit(other)">
     Combine with stack of {{other.quantity}}
-  </ion-button>
-  <ion-button *ngIf="item.quantity > 1" expand="block" color="light" [disabled]="busy" (click)="split.emit(item)">Split stack</ion-button>
+  </app-button>
+  <app-button *ngIf="item.quantity > 1" kind="secondary" [disabled]="busy" [busy]="busy && pressed === 'split'"
+              busyLabel="Splitting" (click)="pressed = 'split'; split.emit(item)">Split stack</app-button>
 </div>

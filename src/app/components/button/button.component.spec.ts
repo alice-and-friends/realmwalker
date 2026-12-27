@@ -1,6 +1,7 @@
 import {Component} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {IonicModule} from '@ionic/angular/lazy';
+import {initialize} from '@ionic/core/components';
+import {defineCustomElement} from '@ionic/core/components/ion-button.js';
 import {ButtonKind, ButtonSize} from './button.component';
 import {ButtonModule} from './button.module';
 
@@ -22,11 +23,23 @@ class HostComponent {
   presses = 0;
 }
 
+// Ionic draws an element a moment after it is on the page
+async function drawn(button: Element) {
+  while (!button.shadowRoot?.querySelector('button')) await new Promise(resolve => setTimeout(resolve));
+  await new Promise(resolve => setTimeout(resolve, 50));
+}
+
 describe('ButtonComponent', () => {
+  // Only the button: with all of Ionic on the page, other tests read empty labels
+  beforeAll(() => {
+    initialize();
+    defineCustomElement();
+  });
+
   let fixture: ComponentFixture<HostComponent>;
 
   async function show(values: Partial<HostComponent> = {}, mode = 'md') {
-    TestBed.configureTestingModule({imports: [ButtonModule, IonicModule.forRoot()], declarations: [HostComponent]});
+    TestBed.configureTestingModule({imports: [ButtonModule], declarations: [HostComponent]});
     fixture = TestBed.createComponent(HostComponent);
     fixture.nativeElement.setAttribute('mode', mode); // Ionic draws what is inside in this mode
     document.body.appendChild(fixture.nativeElement); // elementFromPoint and sizes need it on the page
@@ -38,9 +51,7 @@ describe('ButtonComponent', () => {
     Object.assign(fixture.componentInstance, values);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    await customElements.whenDefined('ion-button');
-    await (fixture.nativeElement.querySelector('ion-button') as any).componentOnReady();
-    await new Promise(resolve => setTimeout(resolve, 50)); // Ionic draws changes a frame later
+    await drawn(fixture.nativeElement.querySelector('ion-button'));
   }
 
   afterEach(() => fixture?.nativeElement.remove());
@@ -71,8 +82,7 @@ describe('ButtonComponent', () => {
       place.style.cssText = 'width: 300px; font-family: Roboto, "Helvetica Neue", sans-serif';
       place.append(plain);
       fixture.nativeElement.append(place);
-      await plain.componentOnReady();
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await drawn(plain);
       const look = (each: HTMLElement) => {
         const {textTransform, letterSpacing, fontFamily, fontSize, fontWeight, boxShadow} = getComputedStyle(native(each));
         const {width, height} = native(each).getBoundingClientRect();

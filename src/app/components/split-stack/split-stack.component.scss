@@ -51,9 +51,7 @@
 .answers {
   display: flex;
   gap: 8px;
+  --margin: 0;
 
-  ion-button {
-    flex: 1;
-    margin: 0;
-  }
+  app-button { flex: 1; }
 }
