@@ -93,11 +93,12 @@ export class BattleStory {
     return this.state === 'telling' ? this.events[this.eventIndex].parts : undefined;
   }
 
-  // The lines before the one being told, also of turns before. The index counts from the first line of the battle.
+  // The lines above the one being told, or above the player's move while waiting, also of turns before. The index counts from the first line of the battle.
   get earlier(): {index: number, text: string, parts?: TextPart[]}[] {
-    if (this.state !== 'telling') return [];
-    const lines = this.log.flatMap(turn => turn.lines);
-    return lines.map((line, index) => ({...line, index})).slice(-1 - EARLIER_LINES, -1);
+    if (this.state !== 'telling' && this.state !== 'waiting') return [];
+    const lines = this.log.flatMap(turn => turn.lines).map((line, index) => ({...line, index}));
+    if (this.state === 'telling') lines.pop(); // Being told
+    return lines.slice(-EARLIER_LINES);
   }
 
   // With what has been told of the current turn

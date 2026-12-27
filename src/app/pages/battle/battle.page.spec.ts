@@ -158,7 +158,7 @@ describe('BattlePage', () => {
     open({log: [{turn: 1, lines: [{text: 'Long ago.'}]}, {turn: 2, lines: [{text: 'Before.'}, {text: 'Earlier.'}]}]});
     expect(older()).toEqual([]); // Choosing
     click('Unarmed Strike');
-    expect(older()).toEqual([]); // Waiting
+    expect(older()).toEqual(['Long ago.', 'Before.', 'Earlier.']); // Waiting, above what the player does
     const data = turnData();
     data.battle.log = [{turn: 1, lines: [{text: 'Long ago.'}]}, {turn: 2, lines: [{text: 'Before.'}, {text: 'Earlier.'}]}, data.battle.log[1]];
     answer.next(new BattleTurnResult(data));
@@ -174,6 +174,24 @@ describe('BattlePage', () => {
     expect(all('.older p')[0]).toBe(kept); // The same element, so it can move and fade
     expect(all('.older p')[2].querySelector('[data-damage-type=poison]')!.textContent).toBe('One');
     expect(text('.story .text')).toBe('Two.');
+    page.ngOnDestroy();
+    flush();
+  }));
+
+  it('has the line about the move where the newest line of the story is', fakeAsync(() => {
+    const fromBottom = () => Math.round(element().querySelector('.area')!.getBoundingClientRect().bottom
+      - element().querySelector('.story .text')!.getBoundingClientRect().bottom);
+    const settle = () => document.getAnimations()
+      .filter(animation => animation.effect!.getComputedTiming().iterations !== Infinity) // The dots go on
+      .forEach(animation => animation.finish());
+    open();
+    click('Unarmed Strike');
+    settle();
+    const waiting = fromBottom();
+    answer.next(new BattleTurnResult(turnData()));
+    fixture.detectChanges();
+    settle();
+    expect(waiting).toBe(fromBottom());
     page.ngOnDestroy();
     flush();
   }));

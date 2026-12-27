@@ -373,6 +373,7 @@ describe('BattleStory', () => {
       start();
       expect(story.earlier).toEqual([]);
       story.play(move('unarmed_strike'));
+      expect(story.earlier).toEqual([{index: 0, text: 'Earlier.'}]); // Waiting
       answer();
       expect(story.earlier).toEqual([{index: 0, text: 'Earlier.'}]);
       passTapGuard();

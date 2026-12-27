@@ -178,7 +178,7 @@ button {
 }
 
 // The newest line stays at the bottom, and pushes the earlier ones up and out
-.telling .said {
+.ticking .said {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
@@ -210,7 +210,7 @@ button {
   }
 }
 
-.telling .newest {
+.ticking .newest {
   display: grid;
   grid-template-rows: 1fr;
   animation: arrive 0.35s;
@@ -346,6 +346,15 @@ button {
   50% { opacity: 1; }
 }
 
+// As high as the progress below the story, so that the line about the move is where the story's lines are
+.ticking > .dots {
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 46px;
+  margin-top: auto;
+}
+
 .progress {
   position: sticky;
   bottom: 0;
@@ -406,7 +415,7 @@ app-player-status + button {
 @media (prefers-reduced-motion: reduce) {
   .dots i,
   .older p:last-child,
-  .telling .newest {
+  .ticking .newest {
     animation: none;
   }
 

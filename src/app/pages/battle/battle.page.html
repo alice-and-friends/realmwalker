@@ -28,7 +28,7 @@
   <div
     class="area"
     [class.box]="story.state !== 'choosing'"
-    [class.telling]="story.state === 'telling'"
+    [class.ticking]="story.state === 'waiting' || story.state === 'telling'"
     (click)="story.tap()">
     <div class="said">
       <!-- Told before, so screen readers don't get them again -->

@@ -42,7 +42,7 @@ Rules worth knowing before changing it:
 - **The battle requests show their own errors.** They set `CALLER_HANDLES_ERRORS` (`services/http-context.ts`), so the interceptor shows no toast and passes on the whole `HttpErrorResponse`. For all other requests it still passes on only the message.
 - **Pausing:** the story waits while the log is open or the page is hidden. Afterwards the current event gets its full 3 s again.
 - **Tap guard:** when the screen changes by itself, or the story ends, taps are ignored for 0.3 s. They were meant for what was there before.
-- **Ticking log** (Alice picked 11C on 2026-12-27): above the line being told are the last `EARLIER_LINES` (3) of the log, also from turns before, as far as they fit in the area. Older ones are clipped at the top. Screen readers only get the newest. There is no "2 of 4" counter.
+- **Ticking log** (Alice picked 11C on 2026-12-27): above the line being told are the last `EARLIER_LINES` (3) of the log, also from turns before, as far as they fit in the area. Older ones are clipped at the top. While waiting for the server, the line about the player's move is where the newest line goes, with the dots below. Screen readers only get the newest. There is no "2 of 4" counter.
 - **Reduced motion** (`prefers-reduced-motion`): no timer and no progress bar, the player taps through.
 - **Leaving** stops everything (an ending stays visible until the page has gone), ignores late answers, and refreshes the user, so the map shows the new HP and conditions.
 
