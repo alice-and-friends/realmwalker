@@ -23,5 +23,8 @@ type Story = StoryObj<ItemListComponent>;
 export const MixedLoot: Story = {};
 export const ItemsOnly: Story = {args: {gold: 0}};
 export const GoldOnly: Story = {args: {items: [], gold: 1}};
-export const RepeatedItems: Story = {args: {items: [scorpionTail, scorpionTail, scorpionTail], gold: 0}};
+export const RepeatedItems: Story = {
+  args: {items: [scorpionTail, scorpionTail, scorpionTail], gold: 0},
+  parameters: {docs: {description: {story: 'Loot has one row per item, also for items that stack. They become one stack in the bag: see **Item Icon / Stack Count**, **Item Sheet / Stack Actions** and **Split Stack**.'}}},
+};
 export const Empty: Story = {args: {items: [], gold: 0}};

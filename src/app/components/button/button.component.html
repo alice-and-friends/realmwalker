@@ -1,0 +1,3 @@
+<ion-spinner *ngIf="busy" aria-hidden="true"></ion-spinner>
+<ng-container *ngIf="busy && busyLabel && size !== 'icon'">{{busyLabel}}</ng-container>
+<span class="label" [hidden]="busy && (busyLabel || size === 'icon')"><ng-content></ng-content></span>

@@ -1,0 +1,111 @@
+// The colors are fixed: Ionic's "light" and "dark" swap with the phone's theme, and the game looks like a dark phone.
+// Two classes, so that a screen's own "button" styles don't win.
+:host(.rw-button) {
+  --background: #f4f5f8;
+  --pressed: #d7d8da;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--background);
+  color: #000;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:host(.rw-button.secondary) {
+  --background: #262626;
+  --pressed: #1a1a1a;
+
+  border: 1px solid #595959;
+  color: #fff;
+  font-weight: 400;
+}
+
+:host(.rw-button.destructive) {
+  --background: #a5292a;
+  --pressed: #912425;
+
+  color: #fff;
+}
+
+:host(.rw-button.success) {
+  --background: #2ba329;
+  --pressed: #268f24;
+
+  color: #fff;
+}
+
+:host(.rw-button.compact),
+:host(.rw-button.icon) {
+  display: inline-flex;
+  width: auto;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 14px;
+
+  // Takes taps in at least 48px, also where the button looks smaller
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 48px);
+    height: max(100%, 48px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+:host(.rw-button.icon) {
+  --background: transparent;
+  --pressed: rgba(0, 0, 0, 0.3);
+
+  padding: 4px;
+  border: 0;
+  color: #989aa2;
+  font-size: 24px;
+}
+
+:host(.rw-button:active) {
+  background: var(--pressed);
+}
+
+:host(.rw-button:disabled) {
+  background: var(--background);
+  opacity: 0.4;
+  cursor: default;
+}
+
+:host(.rw-button:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.label {
+  display: contents;
+
+  &[hidden] { display: none; }
+}
+
+ion-spinner {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  color: inherit;
+}
