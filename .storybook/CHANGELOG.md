@@ -5,6 +5,7 @@ What changes in the components, their stories and the design rules. The newest f
 ## 2026-12-28
 
 - **Changed** the Button stories: each screen of the game is there once, whole, as today and with the new buttons.
+- **Added** `kind="brand"` to Button, for Play now: the same red as `destructive`, which is also the brand color. The design rules have a draft rule for red buttons.
 - **Added** buttons with an icon, icon-only buttons and pressed buttons to Button's Every State.
 - **Removed** the pages Ionic Buttons and Battle Ending Actions, which showed the same buttons as the Button stories. Recovery Actions is now Components/No Answer.
 - **Added** the inventory list's Equip button to the Button stories: a filled "✔ Equipped" for what you wear, as before the inventory rework. The design rules name it as an exception. The game doesn't use it yet.

@@ -103,7 +103,7 @@ describe('ButtonComponent', () => {
     });
   });
 
-  const colors: [ButtonKind, string][] = [['primary', 'dark'], ['destructive', 'danger'], ['success', 'success']];
+  const colors: [ButtonKind, string][] = [['primary', 'dark'], ['destructive', 'danger'], ['success', 'success'], ['brand', 'danger']];
   colors.forEach(([kind, color]) => {
     it(`has the game's ${color} color as ${kind}`, async () => {
       const button = await show({kind});
@@ -113,7 +113,7 @@ describe('ButtonComponent', () => {
     });
   });
 
-  (['primary', 'secondary', 'destructive', 'success'] as ButtonKind[]).forEach(kind => {
+  (['primary', 'secondary', 'destructive', 'success', 'brand'] as ButtonKind[]).forEach(kind => {
     it(`lets the picture behind it through, but not through its text, as ${kind}`, async () => {
       const button = await show({kind});
       const solid = {...getComputedStyle(native(button))};

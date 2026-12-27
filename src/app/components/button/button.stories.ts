@@ -26,6 +26,7 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game scr
 | Secondary | Everything else, such as Cancel | \`kind="secondary"\` |
 | Destructive | Danger, such as Battle | \`kind="destructive"\` |
 | Success | Taking something, such as Take all | \`kind="success"\` |
+| Brand | Play now, on the login screen. The game's red, not a warning | \`kind="brand"\` |
 | Compact | Inside a row: minus, plus, Buy | \`size="compact"\`, with any kind |
 | Icon only | Close and other lone icons | \`size="icon"\` and an \`aria-label\` |
 
@@ -69,7 +70,7 @@ const close: NewButtons = {close: {size: 'icon', name: 'Close'}};
 export const Playground: Story = {
   args: {kind: 'primary', size: 'full', disabled: false, busy: false, busyLabel: 'Equipping'},
   argTypes: {
-    kind: {control: 'select', options: ['primary', 'secondary', 'destructive', 'success']},
+    kind: {control: 'select', options: ['primary', 'secondary', 'destructive', 'success', 'brand']},
     size: {control: 'select', options: ['full', 'compact', 'icon']},
   },
   render: args => ({
@@ -92,7 +93,7 @@ export const EveryState: Story = {
   play: ({canvasElement}) => canvasElement.querySelectorAll('.pressed ion-button').forEach(button => button.classList.add('ion-activated')),
   parameters: {docs: {story: {autoplay: true}, description: {story: 'On a real press, a ripple also spreads from the finger.'}}},
   render: () => ({
-    props: {kinds: ['primary', 'secondary', 'destructive', 'success']},
+    props: {kinds: ['primary', 'secondary', 'destructive', 'success', 'brand']},
     template: phone(`
       <h2 style="margin: 0 0 8px; font-size: 18px">Full</h2>
       <ng-container *ngFor="let kind of kinds">
@@ -183,6 +184,6 @@ export const Login: Story = {
   name: 'Today and new: login screen',
   render: () => compare([
     {title: 'Before login', screen: 'login', buttons: {'Grant permissions': {seeThrough: true}, 'Log in': {seeThrough: true}}},
-    {title: 'Logged in', screen: 'loggedIn', buttons: {'Play now': {seeThrough: true, kind: 'destructive'}, 'Log out': {seeThrough: true}}},
+    {title: 'Logged in', screen: 'loggedIn', buttons: {'Play now': {seeThrough: true, kind: 'brand'}, 'Log out': {seeThrough: true}}},
   ]),
 };
