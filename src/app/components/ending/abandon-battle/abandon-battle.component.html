@@ -5,7 +5,7 @@
   </p>
   <p class="failed" role="alert">{{failed ? 'That didn\'t work. Try again.' : ''}}</p>
   <ng-container ngProjectAs="[footer]">
-    <button type="button" [disabled]="busy" (click)="keepFighting.emit()">Keep fighting</button>
-    <button type="button" class="secondary" [disabled]="busy" (click)="abandon()">{{busy ? 'Leaving the battle' : 'Abandon battle'}}</button>
+    <app-button [disabled]="busy" (click)="keepFighting.emit()">Keep fighting</app-button>
+    <app-button kind="secondary" [busy]="busy" busyLabel="Leaving the battle" (click)="abandon()">Abandon battle</app-button>
   </ng-container>
 </app-ending>

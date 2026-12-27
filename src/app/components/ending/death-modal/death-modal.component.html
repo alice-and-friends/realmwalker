@@ -2,10 +2,6 @@
   <app-death-losses [death]="death"></app-death-losses>
   <ng-container ngProjectAs="[footer]">
     <p *ngIf="error" role="alert">{{error}}</p>
-    <!-- Not disabled while waiting, which would lose the focus -->
-    <button type="button" [attr.aria-disabled]="respawning" [attr.aria-label]="respawning ? 'Respawning' : null" (click)="respawn()">
-      <ion-spinner *ngIf="respawning; else label"></ion-spinner>
-      <ng-template #label>Respawn</ng-template>
-    </button>
+    <app-button [busy]="respawning" busyLabel="Respawning" (click)="respawn()">Respawn</app-button>
   </ng-container>
 </app-ending>

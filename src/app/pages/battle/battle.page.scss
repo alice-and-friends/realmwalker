@@ -253,8 +253,7 @@ button {
   gap: 8px;
 }
 
-.move,
-.wide {
+.move {
   min-height: 54px;
   padding: 6px 12px;
   border-radius: 8px;
@@ -298,25 +297,8 @@ button {
   }
 }
 
-.wide {
-  flex: none;
-  width: 100%;
+.retry {
   margin-top: auto;
-  font-size: 16px;
-}
-
-.abandon {
-  flex: none;
-  min-height: 44px;
-  margin-top: 6px;
-  border: 1px solid #595959;
-  border-radius: 8px;
-  background: #262626;
-  font-size: 16px;
-
-  &:active {
-    background: #3a3a3a;
-  }
 }
 
 .dots {
@@ -408,7 +390,7 @@ button {
   text-align: center;
 }
 
-app-player-status + button {
+app-player-status + app-button {
   margin-top: 16px;
 }
 

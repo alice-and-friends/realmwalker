@@ -5,6 +5,7 @@ import {Platform} from "@ionic/angular/lazy";
 import {of, Subscription} from "rxjs";
 import {ApiService} from "../../services/api.service";
 import {UserService} from "../../services/user.service";
+import {ButtonModule} from "../button/button.module";
 import {EndingModule} from "../ending/ending.module";
 import {UnfinishedBattleComponent} from "./unfinished-battle.component";
 
@@ -29,7 +30,7 @@ describe('UnfinishedBattleComponent', () => {
       refresh: jasmine.createSpy('refresh'),
     };
     TestBed.configureTestingModule({
-      imports: [EndingModule],
+      imports: [ButtonModule, EndingModule],
       declarations: [UnfinishedBattleComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
@@ -46,7 +47,7 @@ describe('UnfinishedBattleComponent', () => {
   const text = () => fixture.nativeElement.textContent as string;
   const opponent = () => fixture.nativeElement.querySelector('app-ending .opponent') as any;
   function click(label: string) {
-    [...fixture.nativeElement.querySelectorAll('button')].find(button => button.textContent.includes(label)).click();
+    [...fixture.nativeElement.querySelectorAll('app-button')].find(button => button.textContent.includes(label)).click();
     fixture.detectChanges();
   }
 
@@ -56,6 +57,12 @@ describe('UnfinishedBattleComponent', () => {
     expect(opponent().src).toBe('/assets/icon/light-sabers.svg');
     expect(fixture.nativeElement.querySelector('b').textContent).toBe('Iron Boar');
     expect(api.getBattle).not.toHaveBeenCalled();
+  });
+
+  it('makes going on the main button', () => {
+    show();
+    expect([...fixture.nativeElement.querySelectorAll('app-button ion-button')].map((button: any) => [button.textContent.trim(), button.fill]))
+      .toEqual([['Continue', 'solid'], ['Abandon battle', 'outline']]);
   });
 
   it('makes do with what the server sends', () => {

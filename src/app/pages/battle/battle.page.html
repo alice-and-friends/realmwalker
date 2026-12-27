@@ -64,8 +64,8 @@
       </div>
 
       <ng-container *ngSwitchCase="'failed'">
-        <button type="button" class="wide" (click)="story.retry()">Try again</button>
-        <button *ngIf="canAbandon" type="button" class="abandon" (click)="abandon($event)">Abandon battle</button>
+        <app-button class="retry" (click)="story.retry()">Try again</app-button>
+        <app-button *ngIf="canAbandon" kind="secondary" (click)="abandon($event)">Abandon battle</app-button>
       </ng-container>
 
       <div *ngSwitchCase="'telling'" class="progress">
@@ -106,7 +106,7 @@
   <ng-container ngProjectAs="[footer]">
     <!-- Here it stays in sight when the loot has to scroll -->
     <ng-container *ngIf="kind === 'won'" [ngTemplateOutlet]="hp"></ng-container>
-    <button *ngIf="canGoOn" type="button" (click)="goToMap()">Journey onwards</button>
+    <app-button *ngIf="canGoOn" (click)="goToMap()">Journey onwards</app-button>
   </ng-container>
 </app-ending>
 

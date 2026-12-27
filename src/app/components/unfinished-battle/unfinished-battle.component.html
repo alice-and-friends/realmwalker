@@ -12,8 +12,8 @@
     </p>
     <app-player-status *ngIf="status" [status]="status" [paused]="true"></app-player-status>
     <ng-container ngProjectAs="[footer]">
-      <button type="button" [disabled]="leaving" (click)="goOn()">Continue</button>
-      <button type="button" class="secondary" [disabled]="leaving" (click)="abandoning = true">Abandon battle</button>
+      <app-button [disabled]="leaving" (click)="goOn()">Continue</app-button>
+      <app-button kind="secondary" [disabled]="leaving" (click)="abandoning = true">Abandon battle</app-button>
     </ng-container>
   </app-ending>
 </ng-template>

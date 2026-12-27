@@ -1,4 +1,4 @@
-// Sizes, margins and letters are Ionic's for Android (mode="md" in the template). This is what differs from them.
+// Sizes and letters are Ionic's for Android (mode="md" in the template). This is what differs from them.
 :host {
   display: block;
 }
@@ -6,6 +6,11 @@
 :host(.compact),
 :host(.icon) {
   display: inline-block;
+}
+
+// The space between full buttons below one another, for the whole game. Where a screen puts them side by side, it sets --button-gap: 0
+::ng-deep app-button.full + app-button.full {
+  margin-top: var(--button-gap, 12px);
 }
 
 // Only the button itself takes presses: not the space around it, and not while it is off
@@ -23,6 +28,11 @@ ion-button {
   position: relative;
   margin: var(--margin, 4px 2px); // The same as Ionic's, unless a screen sets --margin
   font-family: Roboto, "Helvetica Neue", sans-serif; // Not the iPhone's own
+}
+
+// In line with what is above it
+:host(.full) ion-button {
+  margin: 0;
 }
 
 :host(.secondary) ion-button {

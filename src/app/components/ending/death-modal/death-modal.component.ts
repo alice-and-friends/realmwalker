@@ -29,6 +29,7 @@ export class DeathModalComponent {
   respawn() {
     if (!this.entered || this.respawning) return;
     this.respawning = true;
+    this.ending?.focusHeading(); // The button is off while waiting, and would lose the focus
     this.error = '';
     this.userService.respawn().subscribe({
       next: () => this.respawning = false,

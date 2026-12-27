@@ -4,6 +4,7 @@ import {TestBed} from "@angular/core/testing";
 import {FormsModule} from "@angular/forms";
 import {Router} from "@angular/router";
 import {IonicModule} from "@ionic/angular/lazy";
+import {ButtonModule} from "../../components/button/button.module";
 import {AnalyticsService} from "../../services/analytics.service";
 import {DeviceSettingsService} from "../../services/device-settings.service";
 import {MapService} from "../../services/map.service";
@@ -25,7 +26,7 @@ describe('SettingsPage', () => {
 
   it('offers no item frames, plain ones and ones by rarity', () => {
     TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, IonicModule],
+      imports: [CommonModule, FormsModule, IonicModule, ButtonModule],
       declarations: [SettingsPage],
       providers: [{provide: UserService, useValue: {activeUser: {preferences: {itemFrames: 'None'}}}},
         {provide: DeviceSettingsService, useValue: {mapTilt: 'flat', conditionDisplay: 'below'}},
@@ -37,5 +38,6 @@ describe('SettingsPage', () => {
     const select = fixture.nativeElement.querySelector('ion-select[label="Item frames"]');
     expect([...select.querySelectorAll('ion-select-option')].map((option: any) => option.textContent.trim()))
       .toEqual(['None', 'Plain', 'Rarity']);
+    expect(fixture.nativeElement.querySelector('ion-toolbar app-button.icon ion-button').getAttribute('aria-label')).toBe('Close');
   });
 });

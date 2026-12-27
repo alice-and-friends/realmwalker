@@ -2,9 +2,9 @@
   <ion-toolbar>
     <ion-title slot="start">Location</ion-title>
     <ion-buttons slot="end">
-      <ion-button color="medium" (click)="returnToMap()">
-        <ion-icon name="close"></ion-icon>
-      </ion-button>
+      <app-button size="icon" aria-label="Close" (click)="returnToMap()">
+        <ion-icon name="close" aria-hidden="true"></ion-icon>
+      </app-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -56,13 +56,7 @@
         -->
       </ion-col>
       <ion-col size="auto">
-        <ion-button
-          size="small"
-          color="dark"
-          fill="solid"
-          (click)="moveItemToStorage(item)"
-          [disabled]="false"
-        >Move to storage</ion-button>
+        <app-button size="compact" (click)="moveItemToStorage(item)">Move to storage</app-button>
       </ion-col>
     </ion-row>
   </ion-grid>
@@ -88,15 +82,7 @@
           -->
         </ion-col>
         <ion-col size="auto">
-          <ion-button
-            size="small"
-            color="dark"
-            fill="solid"
-            (click)="pickUpItemFromStorage(item)"
-            [disabled]="false"
-          >
-            Pick up
-          </ion-button>
+          <app-button size="compact" (click)="pickUpItemFromStorage(item)">Pick up</app-button>
         </ion-col>
       </ion-row>
     </ion-grid>

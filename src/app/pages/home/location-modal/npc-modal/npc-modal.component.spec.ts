@@ -10,6 +10,7 @@ import {ModalService} from "../../../../services/modal.service";
 import {ApiService} from "../../../../services/api.service";
 import {NotificationService} from "../../../../services/notification.service";
 import {Router} from "@angular/router";
+import {ButtonModule} from "../../../../components/button/button.module";
 import {ItemListModule} from "../../../../components/item-list/item-list.module";
 import {NpcModalComponent} from "./npc-modal.component";
 
@@ -132,7 +133,7 @@ describe('NpcModalComponent selling', () => {
     const {component, api} = trade([emeralds(1, 3)]);
     api.sellItem.and.returnValue(of({inventory: component.inventory}));
     TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, IonicModule, ItemListModule],
+      imports: [CommonModule, FormsModule, IonicModule, ButtonModule, ItemListModule],
       declarations: [NpcModalComponent],
       providers: [UserService, AnalyticsService, ModalService, ApiService, NotificationService, Router]
         .map(provide => ({provide, useValue: {}})),
@@ -148,19 +149,19 @@ describe('NpcModalComponent selling', () => {
     const text = template.nativeElement.textContent.replace(/\s+/g, ' ');
     expect(text).toContain('Sell 1 for 50 gold');
     expect(template.nativeElement.querySelector('[aria-label="One more"]')).not.toBeNull();
-    ([...template.nativeElement.querySelectorAll('ion-button')] as HTMLElement[])
+    ([...template.nativeElement.querySelectorAll('app-button.compact')] as HTMLElement[])
       .find(button => button.textContent!.includes('Sell 1 for'))!.click();
     expect(api.sellItem).toHaveBeenCalledTimes(1);
 
     template.componentInstance.trading = true;
     template.changeDetectorRef.detectChanges();
-    const steppers = [...template.nativeElement.querySelectorAll('.stepper ion-button')] as any[];
+    const steppers = [...template.nativeElement.querySelectorAll('.stepper app-button.compact ion-button')] as any[];
     expect(steppers.map(button => button.disabled)).toEqual([true, true]);
     template.componentInstance.tradingMode = 'buy';
     template.componentInstance.trading = true;
     template.componentInstance.locationObject.sellOffers = [offer(4, 'Dagger', 6)];
     template.changeDetectorRef.detectChanges();
-    const buy = [...template.nativeElement.querySelectorAll('ion-button')].find((b: any) => b.textContent.trim() === 'Buy') as any;
+    const buy = [...template.nativeElement.querySelectorAll('app-button.compact ion-button')].find((b: any) => b.textContent.trim() === 'Buy') as any;
     expect(buy.disabled).toBeTrue();
   });
 });

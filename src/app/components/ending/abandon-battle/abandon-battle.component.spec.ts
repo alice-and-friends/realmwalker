@@ -37,7 +37,7 @@ describe('AbandonBattleComponent', () => {
 
   const text = () => fixture.nativeElement.textContent as string;
   function click(index: number) {
-    fixture.nativeElement.querySelectorAll('button')[index].click();
+    fixture.nativeElement.querySelectorAll('app-button')[index].click();
     fixture.detectChanges();
   }
 
@@ -48,6 +48,15 @@ describe('AbandonBattleComponent', () => {
     TestBed.resetTestingModule();
     show({opponentType: 'user', opponentName: 'Alice'});
     expect(text()).not.toContain('stays on the map');
+  });
+
+  it('makes staying in the battle the main button, and shows which one is busy', () => {
+    show();
+    const looks = () => [...fixture.nativeElement.querySelectorAll('app-button ion-button')]
+      .map((button: any) => [button.textContent.trim(), button.fill, !!button.disabled, !!button.querySelector('ion-spinner')]);
+    expect(looks()).toEqual([['Keep fighting', 'solid', false, false], ['Abandon battle', 'outline', false, false]]);
+    click(1);
+    expect(looks()).toEqual([['Keep fighting', 'solid', true, false], ['Leaving the battle', 'outline', true, true]]);
   });
 
   it('believes only the server, and can try again', fakeAsync(() => {

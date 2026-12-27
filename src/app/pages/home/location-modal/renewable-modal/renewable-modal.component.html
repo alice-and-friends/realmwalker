@@ -2,9 +2,9 @@
   <ion-toolbar>
     <ion-title slot="start">Landmark</ion-title>
     <ion-buttons slot="end">
-      <ion-button color="medium" (click)="returnToMap()">
-        <ion-icon name="close"></ion-icon>
-      </ion-button>
+      <app-button size="icon" aria-label="Close" (click)="returnToMap()">
+        <ion-icon name="close" aria-hidden="true"></ion-icon>
+      </app-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -30,12 +30,8 @@
       </ion-row>
     </ion-grid>
     <div class="padding-10 modal-controls">
-      <div *ngIf="locationObject.inventory.items.length">
-        <app-button kind="success" (click)="collectAll()">Take all</app-button>
-      </div>
-      <div>
-        <app-button [kind]="locationObject.inventory.items.length ? 'secondary' : 'primary'" (click)="returnToMap()">{{locationObject.inventory.items.length ? 'No thanks': 'Close'}}</app-button>
-      </div>
+      <app-button *ngIf="locationObject.inventory.items.length" kind="success" (click)="collectAll()">Take all</app-button>
+      <app-button [kind]="locationObject.inventory.items.length ? 'secondary' : 'primary'" (click)="returnToMap()">{{locationObject.inventory.items.length ? 'No thanks': 'Close'}}</app-button>
     </div>
   </div>
 </ion-content>

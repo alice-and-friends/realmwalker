@@ -3,6 +3,7 @@ import {TestBed} from '@angular/core/testing';
 import {Router} from '@angular/router';
 import {AuthService} from '@auth0/auth0-angular';
 import {of} from 'rxjs';
+import {ButtonModule} from '../../components/button/button.module';
 import {ObfuscateEmailPipe} from '../../obfuscate-email.pipe';
 import {AnalyticsService} from '../../services/analytics.service';
 import {LocationService} from '../../services/location.service';
@@ -15,6 +16,7 @@ describe('MainMenuPage', () => {
   function open({authenticated = true, connected = true, tracking = true} = {}): HTMLElement {
     router = jasmine.createSpyObj('Router', ['navigate']);
     TestBed.configureTestingModule({
+      imports: [ButtonModule],
       declarations: [MainMenuPage, ObfuscateEmailPipe],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
@@ -48,6 +50,14 @@ describe('MainMenuPage', () => {
     expect(buttons(page)).toEqual(['Play now', 'Log out']);
     page.querySelector('.play-button')!.dispatchEvent(new Event('click'));
     expect(router.navigate).toHaveBeenCalledOnceWith(['/home']);
+  });
+
+  it('has shared buttons that let the picture through, and Play now stands out', () => {
+    const looks = (page: HTMLElement) => [...page.querySelectorAll('app-button.see-through ion-button')]
+      .map((button: any) => [button.textContent.trim(), button.fill, button.color]);
+    expect(looks(open())).toEqual([['Play now', 'solid', 'danger'], ['Log out', 'outline', undefined]]);
+    TestBed.resetTestingModule();
+    expect(looks(open({authenticated: false, connected: false}))).toEqual([['Log in', 'solid', 'dark']]);
   });
 
   it('does not let the player in without location tracking or the game server', () => {

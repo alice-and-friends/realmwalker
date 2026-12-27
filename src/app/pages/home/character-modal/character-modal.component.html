@@ -2,9 +2,9 @@
   <ion-toolbar>
     <ion-title slot="start">Character</ion-title>
     <ion-buttons slot="end">
-      <ion-button color="medium" (click)="cancel()">
-        <ion-icon name="close"></ion-icon>
-      </ion-button>
+      <app-button size="icon" aria-label="Close" (click)="cancel()">
+        <ion-icon name="close" aria-hidden="true"></ion-icon>
+      </app-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -68,9 +68,10 @@
         </ion-text>
       </ion-col>
       <ion-col *ngIf="item.equipable" size="auto">
-        <ion-button size="small" color="dark" fill="outline" [disabled]="changing" (click)="$event.stopPropagation(); toggleEquipped(item)">
-          {{item.equipped ? 'Unequip' : 'Equip'}}
-        </ion-button>
+        <!-- Shows what is worn, which no other button does: see the design rules in Storybook -->
+        <app-button size="compact" [kind]="item.equipped ? 'primary' : 'secondary'" [disabled]="changing" (click)="$event.stopPropagation(); toggleEquipped(item)">
+          {{item.equipped ? '✔ Equipped' : 'Equip'}}
+        </app-button>
       </ion-col>
     </ion-row>
   </ng-template>

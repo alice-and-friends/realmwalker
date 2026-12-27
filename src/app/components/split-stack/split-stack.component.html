@@ -9,9 +9,9 @@
     <div class="new-stack">
       <app-item-icon [item]="item" [count]="0"></app-item-icon>
       <div class="stepper">
-        <ion-button size="small" color="medium" fill="outline" aria-label="One less" [disabled]="amount <= 1" (click)="amount = amount - 1">−</ion-button>
+        <app-button size="compact" kind="secondary" aria-label="One less" [disabled]="amount <= 1" (click)="amount = amount - 1">−</app-button>
         <strong class="amount" aria-live="polite">{{amount}}x</strong>
-        <ion-button size="small" color="medium" fill="outline" aria-label="One more" [disabled]="amount >= item.quantity - 1" (click)="amount = amount + 1">+</ion-button>
+        <app-button size="compact" kind="secondary" aria-label="One more" [disabled]="amount >= item.quantity - 1" (click)="amount = amount + 1">+</app-button>
       </div>
     </div>
   </div>

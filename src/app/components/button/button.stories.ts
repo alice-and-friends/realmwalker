@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/angular';
 import {componentWrapperDecorator, moduleMetadata} from '@storybook/angular';
 import {ButtonComponent} from './button.component';
 import {ButtonModule} from './button.module';
-import {NewButtons, StoryScreen, StoryScreensModule} from './story-screens';
+import {StoryScreen, StoryScreensModule} from './story-screens';
 
 const meta: Meta<ButtonComponent> = {
   title: 'Design System/Button',
@@ -18,7 +18,7 @@ const meta: Meta<ButtonComponent> = {
   parameters: {
     layout: 'fullscreen',
     docs: {description: {component: `
-The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game screen uses it yet. It is Ionic's button as on Android, the same on every phone, with its own corners and secondary color.
+The one button of the game: \`<app-button>\`, from \`ButtonModule\`. The game's screens use it. It is Ionic's button as on Android, the same on every phone, with its own corners and secondary color.
 
 | Role | Use it for | Write |
 |---|---|---|
@@ -32,12 +32,14 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game scr
 
 - Full buttons are 36px tall, also when there is only one.
 - Compact and icon buttons look small and take taps in 48px, so keep their centers at least 48px apart.
-- Buttons have a margin of 4px above and below, and 2px beside them. A screen that sets its own spaces takes it away with \`--margin: 0\`.
+- Full buttons below one another have 12px between them. The button does that itself, so put them right after each other and don't add a space in a screen. Side by side, the screen sets \`--button-gap: 0\` and its own \`gap\`.
+- A full button has no margin of its own: it is as wide as what is above it. The screen's padding decides how wide that is.
+- Compact and icon buttons have a margin of 4px above and below, and 2px beside them. A screen that sets its own spaces takes it away with \`--margin: 0\`.
 - On a picture, add \`seeThrough\`: the background lets 20% through, the text stays sharp.
 - While something is on its way: \`[busy]="equipping" busyLabel="Equipping"\`. The button looks disabled then, with a spinner, and can't be pressed.
 - Don't set colors, heights or corners in a screen.
 
-**Build from this table.** The game's screens still have the old buttons, so don't copy theirs, nor the "Today" side below. The new buttons on the "New" side are only there to look at: pressing them does nothing.
+**Build from this table.** A few buttons in the game are something else on purpose: the menu bar on the map, the moves and the top row in a battle, and the text "Close" in some headers.
     `}},
   },
 };
@@ -47,27 +49,17 @@ type Story = StoryObj<ButtonComponent>;
 
 const phone = (content: string) => `<app-story-screen><div style="padding: 16px">${content}</div></app-story-screen>`;
 
-interface Comparison {
-  title: string;
-  screen: StoryScreen;
-  buttons: NewButtons;
-}
-
-// The game's real screen as on Android, and the same screen with the new buttons
-const compare = (rows: Comparison[], today = 'Today, Android') => ({
-  props: {rows},
-  template: rows.map(({title, screen}, index) => `
-    <h2 style="margin: 0; padding: 24px 16px 0">${title}</h2>
-    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 24px; padding: 12px 0 8px">
-      <section><p style="margin: 0 16px 8px">${today}</p><app-story-screen screen="${screen}"></app-story-screen></section>
-      <section><p style="margin: 0 16px 8px">New, every phone</p><app-story-screen screen="${screen}" [newButtons]="rows[${index}].buttons"></app-story-screen></section>
-    </div>
-  `).join(''),
-});
-const stepper: NewButtons = {
-  '−': {kind: 'secondary', size: 'compact', name: 'One less'}, '+': {kind: 'secondary', size: 'compact', name: 'One more'},
-};
-const close: NewButtons = {close: {size: 'icon', name: 'Close'}};
+// The game's real screens, as on Android
+const inTheGame = (rows: [title: string, screen: StoryScreen][]) => ({template: `
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 24px; padding-bottom: 24px">
+    ${rows.map(([title, screen]) => `
+      <section>
+        <h2 style="margin: 0; padding: 24px 16px 12px; font-size: 18px">${title}</h2>
+        <app-story-screen screen="${screen}"></app-story-screen>
+      </section>
+    `).join('')}
+  </div>
+`});
 
 export const Playground: Story = {
   args: {kind: 'primary', size: 'full', disabled: false, busy: false, busyLabel: 'Equipping'},
@@ -100,7 +92,7 @@ export const EveryState: Story = {
       <h2 style="margin: 0 0 8px; font-size: 18px">Full</h2>
       <ng-container *ngFor="let kind of kinds">
         <app-button [kind]="kind">{{kind}}</app-button>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr)">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; --button-gap: 0; margin: 8px 0 24px">
           <app-button class="pressed" [kind]="kind">Pressed</app-button>
           <app-button [kind]="kind" disabled>Disabled</app-button>
           <app-button [kind]="kind" busy busyLabel="Busy">Sell</app-button>
@@ -111,7 +103,7 @@ export const EveryState: Story = {
       <ng-container *ngFor="let kind of kinds">
         <app-button [kind]="kind">${swords}{{kind}}</app-button>
       </ng-container>
-      <div style="display: grid; grid-template-columns: 1fr 1fr">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; --button-gap: 0; margin: 12px 0">
         <app-button class="pressed" kind="realmwalker-brand">${swords}Pressed</app-button>
         <app-button kind="realmwalker-brand" disabled>${swords}Disabled</app-button>
         <app-button kind="realmwalker-brand" busy busyLabel="Busy">${swords}Battle!</app-button>
@@ -142,50 +134,31 @@ export const EveryState: Story = {
 
 // Some of the game's screens, each in one place. The others are left out on purpose: see the design rules
 
-export const TodayAndNew: Story = {
-  name: 'Today and new: places on the map',
-  render: () => compare([
-    {title: 'Monster', screen: 'dungeon', buttons: {'Change equipment': {kind: 'secondary'}, 'Battle!': {kind: 'realmwalker-brand'}}},
-    {title: 'Monster, the battle starts', screen: 'busyDungeon', buttons: {
-      'Change equipment': {kind: 'secondary'}, '': {kind: 'realmwalker-brand', busy: true, busyLabel: 'Starting'},
-    }},
-    {title: 'Battle site', screen: 'site', buttons: {'Journey onwards': {}}},
-    {title: 'Landmark', screen: 'renewable', buttons: {...close, 'Take all': {kind: 'success'}, 'No thanks': {kind: 'secondary'}}},
+export const InTheGamePlaces: Story = {
+  name: 'In the game: places on the map',
+  render: () => inTheGame([
+    ['Monster', 'dungeon'], ['Monster, the battle starts', 'busyDungeon'], ['Battle site', 'site'], ['Landmark', 'renewable'],
   ]),
 };
 
-export const TodayAndNewItems: Story = {
-  name: 'Today and new: items and shop',
-  render: () => compare([
+export const InTheGameItems: Story = {
+  name: 'In the game: items and shop',
+  render: () => inTheGame([
     // The button in the list shows whether an item is worn, which no other button does: see the design rules
-    {title: 'Character', screen: 'character', buttons: {
-      ...close, Unequip: {size: 'compact', label: '✔ Equipped'}, Equip: {kind: 'secondary', size: 'compact'},
-    }},
-    {title: 'Item sheet', screen: 'sheet', buttons: {Equip: {}}},
-    {title: 'Item sheet, the item is being equipped', screen: 'busySheet', buttons: {Equip: {busy: true, busyLabel: 'Equipping'}}},
-    {title: 'Splitting a stack', screen: 'split', buttons: {...stepper, Cancel: {kind: 'secondary'}, Split: {}}},
-    {title: 'Selling', screen: 'sell', buttons: {...close, ...stepper, 'Sell 1 for 50 gold': {size: 'compact'}}},
-    {title: 'Buying', screen: 'buy', buttons: {...close, Buy: {size: 'compact'}}},
+    ['Character', 'character'],
+    ['Item sheet', 'sheet'], ['Item sheet, the item is being equipped', 'busySheet'],
+    ['Splitting a stack', 'split'], ['Selling', 'sell'], ['Buying', 'buy'],
   ]),
 };
 
-// Today these screens bring their own button styles (ending.component.scss)
-export const TodayBattleQuestions: Story = {
-  name: 'Today and new: leaving a battle',
-  render: () => compare([
-    {title: 'The app opens during a battle', screen: 'unfinished', buttons: {Continue: {}, 'Abandon battle': {kind: 'secondary'}}},
-    {title: 'After pressing Abandon battle', screen: 'abandon', buttons: {'Keep fighting': {}, 'Abandon battle': {kind: 'secondary'}}},
-    {title: 'The battle is being abandoned', screen: 'busyAbandon', buttons: {
-      'Keep fighting': {}, 'Leaving the battle': {kind: 'secondary', busy: true, busyLabel: 'Leaving the battle'},
-    }},
-  ], 'Today, every phone'),
+export const InTheGameLeavingABattle: Story = {
+  name: 'In the game: leaving a battle',
+  render: () => inTheGame([
+    ['The app opens during a battle', 'unfinished'], ['After pressing Abandon battle', 'abandon'], ['The battle is being abandoned', 'busyAbandon'],
+  ]),
 };
 
-// Today: Ionic's full-width buttons at 80% opacity, text included (main-menu-page.component.scss)
-export const Login: Story = {
-  name: 'Today and new: login screen',
-  render: () => compare([
-    {title: 'Before login', screen: 'login', buttons: {'Grant permissions': {seeThrough: true}, 'Log in': {seeThrough: true}}},
-    {title: 'Logged in', screen: 'loggedIn', buttons: {'Play now': {seeThrough: true, kind: 'realmwalker-brand'}, 'Log out': {seeThrough: true, kind: 'secondary'}}},
-  ]),
+export const InTheGameLogin: Story = {
+  name: 'In the game: login screen',
+  render: () => inTheGame([['Before login', 'login'], ['Logged in', 'loggedIn']]),
 };

@@ -158,6 +158,7 @@ describe('DungeonModalComponent', () => {
     fixture.detectChanges();
     const [change, battle]: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('app-button')];
     expect([change, battle].map(button => button.textContent!.trim())).toEqual(['Change equipment', 'Battle!']);
+    expect((battle as any).querySelector('ion-button').color).toBe('danger');
     battle.click();
     fixture.changeDetectorRef.detectChanges();
     expect([change, battle].map(button => button.textContent!.trim())).toEqual(['Change equipment', 'Starting']);

@@ -37,6 +37,14 @@ describe('ItemSheetComponent', () => {
     expect(show(worn).text).toContain('Unequip');
   });
 
+  it('makes Equip its main button, and nothing else', () => {
+    const looks = (fixture: any) => [...fixture.nativeElement.querySelectorAll('app-button ion-button')].map((button: any) => [button.textContent.trim(), button.fill]);
+    const blade = item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true});
+    expect(looks(show(blade, [], [worn]).fixture)).toEqual([['Equip', 'solid'], ['Combine with stack of 1', 'outline'], ['Split stack', 'outline']]);
+    TestBed.resetTestingModule();
+    expect(looks(show(worn).fixture)).toEqual([['Unequip', 'outline']]);
+  });
+
   it('has no stats or button for a thing one cannot wear', () => {
     const {fixture, text} = show(item({id: 3, name: 'Scorpion Tail', itemType: 'creature_product', equipable: false}));
     expect(text).not.toContain('Attack');

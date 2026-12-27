@@ -2,7 +2,5 @@
   <p class="text">No answer from the server</p>
   <p>Check your connection and try again.</p>
 </div>
-<button type="button" class="wide" [disabled]="userService.loggingIn" (click)="userService.retryLogin()">
-  {{userService.loggingIn ? 'Trying again' : 'Try again'}}
-</button>
-<button type="button" class="log-out" (click)="userService.logoutAndRedirect()">Log out</button>
+<app-button [busy]="userService.loggingIn" busyLabel="Trying again" (click)="userService.retryLogin()">Try again</app-button>
+<app-button kind="secondary" (click)="userService.logoutAndRedirect()">Log out</app-button>

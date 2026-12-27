@@ -3,6 +3,7 @@ import {NO_ERRORS_SCHEMA} from "@angular/core";
 import {TestBed} from "@angular/core/testing";
 import {IonicModule} from "@ionic/angular/lazy";
 import {EMPTY, of, Subject, throwError} from 'rxjs';
+import {ButtonModule} from "../../../components/button/button.module";
 import {ItemListModule} from "../../../components/item-list/item-list.module";
 import {ApiService} from "../../../services/api.service";
 import {ModalService} from "../../../services/modal.service";
@@ -36,14 +37,14 @@ describe('CharacterModalComponent', () => {
     expect(component.inspected).toBeUndefined();
   });
 
-  it('has an Unequip button on each worn item, which takes it off', () => {
+  it('shows on its button that an item is worn, and takes it off with it', () => {
     const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
     const userService = {activeUser: {name: 'Player', preferences: {}, xpLevelReport: {level: 1, xp: 0, nextLevelProgress: 0, toNextLevel: 1}}, refresh: () => {}};
     TestBed.configureTestingModule({
-      imports: [CommonModule, IonicModule, ItemListModule], // Not forRoot: it makes the tags real elements in every later test
+      imports: [CommonModule, IonicModule, ButtonModule, ItemListModule], // Not forRoot: it makes the tags real elements in every later test
       declarations: [CharacterModalComponent],
       providers: [{provide: UserService, useValue: userService}, {provide: ModalService, useValue: {}}, {provide: NotificationService, useValue: {}},
-        {provide: ApiService, useValue: {getInventory: () => of({id: '1', gold: 0, items: [sword]})}}],
+        {provide: ApiService, useValue: {getInventory: () => of({id: '1', gold: 0, items: [sword, {...sword, id: 2, name: 'Bow', equipped: false}]})}}],
       schemas: [NO_ERRORS_SCHEMA],
     });
     const fixture = TestBed.createComponent(CharacterModalComponent);
@@ -51,10 +52,10 @@ describe('CharacterModalComponent', () => {
     const inspect = spyOn(fixture.componentInstance, 'inspect');
     fixture.detectChanges();
 
-    const button = [...fixture.nativeElement.querySelectorAll('ion-row ion-button')]
-      .find((element: any) => element.textContent.trim() === 'Unequip') as HTMLElement;
-    expect(button).toBeDefined();
-    button.click();
+    const buttons = [...fixture.nativeElement.querySelectorAll('ion-row app-button.compact ion-button')] as any[];
+    expect(buttons.map(button => [button.textContent.trim(), button.fill])).toEqual([['✔ Equipped', 'solid'], ['Equip', 'outline']]);
+    expect(fixture.nativeElement.querySelector('ion-toolbar app-button.icon ion-button').getAttribute('aria-label')).toBe('Close');
+    buttons[0].click();
     expect(toggle).toHaveBeenCalledOnceWith(sword as any);
     expect(inspect).not.toHaveBeenCalled();
   });

@@ -36,7 +36,7 @@ describe('DeathModalComponent', () => {
   });
 
   const text = () => fixture.nativeElement.textContent.replace(/\s+/g, ' ');
-  const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('button');
+  const button = (): HTMLElement => fixture.nativeElement.querySelector('app-button');
   const lines = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('app-death-losses p')).map(p => p.textContent!);
 
   function show(value: Death | null | undefined, entered = true) {
@@ -103,7 +103,9 @@ describe('DeathModalComponent', () => {
     tap();
     tap();
     expect(userService.respawn).toHaveBeenCalledTimes(1);
-    expect(button().getAttribute('aria-disabled')).toBe('true');
+    expect(button().querySelector<HTMLIonButtonElement>('ion-button')!.disabled).toBeTrue();
+    expect(button().textContent!.trim()).toBe('Respawning');
+    expect(document.activeElement?.textContent).toBe('Defeat'); // A disabled button can't keep the focus
     expect(button().querySelector('ion-spinner')).not.toBeNull();
   });
 

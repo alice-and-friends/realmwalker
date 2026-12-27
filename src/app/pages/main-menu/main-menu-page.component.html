@@ -46,18 +46,10 @@
   </div>
 
   <div class="controls">
-    <ion-button *ngIf="(auth.isAuthenticated$ | async) && userService.loggedIn && location.tracking" color="danger" expand="full" (click)="launchGame()" class="play-button">
-      Play now
-    </ion-button>
-    <ion-button *ngIf="!location.permissionsOK" color="dark" expand="full" (click)="location.setup()">
-      Grant permissions
-    </ion-button>
-    <ion-button *ngIf="(auth.isAuthenticated$ | async) === false" color="dark" expand="full" (click)="userLoginAction()" class="login-button">
-      Log in
-    </ion-button>
-    <ion-button *ngIf="(auth.isAuthenticated$ | async)" color="dark" expand="full" (click)="userLogoutAction()" class="logout-button">
-      Log out
-    </ion-button>
+    <app-button *ngIf="(auth.isAuthenticated$ | async) && userService.loggedIn && location.tracking" kind="realmwalker-brand" seeThrough (click)="launchGame()" class="play-button">Play now</app-button>
+    <app-button *ngIf="!location.permissionsOK" seeThrough (click)="location.setup()">Grant permissions</app-button>
+    <app-button *ngIf="(auth.isAuthenticated$ | async) === false" seeThrough (click)="userLoginAction()" class="login-button">Log in</app-button>
+    <app-button *ngIf="(auth.isAuthenticated$ | async)" kind="secondary" seeThrough (click)="userLogoutAction()" class="logout-button">Log out</app-button>
   </div>
 
 </ion-content>

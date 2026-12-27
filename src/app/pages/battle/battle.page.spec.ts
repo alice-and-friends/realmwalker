@@ -5,6 +5,7 @@ import {Platform} from "@ionic/angular/lazy";
 import {of, Subject, Subscription, throwError} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
 import {ApiService} from "../../services/api.service";
+import {ButtonModule} from "../../components/button/button.module";
 import {EndingModule} from "../../components/ending/ending.module";
 import {HpRefreshService} from "../../services/hp-refresh.service";
 import {DeathService} from "../../services/death.service";
@@ -56,7 +57,7 @@ describe('BattlePage', () => {
     release = jasmine.createSpy();
     deathService = jasmine.createSpyObj('DeathService', {hold: release});
     TestBed.configureTestingModule({
-      imports: [EndingModule, ItemListModule, TypedTextModule],
+      imports: [ButtonModule, EndingModule, ItemListModule, TypedTextModule],
       declarations: [BattlePage, BattleStatsComponent, BattleLootComponent, XpGainedComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
@@ -77,7 +78,7 @@ describe('BattlePage', () => {
   const element = (): HTMLElement => fixture.nativeElement;
   const all = (selector: string) => Array.from(element().querySelectorAll<HTMLElement>(selector));
   const text = (selector: string) => element().querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
-  const button = (label: string) => all('button').find(({textContent}) => textContent!.trim().startsWith(label)) as HTMLButtonElement;
+  const button = (label: string) => all('button, app-button').find(({textContent}) => textContent!.trim().startsWith(label)) as HTMLButtonElement;
 
   function open(values: object = {}) {
     api.getBattle.and.returnValue(of(new Battle(battleData(values))));
@@ -221,6 +222,7 @@ describe('BattlePage', () => {
     tick(TIMEOUT_MS);
     fixture.detectChanges();
     expect(text('[role=status]')).toBe('No answer from the server Your fight is safe. Check your connection and try again.'.replace('server ', 'server'));
+    expect(button('Try again').tagName).toBe('APP-BUTTON');
     click('Try again');
     const calls = api.submitBattleAction.calls.allArgs();
     expect(calls.length).toBe(2);
@@ -388,7 +390,7 @@ describe('BattlePage', () => {
         expect(text('app-battle-loot h2')).toBe('Loot from the fire snake');
         expect(rows()).toBe(3);
         expect(element().querySelector('.quote-box')).not.toBeNull();
-        expect(all('.footer > *').map(({tagName}) => tagName)).toEqual(['APP-PLAYER-STATUS', 'BUTTON']);
+        expect(all('.footer > *').map(({tagName}) => tagName)).toEqual(['APP-PLAYER-STATUS', 'APP-BUTTON']);
         page.ngOnDestroy();
         fixture.destroy();
       }));

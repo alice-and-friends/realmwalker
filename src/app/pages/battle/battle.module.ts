@@ -13,11 +13,13 @@ import { EndingModule } from '../../components/ending/ending.module';
 import { ItemListModule } from '../../components/item-list/item-list.module';
 import { TypedTextModule } from '../../components/typed-text/typed-text.module';
 import { BattleStatsComponent } from './battle-stats/battle-stats.component';
+import {ButtonModule} from "../../components/button/button.module";
 
 @NgModule({
   imports: [
     CommonModule,
     IonicModule,
+    ButtonModule,
     BattlePageRoutingModule,
     EndingModule,
     ItemListModule,

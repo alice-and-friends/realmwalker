@@ -34,13 +34,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-
-  ion-button {
-    width: 34px;
-    margin: 0;
-    --padding-start: 0; // Or the button draws wider than this, over the number
-    --padding-end: 0;
-  }
+  --margin: 0;
 }
 
 .amount {
@@ -51,7 +45,7 @@
 .answers {
   display: flex;
   gap: 8px;
-  --margin: 0;
+  --button-gap: 0; // They are side by side
 
   app-button { flex: 1; }
 }

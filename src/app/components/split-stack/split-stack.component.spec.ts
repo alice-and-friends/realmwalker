@@ -56,13 +56,7 @@ describe('SplitStackComponent', () => {
 
   it('has small buttons for the amount, like Equip in the list', () => {
     const {fixture} = show(3);
-    const sizes = [...fixture.nativeElement.querySelectorAll('.stepper ion-button')].map((button: any) => button.size);
-    expect(sizes).toEqual(['small', 'small']);
-  });
-
-  // Ionic's side padding made each button draw wider than its 44px, over the number on one side
-  it('keeps the buttons inside their own width', () => {
-    const style = getComputedStyle(show(3).button('stepper ion-button'));
-    expect([style.getPropertyValue('--padding-start').trim(), style.getPropertyValue('--padding-end').trim()]).toEqual(['0', '0']);
+    const looks = [...fixture.nativeElement.querySelectorAll('.stepper app-button ion-button')].map((button: any) => [button.size, button.fill]);
+    expect(looks).toEqual([['small', 'outline'], ['small', 'outline']]);
   });
 });

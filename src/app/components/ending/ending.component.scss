@@ -160,45 +160,6 @@ h1 {
     calc(20px + var(--ion-safe-area-right, 0px))
     calc(16px + var(--ion-safe-area-bottom, 0px))
     calc(20px + var(--ion-safe-area-left, 0px));
-
-  // The button of every ending
-  ::ng-deep button {
-    display: block;
-    width: 100%;
-    min-height: 52px;
-    border: 0;
-    border-radius: 6px;
-    background: #e0e0e0;
-    color: $page;
-    font: inherit;
-    font-size: 16px;
-    font-weight: 700;
-
-    &:active {
-      background: #c4c4c4;
-    }
-
-    &.secondary {
-      margin-top: 10px;
-      border: 1px solid #595959;
-      background: #262626;
-      color: #fff;
-      font-weight: 400;
-
-      &:active {
-        background: #3a3a3a;
-      }
-    }
-
-    &:disabled {
-      opacity: 0.6;
-    }
-
-    &:focus-visible {
-      outline: 2px solid #fff;
-      outline-offset: 2px;
-    }
-  }
 }
 
 // Small phones, or split screen

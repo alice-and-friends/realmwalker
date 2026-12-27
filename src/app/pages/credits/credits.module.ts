@@ -7,12 +7,14 @@ import { IonicModule } from '@ionic/angular/lazy';
 import { CreditsPageRoutingModule } from './credits-routing.module';
 
 import { CreditsPage } from './credits.page';
+import {ButtonModule} from "../../components/button/button.module";
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
+    ButtonModule,
     CreditsPageRoutingModule
   ],
   declarations: [CreditsPage]

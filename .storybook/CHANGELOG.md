@@ -4,6 +4,11 @@ What changes in the components, their stories and the design rules. The newest f
 
 ## 2026-12-28
 
+- **Changed** the game: its screens use Button now, full, compact and icon ones. Only the menu bar on the map, the moves and the top row in a battle, and the text "Close" in some headers are still something else.
+- **Added** one space between full buttons below one another: 12px, set by Button itself. It was 4, 10 or 14px, depending on the screen.
+- **Changed** Button: a full button has no margin of its own, so it is as wide as what is above it.
+- **Changed** the Button stories: "Today and new" is now "In the game", with the game's real screens. There is no old button left to compare with.
+- **Changed** No Answer: Try again and Log out are the shared Button.
 - **Added** a tentative rule for red buttons, and that Storybook documents components, not every use of them.
 - **Fixed** Button: only the button itself takes presses, not the space a screen gives it. Its spinner replaces its icon, and `seeThrough` leaves an icon button without a background.
 - **Fixed** the HP Bar stories, which were always full, and the empty docs page of No Answer.
@@ -12,7 +17,7 @@ What changes in the components, their stories and the design rules. The newest f
 - **Changed** Log out in the login story to dark gray.
 - **Added** buttons with an icon, icon-only buttons and pressed buttons to Button's Every State.
 - **Removed** the pages Ionic Buttons and Battle Ending Actions, which showed the same buttons as the Button stories. Recovery Actions is now Components/No Answer.
-- **Added** the inventory list's Equip button to the Button stories: a filled "✔ Equipped" for what you wear, as before the inventory rework. The design rules name it as an exception. The game doesn't use it yet.
+- **Added** the inventory list's Equip button to the Button stories: a filled "✔ Equipped" for what you wear, as before the inventory rework. The design rules name it as an exception.
 
 ## 2026-12-27
 

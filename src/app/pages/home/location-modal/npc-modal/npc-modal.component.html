@@ -2,9 +2,9 @@
   <ion-toolbar>
     <ion-title slot="start">{{title}}</ion-title>
     <ion-buttons slot="end">
-      <ion-button color="medium" (click)="returnToMap()">
-        <ion-icon name="close"></ion-icon>
-      </ion-button>
+      <app-button size="icon" aria-label="Close" (click)="returnToMap()">
+        <ion-icon name="close" aria-hidden="true"></ion-icon>
+      </app-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -62,14 +62,12 @@
             -->
           </ion-col>
           <ion-col size="auto">
-            <ion-button
-              size="small"
-              color="dark"
-              fill="solid"
+            <app-button
+              size="compact"
               (click)="buyOne(offer)"
               [disabled]="trading || inventory!.gold < offer.sellOffer"
               [app-sound]="SoundAsset.Trade"
-            >Buy</ion-button>
+            >Buy</app-button>
           </ion-col>
         </ion-row>
       </ion-grid>
@@ -91,23 +89,21 @@
               <span *ngIf="!row.stack">• {{row.held}} in inventory</span>
             </p>
             <div *ngIf="row.stack && row.held > 1" class="stepper">
-              <ion-button size="small" color="medium" fill="outline" aria-label="One less" [disabled]="trading || row.amount <= 1" (click)="step(row, -1)">−</ion-button>
+              <app-button size="compact" kind="secondary" aria-label="One less" [disabled]="trading || row.amount <= 1" (click)="step(row, -1)">−</app-button>
               <strong aria-live="polite">{{row.amount}}</strong>
-              <ion-button size="small" color="medium" fill="outline" aria-label="One more" [disabled]="trading || row.amount >= row.held" (click)="step(row, 1)">+</ion-button>
+              <app-button size="compact" kind="secondary" aria-label="One more" [disabled]="trading || row.amount >= row.held" (click)="step(row, 1)">+</app-button>
             </div>
           </ion-col>
           <ion-col size="auto">
-            <ion-button
-              size="small"
-              color="dark"
-              fill="solid"
+            <app-button
+              size="compact"
               (click)="sell(row)"
               [disabled]="trading"
               [app-sound]="SoundAsset.Trade"
             >
               <ng-container *ngIf="row.stack && row.held > 1; else simple">Sell {{row.amount}} for {{row.amount * row.offer.buyOffer! | number}} gold</ng-container>
               <ng-template #simple>{{row.stack ? 'Sell' : 'Sell (1)'}}</ng-template>
-            </ion-button>
+            </app-button>
           </ion-col>
         </ion-row>
       </ion-grid>

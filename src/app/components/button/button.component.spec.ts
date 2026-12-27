@@ -92,7 +92,9 @@ describe('ButtonComponent', () => {
         const {width, height} = native(each).getBoundingClientRect();
         return {textTransform, letterSpacing, fontFamily, fontSize, fontWeight, boxShadow, width, height, margin: getComputedStyle(each).margin};
       };
-      expect(look(button)).toEqual(look(plain));
+      // A full button fills its place, and leaves the space around it to the screen
+      const own = size === 'full' ? {width: 300, margin: '0px'} : {};
+      expect(look(button)).toEqual({...look(plain), ...own});
     });
   }));
 
@@ -129,7 +131,8 @@ describe('ButtonComponent', () => {
   });
 
   it('lets a screen take its margin away', async () => {
-    const button = await show();
+    const button = await show({size: 'compact'});
+    expect(getComputedStyle(button).margin).toBe('4px 2px');
     button.parentElement!.style.setProperty('--margin', '0');
     expect(getComputedStyle(button).margin).toBe('0px');
   });
@@ -167,6 +170,31 @@ describe('ButtonComponent', () => {
     expect(host.offsetWidth).toBe(300);
     const beside = tapAt(button, 200, 0);
     expect(host.contains(beside)).toBeFalse();
+  });
+
+  describe('below another one', () => {
+    async function gap(styles = '', size: ButtonSize = 'full') {
+      await show({size});
+      const [place, first] = [fixture.nativeElement.firstElementChild, fixture.nativeElement.querySelector('app-button')] as HTMLElement[];
+      place.style.cssText += styles;
+      const second = first.cloneNode(true) as HTMLElement;
+      place.append(document.createComment('*ngIf'), second);
+      await drawn(second.querySelector('ion-button')!);
+      return second.getBoundingClientRect().top - first.getBoundingClientRect().bottom;
+    }
+
+    ['display: block', 'display: flex', 'display: grid'].forEach(styles => {
+      it(`keeps 12px in a screen with ${styles}`, async () => expect(await gap(styles)).toBe(12));
+    });
+
+    it('adds nothing where a screen puts them side by side', async () => {
+      expect(await gap('display: flex; flex-direction: row; --button-gap: 0')).toBe(-36);
+    });
+
+    it('leaves small ones alone', async () => {
+      await gap('', 'compact');
+      expect([...fixture.nativeElement.querySelectorAll('app-button')].map((button: any) => getComputedStyle(button).marginTop)).toEqual(['0px', '0px']);
+    });
   });
 
   it('has no background as an icon on a picture', async () => {
