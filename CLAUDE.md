@@ -34,6 +34,7 @@ More detail:
 | Build | `ng build` (production config swaps in `environment.prod.ts`) |
 | Tests | `ng test` |
 | Tests, once and without a window | `ng test --watch=false --browsers=ChromeHeadless` |
+| Merge a finished branch | `bin/merge-feature <branch>` in `realmwalker-api`, for both repos. See Merging in its `CLAUDE.md` |
 | Lint | `ng lint` |
 
 The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
@@ -44,7 +45,7 @@ The API must be running at `https://localhost:3001/api` (see `src/environments/e
   1. Unit tests and the Codex code review pass.
   2. Try the change yourself in Chrome with a phone viewport on wonderland (client at https://localhost:8100, API at https://localhost:3001), or in an emulator. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
   3. Hand it back to Alice.
-- Unit tests stub `ApiService`, `UserService` and `AuthService`, and never call a real API. One spec that doesn't compile stops the whole `ng test` run. Nothing runs the tests automatically, so run all of them before a merge.
+- Unit tests stub `ApiService`, `UserService` and `AuthService`, and never call a real API. One spec that doesn't compile stops the whole `ng test` run. `bin/merge-feature` in `realmwalker-api` runs all of them before a merge.
 - Use API calls and automated tests for logic as well. Where a change has nothing to see in the app yet, say so and say how it was tested instead.
 
 ## Local development
