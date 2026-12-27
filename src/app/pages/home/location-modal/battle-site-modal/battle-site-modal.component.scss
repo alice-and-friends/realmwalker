@@ -23,6 +23,8 @@
 
 .site {
   padding: 10px 20px 0;
+
+  app-button { margin: 0 -10px; } // As wide as on the other screens
 }
 
 .quote-box {
@@ -64,11 +66,5 @@
 }
 
 ion-footer {
-  padding: 10px 20px calc(20px + var(--ion-safe-area-bottom, 0px));
-}
-
-ion-button[expand=block] {
-  min-height: 52px;
-  margin: 0;
-  font-weight: 700;
+  padding: 6px 10px calc(16px + var(--ion-safe-area-bottom, 0px));
 }

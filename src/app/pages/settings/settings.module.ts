@@ -7,6 +7,7 @@ import { IonicModule } from '@ionic/angular/lazy';
 import { SettingsPageRoutingModule } from './settings-routing.module';
 
 import { SettingsPage } from './settings.page';
+import {ButtonModule} from "../../components/button/button.module";
 import {DirectivesModule} from "../../directives/directives.module";
 import {RouterLinkWithHref} from "@angular/router";
 
@@ -17,6 +18,7 @@ import {RouterLinkWithHref} from "@angular/router";
     IonicModule,
     SettingsPageRoutingModule,
     DirectivesModule,
+    ButtonModule,
     RouterLinkWithHref,
   ],
   declarations: [SettingsPage]

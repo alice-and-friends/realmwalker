@@ -108,4 +108,20 @@ describe('ItemSheetComponent', () => {
     const buttons = [...fixture.nativeElement.querySelectorAll('ion-button')] as any[];
     expect(buttons.map(button => button.disabled)).toEqual([true, true, true]);
   });
+
+  it('says what it is doing on the button that was pressed', () => {
+    const {fixture} = show(item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true}), [], [worn]);
+    const buttons = [...fixture.nativeElement.querySelectorAll('app-button')] as HTMLElement[];
+    const labels = () => buttons.map(button => button.textContent!.trim());
+    [[0, 'Equipping'], [1, 'Combining'], [2, 'Splitting']].forEach(([index, label]) => {
+      const before = labels();
+      buttons[index as number].click();
+      fixture.componentRef.setInput('busy', true);
+      fixture.detectChanges();
+      expect(labels()).toEqual(before.map((text, at) => at === index ? label as string : text));
+      fixture.componentRef.setInput('busy', false);
+      fixture.detectChanges();
+      expect(labels()).toEqual(before);
+    });
+  });
 });

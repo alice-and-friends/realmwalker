@@ -48,6 +48,12 @@ describe('SplitStackComponent', () => {
     expect(cancelled).toBeTrue();
   });
 
+  it('answers with two shared buttons, and Split stands out', () => {
+    const {fixture} = show(3);
+    const answers = [...fixture.nativeElement.querySelectorAll('.answers app-button ion-button')] as any[];
+    expect(answers.map(button => [button.textContent.trim(), button.fill, button.color])).toEqual([['Cancel', 'outline', undefined], ['Split', 'solid', 'dark']]);
+  });
+
   it('has small buttons for the amount, like Equip in the list', () => {
     const {fixture} = show(3);
     const sizes = [...fixture.nativeElement.querySelectorAll('.stepper ion-button')].map((button: any) => button.size);

@@ -15,6 +15,7 @@ import {MapMarkerComponent} from "../../components/map-marker/map-marker.compone
 import {CountdownPipe} from "../../countdown.pipe";
 import {RunestoneModalComponent} from "./location-modal/runestone-modal/runestone-modal.component";
 import {HpBarComponent} from "../../components/hp-bar/hp-bar.component";
+import {ButtonModule} from "../../components/button/button.module";
 import {ItemListModule} from "../../components/item-list/item-list.module";
 import {LeyLineModalComponent} from "./location-modal/ley-line-modal/ley-line-modal.component";
 import {JournalModalComponent} from "./journal-modal/journal-modal.component";
@@ -33,6 +34,7 @@ import {BattleStripComponent} from "./battle-strip/battle-strip.component";
         HomePageRoutingModule,
         DirectivesModule,
         ItemListModule,
+        ButtonModule,
     ],
     exports: [
         ModalHeaderComponent
