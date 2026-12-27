@@ -1,6 +1,8 @@
 import {IonicModule} from '@ionic/angular/lazy';
 import type {Meta, StoryObj} from '@storybook/angular';
 import {componentWrapperDecorator, moduleMetadata} from '@storybook/angular';
+import {ItemListModule} from '../item-list/item-list.module';
+import {emeralds, sunBlade, wornSword} from '../item-list/story-items';
 import {ButtonComponent} from './button.component';
 import {ButtonModule} from './button.module';
 import {StoryScreen, StoryScreensModule} from './story-screens';
@@ -10,7 +12,7 @@ const meta: Meta<ButtonComponent> = {
   component: ButtonComponent,
   tags: ['autodocs'],
   decorators: [
-    moduleMetadata({imports: [ButtonModule, IonicModule, StoryScreensModule]}),
+    moduleMetadata({imports: [ButtonModule, IonicModule, ItemListModule, StoryScreensModule]}),
     componentWrapperDecorator(story => `
       <div style="background: #1e1e1e; color: #fff">${story}</div>
     `),
@@ -129,6 +131,44 @@ export const TodayAndNewStates: Story = {
     `},
     {title: 'Busy: an item is being equipped', screen: 'busySheet', space: '8px 20px', buttons: '<app-button busy busyLabel="Equipping">Equip</app-button>'},
   ]),
+};
+
+const row = (item: string, name: string, line: string, button: string, mark = '') => `
+  <ion-row class="rw-list-item">
+    <ion-col size="auto"><app-item-icon [item]="${item}"></app-item-icon></ion-col>
+    <ion-col><ion-label>${name}</ion-label>${mark}<p class="detail-line compact">${line}</p></ion-col>
+    <ion-col size="auto">${button}</ion-col>
+  </ion-row>`;
+const list = (worn: string, bag: string, mark = '') => `
+  <ion-grid class="rw-list">
+    <h1 style="margin: 4px 0 8px">Wearing</h1>
+    ${row('worn', 'Shortsword', 'Attack 8 · one-handed', worn, mark)}
+    <h2 style="margin: 20px 0 8px; font-size: 1.1em">In your bag</h2>
+    ${row('blade', 'Sun Blade', 'Attack 14 · one-handed', bag)}
+    ${row('emeralds', 'Small Emerald', 'rare valuable', '')}
+  </ion-grid>`;
+const small = (label: string, kind: string) => `<app-button size="compact" kind="${kind}">${label}</app-button>`;
+const today = (label: string) => `<ion-button size="small" color="dark" fill="outline">${label}</ion-button>`;
+const equipped = `
+  <span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 7px; border: 1px solid #e6c399; border-radius: 6px; color: #e6c399; font-size: 12px">
+    <ion-icon name="checkmark-sharp" aria-hidden="true"></ion-icon>Equipped
+  </span>`;
+
+// Not decided yet. The rows are those of the character screen, written out here to try other buttons in them
+export const EquipInTheList: Story = {
+  name: 'Options: Equip in the inventory list',
+  render: () => ({
+    props: {worn: wornSword, blade: sunBlade, emeralds},
+    template: `<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 16px 0 24px">
+      ${[
+        ['Today', list(today('Unequip'), today('Equip'))],
+        ['1. Unequip is filled, like a switch that is on', list(small('Unequip', 'primary'), small('Equip', 'secondary'))],
+        ['2. Worn items are marked, the buttons stay quiet', list(small('Unequip', 'secondary'), small('Equip', 'secondary'), equipped)],
+        ['3. Equip is filled, as on the item sheet', list(small('Unequip', 'secondary'), small('Equip', 'primary'))],
+        ['4. Both: worn items are marked, and Equip is filled', list(small('Unequip', 'secondary'), small('Equip', 'primary'), equipped)],
+      ].map(([title, content]) => `<section><p style="margin: 0 16px 8px">${title}</p><app-story-screen>${content}</app-story-screen></section>`).join('')}
+    </div>`,
+  }),
 };
 
 // These screens bring their own button styles (ending.component.scss) and don't use the shared button yet
