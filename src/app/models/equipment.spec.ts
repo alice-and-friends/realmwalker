@@ -19,6 +19,12 @@ describe('equipment', () => {
     expect(groups.bag.map(i => i.name)).toEqual(['Bow', 'Scorpion Tail', 'Sun Blade']);
   });
 
+  it('keeps a thing one cannot wear in the bag, even if the server marks it equipped', () => {
+    const ink = item({id: 10, name: 'Vial of Ink', itemType: 'creature_product', equipable: false, equipped: true});
+    expect(groupItems([ink, sword]).worn.map(i => i.name)).toEqual(['Shortsword']);
+    expect(groupItems([ink, sword]).bag.map(i => i.name)).toEqual(['Vial of Ink']);
+  });
+
   it('adds up what is worn', () => {
     expect(wornTotals([sword, shield, armor, blade])).toEqual({attack: 8, defense: 5});
   });

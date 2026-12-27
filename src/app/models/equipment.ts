@@ -14,9 +14,11 @@ const STATS: Stat[] = ['attack', 'defense'];
 
 export function groupItems(items: InventoryItem[]) {
   const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
+  // Some things one cannot wear are marked equipped
+  const isWorn = (item: InventoryItem) => item.equipped && item.equipable;
   return {
-    worn: sorted.filter(item => item.equipped),
-    bag: sorted.filter(item => !item.equipped),
+    worn: sorted.filter(isWorn),
+    bag: sorted.filter(item => !isWorn(item)),
   };
 }
 
