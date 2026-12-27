@@ -183,6 +183,15 @@ describe('CharacterModalComponent', () => {
       expect(component.otherStacks).toEqual([]);
     });
 
+    it('offers no combining that the server would refuse', () => {
+      const marked = (id: number) => ({...stack(id, 2), equipped: true});
+      const {component} = open(stack(1, 2), marked(2));
+      component.inspect(component.inventoryItems![0]);
+      expect(component.otherStacks).toEqual([]);
+      component.inspect(component.inventoryItems![1]);
+      expect(component.otherStacks).toEqual([]);
+    });
+
     it('equips nothing while a stack is changing', () => {
       const {component, api} = open(stack(1, 2), stack(2, 3));
       api.setEquipped = jasmine.createSpy().and.returnValue(new Subject());

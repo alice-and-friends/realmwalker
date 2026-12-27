@@ -83,8 +83,8 @@ export class CharacterModalComponent  implements OnInit {
 
   private findStacks() {
     const chosen = this.inspected
-    this.otherStacks = chosen?.stackable
-      ? this.inventoryItems!.filter(item => item.itemId === chosen.itemId && item.id !== chosen.id)
+    this.otherStacks = chosen?.stackable && !chosen.equipped
+      ? this.inventoryItems!.filter(item => item.itemId === chosen.itemId && item.id !== chosen.id && !item.equipped)
       : []
   }
 
