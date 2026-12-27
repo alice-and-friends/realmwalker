@@ -57,4 +57,10 @@ describe('equipment', () => {
     const ring = item({id: 8, name: 'Silver Ring', itemType: 'ring', equipable: true, equipped: false});
     expect(compareWithWorn(ring, [item({id: 9, name: 'Silver Ring', itemType: 'ring', equipable: true, equipped: true})])).toBeUndefined(); // There is room for two
   });
+
+  it('counts and compares nothing that cannot be worn', () => {
+    const junk = item({id: 11, name: 'Junk', itemType: 'shield', equipable: false, equipped: true, attack: 2, defense: 2});
+    expect(wornTotals([junk, sword])).toEqual({attack: 8, defense: 0});
+    expect(compareWithWorn(bow, [junk, sword])?.removes).toEqual([]);
+  });
 });

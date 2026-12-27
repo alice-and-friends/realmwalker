@@ -12,10 +12,11 @@ export interface Comparison {
 
 const STATS: Stat[] = ['attack', 'defense'];
 
+// Some things one cannot wear are marked equipped
+const isWorn = (item: InventoryItem) => item.equipped && item.equipable;
+
 export function groupItems(items: InventoryItem[]) {
   const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
-  // Some things one cannot wear are marked equipped
-  const isWorn = (item: InventoryItem) => item.equipped && item.equipable;
   return {
     worn: sorted.filter(isWorn),
     bag: sorted.filter(item => !isWorn(item)),
@@ -23,7 +24,7 @@ export function groupItems(items: InventoryItem[]) {
 }
 
 export function wornTotals(items: InventoryItem[]): Record<Stat, number> {
-  const worn = items.filter(item => item.equipped);
+  const worn = items.filter(isWorn);
   const total = (stat: Stat) => worn.reduce((sum, item) => sum + (item[stat] || 0), 0);
   return {attack: total('attack'), defense: total('defense')};
 }
@@ -50,7 +51,7 @@ export function statLine(item: InventoryItem): string {
 export function compareWithWorn(item: InventoryItem, items: InventoryItem[]): Comparison | undefined {
   if (!item.equipable || item.equipped) return undefined;
 
-  const worn = items.filter(other => other.equipped);
+  const worn = items.filter(isWorn);
   const same = worn.filter(other => other.type === item.type);
   if (item.type === 'ring' && same.length < 2) return undefined; // There is room for two
   const [replaced] = same;
