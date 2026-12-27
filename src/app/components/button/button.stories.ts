@@ -30,7 +30,7 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game scr
 | Compact | Inside a row: minus, plus, Buy | \`size="compact"\`, with any kind |
 | Icon only | Close and other lone icons | \`size="icon"\` and an \`aria-label\` |
 
-- Full buttons are 36px tall. \`size="large"\` is 52px, for a screen with one thing to do, such as Journey onwards.
+- Full buttons are 36px tall, also when there is only one.
 - Compact and icon buttons look small and take taps in 48px, so keep their centers at least 48px apart.
 - Buttons have a margin of 4px above and below, and 2px beside them. A screen that sets its own spaces takes it away with \`--margin: 0\`.
 - While something is on its way: \`[busy]="equipping" busyLabel="Equipping"\`. The button looks disabled then, with a spinner, and can't be pressed.
@@ -70,7 +70,7 @@ export const Playground: Story = {
   args: {kind: 'primary', size: 'full', disabled: false, busy: false, busyLabel: 'Equipping'},
   argTypes: {
     kind: {control: 'select', options: ['primary', 'secondary', 'destructive', 'success']},
-    size: {control: 'select', options: ['full', 'large', 'compact', 'icon']},
+    size: {control: 'select', options: ['full', 'compact', 'icon']},
   },
   render: args => ({
     props: args,
@@ -85,10 +85,10 @@ export const TodayAndNew: Story = {
       <app-button kind="secondary"><ion-icon slot="start" src="/assets/icon/switch-weapon.svg" aria-hidden="true"></ion-icon>Change equipment</app-button>
       <app-button kind="destructive"><ion-icon slot="start" src="/assets/icon/light-sabers.svg" aria-hidden="true"></ion-icon>Battle!</app-button>
     `},
-    {title: 'Battle site', screen: 'site', space: '12px 20px; --margin: 0', buttons: '<app-button size="large">Journey onwards</app-button>'},
+    {title: 'Battle site', screen: 'site', space: '8px 10px', buttons: '<app-button>Journey onwards</app-button>'},
     {title: 'Landmark', screen: 'renewable', space: '8px 10px', buttons: `
       <app-button kind="success">Take all</app-button>
-      <app-button>No thanks</app-button>
+      <app-button kind="secondary">No thanks</app-button>
     `},
     {title: 'Item sheet', screen: 'sheet', space: '8px 20px', buttons: '<app-button kind="secondary">Equip</app-button>'},
   ]),
@@ -101,7 +101,7 @@ export const TodayAndNewSmall: Story = {
       <div style="display: grid; justify-items: center; gap: 16px">${stepper}
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%">
           <app-button kind="secondary">Cancel</app-button>
-          <app-button kind="secondary">Split</app-button>
+          <app-button>Split</app-button>
         </div>
       </div>
     `},
@@ -144,9 +144,9 @@ export const TodayEnding: Story = {
         </div>
       </section>
       <section><p style="margin: 0 16px 8px">New, every phone</p>
-        <app-story-screen><div style="display: grid; gap: 10px; padding: 16px 20px; --margin: 0">
-          <app-button size="large">Keep fighting</app-button>
-          <app-button kind="secondary" size="large">Abandon battle</app-button>
+        <app-story-screen><div style="padding: 8px 10px">
+          <app-button>Keep fighting</app-button>
+          <app-button kind="secondary">Abandon battle</app-button>
         </div></app-story-screen>
       </section>
     </div>
@@ -165,7 +165,6 @@ export const EveryState: Story = {
             <app-button [kind]="kind" busy busyLabel="Working">Busy</app-button>
           </div>
         </ng-container>
-        <app-button size="large">Large</app-button>
         <div style="display: flex; align-items: center; gap: 16px">
           <app-button size="compact" *ngFor="let kind of kinds" [kind]="kind">Sell</app-button>
         </div>

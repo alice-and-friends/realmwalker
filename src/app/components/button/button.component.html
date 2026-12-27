@@ -1,4 +1,4 @@
-<ion-button mode="md" [expand]="expand" [size]="size === 'compact' ? 'small' : undefined"
+<ion-button mode="md" [expand]="size === 'full' ? 'block' : undefined" [size]="size === 'compact' ? 'small' : undefined"
             [color]="color" [fill]="fill" [disabled]="off" [attr.aria-label]="name || null">
   <ion-spinner *ngIf="busy" [attr.slot]="size === 'icon' ? null : 'start'" aria-hidden="true"></ion-spinner>
   <ng-container *ngIf="busy && busyLabel && size !== 'icon'">{{busyLabel}}</ng-container>

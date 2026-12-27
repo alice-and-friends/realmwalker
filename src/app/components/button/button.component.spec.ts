@@ -82,13 +82,7 @@ describe('ButtonComponent', () => {
     });
   }));
 
-  it('is 52px tall in size large', async () => {
-    const button = native(await show({size: 'large'}));
-    expect(button.getBoundingClientRect().height).toBe(52);
-    expect(getComputedStyle(button).fontWeight).toBe('700');
-  });
-
-  (['full', 'large', 'compact'] as ButtonSize[]).forEach(size => {
+  (['full', 'compact'] as ButtonSize[]).forEach(size => {
     it(`has a thin gray line around dark gray as secondary in size ${size}`, async () => {
       const style = getComputedStyle(native(await show({kind: 'secondary', size})));
       expect(style.border).toBe('1px solid rgb(89, 89, 89)');
@@ -114,7 +108,7 @@ describe('ButtonComponent', () => {
     expect(getComputedStyle(button).margin).toBe('0px');
   });
 
-  (['full', 'large', 'compact', 'icon'] as ButtonSize[]).forEach(size => {
+  (['full', 'compact', 'icon'] as ButtonSize[]).forEach(size => {
     [{disabled: true}, {busy: true}].forEach(state => {
       it(`fades and can't be pressed while ${Object.keys(state)[0]} in size ${size}`, async () => {
         const button = await show({size, ...state});

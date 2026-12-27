@@ -21,11 +21,6 @@ ion-button {
   font-family: Roboto, "Helvetica Neue", sans-serif; // Not the iPhone's own
 }
 
-:host(.large) ion-button {
-  min-height: 52px;
-  font-weight: 700;
-}
-
 :host(.secondary) ion-button {
   --background: #262626;
   --background-activated: #000;

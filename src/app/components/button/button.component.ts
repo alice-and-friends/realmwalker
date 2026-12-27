@@ -1,7 +1,7 @@
 import {booleanAttribute, ChangeDetectionStrategy, Component, Input} from '@angular/core';
 
 export type ButtonKind = 'primary' | 'secondary' | 'destructive' | 'success';
-export type ButtonSize = 'full' | 'large' | 'compact' | 'icon';
+export type ButtonSize = 'full' | 'compact' | 'icon';
 
 const colors = {primary: 'dark', secondary: undefined, destructive: 'danger', success: 'success'};
 
@@ -33,10 +33,6 @@ export class ButtonComponent {
 
   get color() {
     return this.size === 'icon' ? 'medium' : colors[this.kind];
-  }
-
-  get expand() {
-    return this.size === 'full' || this.size === 'large' ? 'block' : undefined;
   }
 
   get fill() {
