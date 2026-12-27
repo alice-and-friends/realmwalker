@@ -124,3 +124,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - The zoom levels: `minZoom` 10 and start zoom 15.5 in development show much less than the 10 km the server sends.
   - The custom Studio style logged `Source layer "hillshade" does not exist on source "composite"` (seen 2026-12-13, not checked since). It has to be fixed in Mapbox Studio.
 - **Design the first-session experience and onboarding** (Alice, 2026-12-13). For example, a new level 1 player can spawn next to a level 14 monster. How to handle that is open: Alice hasn't decided whether difficulty warnings are wanted.
+
+## Lists bound to Ionic elements
+
+Do not bind a getter that returns a new list or object to a template with `*ngFor` over Ionic elements: each check recreates them, Ionic schedules another check, and the page can freeze (the inventory item sheet did). Work the value out when the data changes and keep it in a field.
