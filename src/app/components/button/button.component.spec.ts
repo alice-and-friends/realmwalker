@@ -1,13 +1,14 @@
 import {Component} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {IonicModule} from '@ionic/angular/lazy';
 import {ButtonKind, ButtonSize} from './button.component';
 import {ButtonModule} from './button.module';
 
 @Component({
   template: `
     <div style="box-sizing: content-box; padding: 40px; width: 300px">
-      <button appButton [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel"
-              aria-label="Name" (click)="presses = presses + 1">{{label}}</button>
+      <app-button [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel"
+                  aria-label="Name" (click)="presses = presses + 1">{{label}}</app-button>
     </div>`,
   standalone: false,
 })
@@ -21,42 +22,30 @@ class HostComponent {
   presses = 0;
 }
 
-@Component({
-  template: `<button appButton disabled>Off</button><button appButton type="submit">Send</button>`,
-  standalone: false,
-})
-class PlainAttributesComponent {}
-
-@Component({
-  template: `
-    <div style="width: 300px; display: flex; flex-direction: column">
-      <button appButton class="placed">Equip</button>
-      <button appButton size="compact">−</button>
-      <button appButton size="icon">x</button>
-    </div>
-    <div style="width: 300px; display: flex">
-      <button appButton>Equip</button>
-      <button appButton size="compact">−</button>
-      <button appButton size="icon">x</button>
-    </div>`,
-  styles: ['.placed {margin-top: 24px; width: 50%}'],
-  standalone: false,
-})
-class LayoutComponent {}
-
 describe('ButtonComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
 
-  function show(values: Partial<HostComponent> = {}) {
-    TestBed.configureTestingModule({imports: [ButtonModule], declarations: [HostComponent]});
+  async function show(values: Partial<HostComponent> = {}, mode = 'md') {
+    TestBed.configureTestingModule({imports: [ButtonModule, IonicModule.forRoot()], declarations: [HostComponent]});
     fixture = TestBed.createComponent(HostComponent);
+    fixture.nativeElement.setAttribute('mode', mode); // Ionic draws what is inside in this mode
     document.body.appendChild(fixture.nativeElement); // elementFromPoint and sizes need it on the page
+    await change(values);
+    return fixture.nativeElement.querySelector('ion-button') as HTMLIonButtonElement;
+  }
+
+  async function change(values: Partial<HostComponent>) {
     Object.assign(fixture.componentInstance, values);
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    return fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    await customElements.whenDefined('ion-button');
+    await (fixture.nativeElement.querySelector('ion-button') as any).componentOnReady();
+    await new Promise(resolve => setTimeout(resolve, 50)); // Ionic draws changes a frame later
   }
 
   afterEach(() => fixture?.nativeElement.remove());
+
+  const native = (button: HTMLElement) => button.shadowRoot!.querySelector('button')!;
 
   // What a tap this far above or below the middle, or to its side, lands on
   function tapAt(button: HTMLElement, x: number, y: number) {
@@ -65,120 +54,126 @@ describe('ButtonComponent', () => {
     return document.elementFromPoint(box.left + box.width / 2 + x, box.top + box.height / 2 + y);
   }
 
-  it('is as wide as its place and 52px tall', () => {
-    const box = show().getBoundingClientRect();
-    expect(box.height).toBe(52);
-    expect(box.width).toBe(300);
-  });
-
-  const colors: [ButtonKind, string, string][] = [
-    ['primary', 'rgb(244, 245, 248)', 'rgb(0, 0, 0)'],
-    ['secondary', 'rgb(38, 38, 38)', 'rgb(255, 255, 255)'],
-    ['destructive', 'rgb(165, 41, 42)', 'rgb(255, 255, 255)'],
-    ['success', 'rgb(43, 163, 41)', 'rgb(255, 255, 255)'],
+  // The game's buttons before this one, as on Android
+  const today: [string, ButtonKind, ButtonSize, object][] = [
+    ['Battle', 'destructive', 'full', {expand: 'block', color: 'danger'}],
+    ['Change equipment', 'secondary', 'full', {expand: 'block', color: 'dark', fill: 'outline'}],
+    ['Buy', 'primary', 'compact', {size: 'small', color: 'dark'}],
+    ['Unequip', 'secondary', 'compact', {size: 'small', color: 'dark', fill: 'outline'}],
   ];
-  colors.forEach(([kind, background, text]) => {
-    it(`has the color of today's ${kind} button`, () => {
-      const style = getComputedStyle(show({kind}));
-      expect(style.backgroundColor).toBe(background);
-      expect(style.color).toBe(text);
+  today.forEach(([name, kind, size, settings]) => ['md', 'ios'].forEach(mode => {
+    it(`has the size, margins and letters of ${name} on Android when shown in ${mode}`, async () => {
+      const icon = '<ion-icon slot="start"></ion-icon>';
+      const button = await show({kind, size, label: name}, mode);
+      button.insertAdjacentHTML('afterbegin', icon);
+      const plain = Object.assign(document.createElement('ion-button'), settings, {mode: 'md', innerHTML: icon + name});
+      const place = document.createElement('div');
+      place.style.cssText = 'width: 300px; font-family: Roboto, "Helvetica Neue", sans-serif';
+      place.append(plain);
+      fixture.nativeElement.append(place);
+      await plain.componentOnReady();
+      await new Promise(resolve => setTimeout(resolve, 50));
+      const look = (each: HTMLElement) => {
+        const {textTransform, letterSpacing, fontFamily, fontSize, fontWeight, boxShadow} = getComputedStyle(native(each));
+        const {width, height} = native(each).getBoundingClientRect();
+        return {textTransform, letterSpacing, fontFamily, fontSize, fontWeight, boxShadow, width, height, margin: getComputedStyle(each).margin};
+      };
+      expect(look(button)).toEqual(look(plain));
+    });
+  }));
+
+  it('is 52px tall in size large', async () => {
+    const button = native(await show({size: 'large'}));
+    expect(button.getBoundingClientRect().height).toBe(52);
+    expect(getComputedStyle(button).fontWeight).toBe('700');
+  });
+
+  (['full', 'large', 'compact'] as ButtonSize[]).forEach(size => {
+    it(`has a thin gray line around dark gray as secondary in size ${size}`, async () => {
+      const style = getComputedStyle(native(await show({kind: 'secondary', size})));
+      expect(style.border).toBe('1px solid rgb(89, 89, 89)');
+      expect(style.backgroundColor).toBe('rgb(38, 38, 38)');
+      expect(style.color).toBe('rgb(255, 255, 255)');
+      expect(style.borderRadius).toBe('6px');
     });
   });
 
-  (['full', 'compact', 'icon'] as ButtonSize[]).forEach(size => {
-    it(`has the same corners in size ${size}`, () => {
-      expect(getComputedStyle(show({size})).borderRadius).toBe('6px');
+  const colors: [ButtonKind, string][] = [['primary', 'dark'], ['destructive', 'danger'], ['success', 'success']];
+  colors.forEach(([kind, color]) => {
+    it(`has the game's ${color} color as ${kind}`, async () => {
+      const button = await show({kind});
+      expect(button.classList).toContain(`ion-color-${color}`);
+      expect(button.classList).toContain('button-solid');
+      expect(getComputedStyle(native(button)).borderRadius).toBe('6px');
     });
+  });
 
-    it(`can't be pressed while disabled or busy in size ${size}`, () => {
-      const button = show({size, disabled: true});
-      expect(getComputedStyle(button).opacity).toBe('0.4');
-      button.click();
-      Object.assign(fixture.componentInstance, {disabled: false, busy: true});
-      fixture.changeDetectorRef.markForCheck();
-      fixture.detectChanges();
-      expect(button.disabled).toBeTrue();
-      expect(getComputedStyle(button).opacity).toBe('0.4');
-      button.click();
-      expect(fixture.componentInstance.presses).toBe(0);
+  it('lets a screen take its margin away', async () => {
+    const button = await show();
+    button.parentElement!.style.setProperty('--margin', '0');
+    expect(getComputedStyle(button).margin).toBe('0px');
+  });
+
+  (['full', 'large', 'compact', 'icon'] as ButtonSize[]).forEach(size => {
+    [{disabled: true}, {busy: true}].forEach(state => {
+      it(`fades and can't be pressed while ${Object.keys(state)[0]} in size ${size}`, async () => {
+        const button = await show({size, ...state});
+        expect(getComputedStyle(button).opacity).toBe('0.5');
+        expect(native(button).disabled).toBeTrue();
+        native(button).click();
+        (tapAt(button, 0, 0) as HTMLElement).click(); // Not on what is around the button either
+        expect(fixture.componentInstance.presses).toBe(0);
+      });
     });
   });
 
   (['compact', 'icon'] as ButtonSize[]).forEach(size => {
-    it(`looks small but takes taps in 48px in size ${size}`, () => {
-      const button = show({size, label: '−'});
-      expect(button.getBoundingClientRect().height).toBe(34);
-      expect(button.getBoundingClientRect().width).toBe(34); // Or the taps beside it prove nothing
-      expect(tapAt(button, 0, -23)).toBe(button);
-      expect(tapAt(button, 0, 23)).toBe(button);
-      expect(tapAt(button, -23, 0)).toBe(button);
-      expect(tapAt(button, 23, 0)).toBe(button);
+    it(`takes taps in 48px in size ${size}`, async () => {
+      const button = await show({size, label: '−'});
+      expect(button.getBoundingClientRect().height).toBeLessThan(40); // Or the taps beside it prove nothing
+      expect(button.getBoundingClientRect().width).toBeLessThan(46);
+      [[0, -23], [0, 23], [-23, 0], [23, 0]].forEach(([x, y]) => expect(tapAt(button, x, y)).toBe(button));
       expect(tapAt(button, 0, 26)).not.toBe(button);
+      (tapAt(button, 0, 23) as HTMLElement).click();
+      expect(fixture.componentInstance.presses).toBe(1);
     });
   });
 
-  it('lets the screen place and size it', () => {
-    TestBed.configureTestingModule({imports: [ButtonModule], declarations: [LayoutComponent]});
-    const layout = TestBed.createComponent(LayoutComponent);
-    document.body.appendChild(layout.nativeElement);
-    layout.detectChanges();
-    const buttons: HTMLElement[] = [...layout.nativeElement.querySelectorAll('button')];
-    // The outcome must not depend on whether the button's styles or the screen's came to the page last
-    const styles = [...document.head.querySelectorAll('style')].filter(style => style.textContent!.includes('.rw-button'));
-    const placed = () => [getComputedStyle(buttons[0]).marginTop, buttons[0].getBoundingClientRect().width];
-    const first = placed();
-    styles.forEach(style => document.head.append(style));
-    const last = placed();
-    const small = [1, 2, 4, 5].map(index => buttons[index].getBoundingClientRect()).map(({width, height}) => [width, height]);
-    layout.nativeElement.remove();
-    expect(styles.length).toBeGreaterThan(0);
-    expect(first).toEqual(['24px', 150]);
-    expect(last).toEqual(['24px', 150]);
-    expect(small).toEqual([[34, 34], [34, 34], [34, 34], [34, 34]]); // Not stretched
-  });
-
-  it('keeps its size while an icon button is busy', () => {
-    const box = show({size: 'icon', busy: true}).getBoundingClientRect();
-    expect([box.width, box.height]).toEqual([34, 34]);
-  });
-
-  it('shows a spinner and what it is doing while busy', () => {
-    const button = show({busy: true, busyLabel: 'Equipping'});
+  it('shows a spinner and what it is doing while busy, and its label again after', async () => {
+    const button = await show({busy: true, busyLabel: 'Equipping'});
     expect(button.querySelector('ion-spinner')).not.toBeNull();
-    expect(button.innerText.trim()).toBe('Equipping');
-  });
-
-  it('keeps its own label while busy without another one', () => {
-    const button = show({busy: true});
-    expect(button.querySelector('ion-spinner')).not.toBeNull();
-    expect(button.innerText.trim()).toBe('Equip');
-  });
-
-  it('shows only the spinner in an icon button', () => {
-    const button = show({size: 'icon', busy: true, busyLabel: 'Closing'});
-    expect(button.querySelector('ion-spinner')).not.toBeNull();
-    expect(button.innerText.trim()).toBe('');
-    expect(button.getAttribute('aria-label')).toBe('Name');
-  });
-
-  it('gets its label back after being busy', () => {
-    const button = show({busy: true, busyLabel: 'Equipping'});
-    fixture.componentInstance.busy = false;
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    expect(button.textContent!.trim()).toBe('Equipping');
+    await change({busy: false});
     expect(button.querySelector('ion-spinner')).toBeNull();
-    expect(button.innerText.trim()).toBe('Equip');
-    button.click();
+    expect(button.textContent!.trim()).toBe('Equip');
+    native(button).click();
     expect(fixture.componentInstance.presses).toBe(1);
   });
 
-  it('takes plain attributes, and never submits by accident', () => {
-    TestBed.configureTestingModule({imports: [ButtonModule], declarations: [PlainAttributesComponent]});
-    const plain = TestBed.createComponent(PlainAttributesComponent);
-    plain.detectChanges();
-    const [off, send] = plain.nativeElement.querySelectorAll('button');
-    expect(off.disabled).toBeTrue();
-    expect(off.type).toBe('button');
-    expect(send.type).toBe('submit');
+  (['primary', 'success'] as ButtonKind[]).forEach(kind => (['full', 'icon'] as ButtonSize[]).forEach(size => {
+    it(`has a spinner in the color of its text as ${kind} in size ${size}`, async () => {
+      const button = await show({kind, size, busy: true, busyLabel: 'Taking'});
+      const spinner = getComputedStyle(button.querySelector('ion-spinner')!);
+      expect(spinner.color).toBe(getComputedStyle(native(button)).color);
+      expect(spinner.marginRight).toBe(size === 'icon' ? '0px' : '8px');
+    });
+  }));
+
+  it('keeps its own label while busy without another one', async () => {
+    const button = await show({busy: true});
+    expect(button.querySelector('ion-spinner')).not.toBeNull();
+    expect(button.textContent!.trim()).toBe('Equip');
+  });
+
+  it('shows only the spinner in an icon button', async () => {
+    const button = await show({size: 'icon', busy: true, busyLabel: 'Closing'});
+    expect(button.querySelector('ion-spinner')).not.toBeNull();
+    expect(button.textContent!.trim()).toBe('');
+  });
+
+  it('gives its name to the real button', async () => {
+    const button = await show();
+    expect(native(button).getAttribute('aria-label')).toBe('Name');
+    expect(button.parentElement!.hasAttribute('aria-label')).toBeFalse();
   });
 });

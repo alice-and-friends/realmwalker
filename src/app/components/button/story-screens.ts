@@ -87,11 +87,12 @@ const screens: Record<string, Screen> = {
 
 export type StoryScreen = keyof typeof screens;
 
-// One screen, as wide as on a phone. Ionic draws what is inside an element with a mode attribute in that mode.
+// One screen, or what is put inside, as wide as on an Android phone. Ionic draws what is inside an element with a mode attribute in that mode.
 // The colors are those of a dark phone (theme/variables.scss), which the computer may not be.
 @Component({
   selector: 'app-story-screen',
-  template: '',
+  host: {mode: 'md'},
+  template: '<ng-content></ng-content>',
   styles: [`
     :host {
       --ion-color-dark: #f4f5f8;
@@ -117,19 +118,6 @@ export type StoryScreen = keyof typeof screens;
       font-family: var(--ion-font-family);
     }
 
-    :host([mode=ios]) {
-      --ion-background-color: #1a1a1a;
-      --ion-toolbar-background: #262626;
-      --ion-item-background: #000;
-      --ion-font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, sans-serif;
-    }
-
-    /* As Ionic does in a modal: html.ios ion-modal ion-toolbar in its core.css */
-    :host([mode=ios]) ::ng-deep ion-toolbar {
-      padding-right: 8px;
-      padding-left: 8px;
-    }
-
     /* As ion-modal.split-stack-modal in global.scss */
     :host([data-screen=split]) {
       box-sizing: content-box;
@@ -141,16 +129,16 @@ export type StoryScreen = keyof typeof screens;
   standalone: false,
 })
 export class StoryScreenComponent implements OnInit {
-  @Input({required: true}) @HostBinding('attr.data-screen') screen!: StoryScreen;
-  @Input() @HostBinding('attr.mode') phone: 'md' | 'ios' = 'md'; // Android or iPhone
+  @Input() @HostBinding('attr.data-screen') screen?: StoryScreen;
 
   constructor(private container: ViewContainerRef) {}
 
   @HostBinding('style.height.px') get height() {
-    return screens[this.screen].height || null;
+    return (this.screen && screens[this.screen].height) || null;
   }
 
   ngOnInit() {
+    if (!this.screen) return;
     const {component, props, ready, box} = screens[this.screen];
     const made = this.container.createComponent(component);
     Object.assign(made.instance as object, props);

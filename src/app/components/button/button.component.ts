@@ -1,25 +1,22 @@
 import {booleanAttribute, ChangeDetectionStrategy, Component, Input} from '@angular/core';
 
 export type ButtonKind = 'primary' | 'secondary' | 'destructive' | 'success';
-export type ButtonSize = 'full' | 'compact' | 'icon';
+export type ButtonSize = 'full' | 'large' | 'compact' | 'icon';
 
-// The look of every button. It sits on a real <button>, so aria-label, (click) and other directives work as usual.
+const colors = {primary: 'dark', secondary: undefined, destructive: 'danger', success: 'success'};
+
+// Ionic's button as on Android, on every phone, with the game's own corners and secondary color.
 @Component({
-  // eslint-disable-next-line @angular-eslint/component-selector -- an attribute keeps the native button
-  selector: 'button[appButton]',
+  selector: 'app-button',
   templateUrl: './button.component.html',
   styleUrls: ['./button.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
   host: {
-    type: 'button',
-    class: 'rw-button',
-    '[class.secondary]': 'kind === "secondary"',
-    '[class.destructive]': 'kind === "destructive"',
-    '[class.success]': 'kind === "success"',
-    '[class.compact]': 'size === "compact"',
-    '[class.icon]': 'size === "icon"',
-    '[disabled]': 'disabled || busy',
+    '[class]': 'size',
+    '[class.off]': 'off',
+    '[class.secondary]': 'kind === "secondary" && size !== "icon"',
+    '[attr.aria-label]': 'null', // It belongs on the real button
   },
 })
 export class ButtonComponent {
@@ -28,4 +25,26 @@ export class ButtonComponent {
   @Input({transform: booleanAttribute}) disabled = false;
   @Input({transform: booleanAttribute}) busy = false;
   @Input() busyLabel = ''; // Such as "Equipping". Without it, the button keeps its own label
+  @Input('aria-label') name?: string; // eslint-disable-line @angular-eslint/no-input-rename -- as on any button
+
+  get off() {
+    return this.disabled || this.busy;
+  }
+
+  get color() {
+    return this.size === 'icon' ? 'medium' : colors[this.kind];
+  }
+
+  get expand() {
+    return this.size === 'full' || this.size === 'large' ? 'block' : undefined;
+  }
+
+  get fill() {
+    if (this.size === 'icon') return 'clear';
+    return this.kind === 'secondary' ? 'outline' : 'solid';
+  }
+
+  get hidesLabel() {
+    return this.busy && (!!this.busyLabel || this.size === 'icon');
+  }
 }

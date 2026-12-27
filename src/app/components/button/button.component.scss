@@ -1,131 +1,72 @@
-// Weaker than one class of a screen, which decides where the button goes and how wide it is
+// Sizes, margins and letters are Ionic's for Android (mode="md" in the template). This is what differs from them.
 :host {
-  width: 100%;
-  margin: 0;
+  display: block;
 }
 
-:host:where(.compact, .icon) {
-  width: fit-content; // Also keeps a flex or grid parent from stretching it
-  height: fit-content;
+:host(.compact),
+:host(.icon) {
+  display: inline-block;
 }
 
-// The colors are fixed: Ionic's "light" and "dark" swap with the phone's theme, and the game looks like a dark phone.
-// Two classes, to win over a plain "button" style in a screen, as in the battle. The ending's button styles are stronger:
-// remove them when the ending starts to use this button.
-:host(.rw-button) {
-  --background: #f4f5f8;
-  --pressed: #d7d8da;
+// Or a press on a button that is off would still reach the screen
+:host(.off) {
+  pointer-events: none;
+}
+
+ion-button {
+  --border-radius: 6px;
 
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-sizing: border-box;
+  margin: var(--margin, 4px 2px); // The same as Ionic's, unless a screen sets --margin
+  font-family: Roboto, "Helvetica Neue", sans-serif; // Not the iPhone's own
+}
+
+:host(.large) ion-button {
   min-height: 52px;
-  padding: 6px 16px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--background);
-  color: #000;
-  font: inherit;
-  font-size: 16px;
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: normal;
-  text-transform: none;
-  cursor: pointer;
-  touch-action: manipulation;
 }
 
-:host(.rw-button.secondary) {
+:host(.secondary) ion-button {
   --background: #262626;
-  --pressed: #1a1a1a;
+  --background-activated: #000;
+  --background-activated-opacity: 0.3;
+  --background-focused: #fff;
+  --background-hover: #fff;
+  --border-color: #595959;
+  --border-width: 1px;
+  --color: #fff;
+  --ripple-color: #fff;
 
-  border: 1px solid #595959;
-  color: #fff;
-  font-weight: 400;
+  // Ionic's line is 2px. The thinner one must not make the button smaller
+  --padding-top: 9px;
+  --padding-bottom: 9px;
+  --padding-start: calc(1.1em + 1px);
+  --padding-end: calc(1.1em + 1px);
 }
 
-:host(.rw-button.destructive) {
-  --background: #a5292a;
-  --pressed: #912425;
-
-  color: #fff;
+:host(.secondary.compact) ion-button {
+  --padding-top: 5px;
+  --padding-bottom: 5px;
+  --padding-start: calc(0.9em + 1px);
+  --padding-end: calc(0.9em + 1px);
 }
 
-:host(.rw-button.success) {
-  --background: #2ba329;
-  --pressed: #268f24;
-
-  color: #fff;
-}
-
-:host(.rw-button.compact),
-:host(.rw-button.icon) {
-  display: inline-flex;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 4px 10px;
-  font-size: 14px;
-
-  // Takes taps in at least 48px, also where the button looks smaller
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 48px);
-    height: max(100%, 48px);
-    transform: translate(-50%, -50%);
-  }
-}
-
-:host(.rw-button.icon) {
-  --background: transparent;
-  --pressed: transparent;
-
-  padding: 4px;
-  border: 0;
-  color: #989aa2;
-  font-size: 24px;
-  line-height: 1;
-}
-
-// Without a background, the icon itself gets darker
-:host(.rw-button.icon:active:enabled) {
-  color: #6a6c73;
-}
-
-:host(.rw-button:active) {
-  background: var(--pressed);
-}
-
-:host(.rw-button:disabled) {
-  background: var(--background);
-  opacity: 0.4;
-  cursor: default;
-}
-
-:host(.rw-button:focus-visible) {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-.label {
-  display: contents;
-
-  &[hidden] { display: none; }
+// Takes taps in at least 48px, also where the button looks smaller
+:host(.compact) ion-button::before,
+:host(.icon) ion-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+  transform: translate(-50%, -50%);
 }
 
 ion-spinner {
-  flex: none;
-  width: 1.2em;
-  height: 1.2em;
-  color: inherit;
-}
-
-:host(.icon) ion-spinner {
   width: 1em;
   height: 1em;
+  color: inherit;
+
+  &[slot=start] { margin-right: 8px; }
 }
