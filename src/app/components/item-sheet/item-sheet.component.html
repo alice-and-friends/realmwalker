@@ -8,8 +8,8 @@
   </div>
 
   <div class="stats" *ngIf="item.equipable">
-    <div><strong>{{item.attack || 0}}</strong> <span>Attack</span></div>
-    <div><strong>{{item.defense || 0}}</strong> <span>Defense</span></div>
+    <div><strong><ion-icon src="/assets/icon/inventory/slot-sword.svg" aria-hidden="true"></ion-icon> {{item.attack || 0}}</strong> <span>Attack</span></div>
+    <div><strong><ion-icon src="/assets/icon/inventory/slot-shield.svg" aria-hidden="true"></ion-icon> {{item.defense || 0}}</strong> <span>Defense</span></div>
     <div *ngIf="item.weaponAbility"><strong>{{item.weaponAbility}}</strong> <span>Uses</span></div>
   </div>
 

@@ -63,4 +63,11 @@ describe('ItemSheetComponent', () => {
     const helmet = item({id: 6, name: 'Crusader Helmet', itemType: 'helmet', equipable: true, equipped: false, attack: null, defense: 5});
     expect(show(helmet).text).toContain('0Attack');
   });
+
+  it('has the compendium icons on attack and defense', () => {
+    const {fixture} = show(worn);
+    const icons = [...fixture.nativeElement.querySelectorAll('.stats ion-icon')] as any[];
+    expect(icons.map(icon => icon.src)).toEqual(['/assets/icon/inventory/slot-sword.svg', '/assets/icon/inventory/slot-shield.svg']);
+    expect(icons.every(icon => icon.getAttribute('aria-hidden') === 'true')).toBeTrue();
+  });
 });

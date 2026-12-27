@@ -34,8 +34,8 @@
       </ion-col>
     </ion-row>
     <div class="totals">
-      <div><strong>{{totals.attack}}</strong> <span>Attack</span></div>
-      <div><strong>{{totals.defense}}</strong> <span>Defense</span></div>
+      <div><strong><ion-icon src="/assets/icon/inventory/slot-sword.svg" aria-hidden="true"></ion-icon> {{totals.attack}}</strong> <span>Attack</span></div>
+      <div><strong><ion-icon src="/assets/icon/inventory/slot-shield.svg" aria-hidden="true"></ion-icon> {{totals.defense}}</strong> <span>Defense</span></div>
     </div>
     <ng-container *ngTemplateOutlet="rows; context: {items: groups.worn}"></ng-container>
 

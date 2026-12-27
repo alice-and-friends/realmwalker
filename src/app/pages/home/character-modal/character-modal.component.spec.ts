@@ -83,4 +83,20 @@ describe('CharacterModalComponent', () => {
     expect(component.bagTypes).toBe(component.bagTypes);
     expect(component.shownBag).toBe(component.shownBag);
   });
+
+  it('has the compendium icons on the attack and defense totals', () => {
+    const userService = {activeUser: {name: 'Player', preferences: {}, xpLevelReport: {level: 1, xp: 0, nextLevelProgress: 0, toNextLevel: 1}}, refresh: () => {}};
+    const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
+    TestBed.configureTestingModule({
+      imports: [CommonModule, IonicModule, ItemListModule],
+      declarations: [CharacterModalComponent],
+      providers: [{provide: UserService, useValue: userService}, {provide: ModalService, useValue: {}},
+        {provide: ApiService, useValue: {getInventory: () => of({id: '1', gold: 0, items: [sword]})}}],
+      schemas: [NO_ERRORS_SCHEMA],
+    });
+    const fixture = TestBed.createComponent(CharacterModalComponent);
+    fixture.detectChanges();
+    const icons = [...fixture.nativeElement.querySelectorAll('.totals ion-icon')] as any[];
+    expect(icons.map(icon => icon.src)).toEqual(['/assets/icon/inventory/slot-sword.svg', '/assets/icon/inventory/slot-shield.svg']);
+  });
 });
