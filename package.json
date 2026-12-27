@@ -59,6 +59,7 @@
     "@angular/language-service": "^21.2.27",
     "@capacitor/cli": "^6.0.0",
     "@ionic/angular-toolkit": "^9.0.0",
+    "@storybook/addon-a11y": "^10.6.11",
     "@storybook/addon-docs": "^10.6.11",
     "@storybook/angular": "^10.6.11",
     "@types/jasmine": "~4.0.0",

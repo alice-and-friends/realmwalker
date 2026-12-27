@@ -2,7 +2,7 @@ import {defineMain} from '@storybook/angular/node';
 
 export default defineMain({
   framework: '@storybook/angular',
-  stories: ['../src/**/*.stories.ts'],
-  addons: ['@storybook/addon-docs'],
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.ts'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   staticDirs: [{from: '../src/assets', to: '/assets'}],
 });

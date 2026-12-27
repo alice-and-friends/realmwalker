@@ -24,6 +24,7 @@ const preview: Preview = {
       },
     },
     docs: {theme: docsTheme},
+    a11y: {test: 'todo'}, // Hints only: never fails anything
   },
   initialGlobals: {backgrounds: {value: 'game'}},
 };
