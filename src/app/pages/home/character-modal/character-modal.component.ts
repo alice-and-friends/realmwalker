@@ -9,6 +9,7 @@ import {ModalService} from "../../../services/modal.service";
 import {NotificationService} from "../../../services/notification.service";
 import {groupItems, statLine, wornTotals} from "../../../models/equipment";
 import {catchError, map, Observable, tap} from "rxjs";
+import {changeFailedMessage} from "../../../lib/refusal";
 
 @Component({
     selector: 'app-character-modal',
@@ -124,7 +125,7 @@ export class CharacterModalComponent  implements OnInit {
     return change.pipe(catchError(error => {
       console.error(error)
       return this.api.getInventory().pipe(tap({
-        next: () => this.notifications.presentToast("That didn't work. Your bag has been reloaded."),
+        next: () => this.notifications.presentToast(changeFailedMessage(error)),
         error: () => this.notifications.presentToast("That didn't work, and your bag could not be reloaded."),
       }))
     }))

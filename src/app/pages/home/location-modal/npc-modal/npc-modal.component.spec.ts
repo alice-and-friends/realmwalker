@@ -82,6 +82,20 @@ describe('NpcModalComponent selling', () => {
     expect(component.trading).toBeFalse();
   });
 
+  it('does not call a sale failed when only the answer is missing', () => {
+    const {component, api, notifications} = trade([emeralds(1, 5)]);
+    api.sellItem.and.returnValue(throwError(() => ({status: 0})));
+    api.getInventory = jasmine.createSpy().and.returnValue(of({gold: 100, items: [emeralds(1, 3)]}));
+    spyOn(console, 'error');
+    component.step(component.sellRows[0], 1);
+
+    component.sell(component.sellRows[0]);
+
+    expect(component.sellRows.map(row => row.amount)).toEqual([1]); // Not ready to sell the same again
+    expect(notifications.presentToast)
+      .toHaveBeenCalledWith('No answer from the server. Your bag has been reloaded: check it before trying again.');
+  });
+
   it('sells nothing more until the last sale is answered', () => {
     const {component, api} = trade([emeralds(1, 3)]);
     const answer = new Subject<object>();

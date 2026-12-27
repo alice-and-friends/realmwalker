@@ -5,6 +5,7 @@ import {TradeOffer} from "../../../../models/trade-offer";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 import {SoundAsset} from "../../../../services/sound.service";
 import {catchError, tap} from "rxjs";
+import {changeFailedMessage} from "../../../../lib/refusal";
 import {InventoryItem} from "../../../../models/inventory-item";
 
 // One thing the player can sell here: a stack of its own, or all the copies of something that doesn't stack
@@ -118,8 +119,9 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
     return this.api.getInventory().pipe(tap({
       next: inventory => {
         this.inventory = inventory
+        this.sellRows = [] // Nothing stays picked
         this.setOfferInventoryCount()
-        this.notifications.presentToast("That didn't work. Your bag has been reloaded.")
+        this.notifications.presentToast(changeFailedMessage(refusal))
       },
       error: () => this.notifications.presentToast("That didn't work, and your bag could not be reloaded."),
     }))
