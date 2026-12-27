@@ -8,9 +8,13 @@
   display: inline-block;
 }
 
-// Or a press on a button that is off would still reach the screen
-:host(.off) {
+// Only the button itself takes presses: not the space around it, and not while it is off
+:host {
   pointer-events: none;
+}
+
+:host(:not(.off)) ion-button {
+  pointer-events: auto;
 }
 
 ion-button {
@@ -47,7 +51,7 @@ ion-button {
 }
 
 // Only the background, so that the text stays sharp
-:host(.see-through) ion-button::part(native) {
+:host(.see-through:not(.icon)) ion-button::part(native) {
   background: color-mix(in srgb, var(--ion-color-base, #262626) 80%, transparent);
 }
 
@@ -69,4 +73,7 @@ ion-spinner {
   color: inherit;
 
   &[slot=start] { margin-right: 8px; }
+
+  // It takes the place of the button's icon
+  ~ ::ng-deep [slot=start] { display: none; }
 }

@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/angular';
-import {moduleMetadata} from '@storybook/angular';
+import {componentWrapperDecorator, moduleMetadata} from '@storybook/angular';
 import {UserService} from '../../services/user.service';
 import {NoAnswerComponent} from './no-answer.component';
 
@@ -11,10 +11,10 @@ const meta: Meta<NoAnswerComponent> = {
   title: 'Components/No Answer',
   component: NoAnswerComponent,
   tags: ['autodocs'],
-  decorators: [],
+  decorators: [componentWrapperDecorator(story => `<div style="position: relative; height: 600px">${story}</div>`)],
   parameters: {
     layout: 'fullscreen',
-    docs: {description: {component: 'The full-screen server recovery state uses a wide native primary button and a quieter log-out action.'}},
+    docs: {description: {component: 'The full-screen server recovery state uses a wide button of its own and a quieter log-out action. It does not use the shared Button yet.'}},
   },
 };
 

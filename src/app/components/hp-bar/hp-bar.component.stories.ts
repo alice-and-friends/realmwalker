@@ -43,6 +43,7 @@ const meta: Meta<HpBarComponent> = {
   ],
   args: {
     hp: hp(68),
+    anchoredAt: Date.now(), // Or it has regenerated since 1970
     conditions: [],
     conditionDisplay: 'inside',
   },

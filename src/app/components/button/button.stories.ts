@@ -24,7 +24,7 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game scr
 |---|---|---|
 | Primary | The main thing to do on a screen | \`<app-button>\` |
 | Secondary | Everything else, such as Cancel | \`kind="secondary"\` |
-| Destructive | Danger, such as Battle | \`kind="destructive"\` |
+| Destructive | A fight, such as Battle. For deleting something, see the red buttons in the design rules | \`kind="destructive"\` |
 | Success | Taking something, such as Take all | \`kind="success"\` |
 | Brand | Play now, on the login screen. The game's red, not a warning | \`kind="brand"\` |
 | Compact | Inside a row: minus, plus, Buy | \`size="compact"\`, with any kind |
@@ -36,6 +36,8 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game scr
 - On a picture, add \`seeThrough\`: the background lets 20% through, the text stays sharp.
 - While something is on its way: \`[busy]="equipping" busyLabel="Equipping"\`. The button looks disabled then, with a spinner, and can't be pressed.
 - Don't set colors, heights or corners in a screen.
+
+**Build from this table.** The game's screens still have the old buttons, so don't copy theirs, nor the "Today" side below. The new buttons on the "New" side are only there to look at: pressing them does nothing.
     `}},
   },
 };
@@ -138,7 +140,8 @@ export const EveryState: Story = {
   }),
 };
 
-// Each screen of the game is in one of these, once
+// Each of these screens is in one place. Not here yet: death, settings, base building and storage, runestone, ley line, event,
+// the battle itself, no answer, searching a battle site, and the round buttons on the map
 
 export const TodayAndNew: Story = {
   name: 'Today and new: places on the map',

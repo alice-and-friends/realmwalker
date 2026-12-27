@@ -1,3 +1,4 @@
+import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {initialize} from '@ionic/core/components';
@@ -7,9 +8,9 @@ import {ButtonModule} from './button.module';
 
 @Component({
   template: `
-    <div style="box-sizing: content-box; padding: 40px; width: 300px">
+    <div [style.display]="display" style="flex-direction: column; box-sizing: content-box; padding: 40px; width: 300px">
       <app-button [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel" [seeThrough]="seeThrough"
-                  aria-label="Name" (click)="presses = presses + 1">{{label}}</app-button>
+                  aria-label="Name" (click)="presses = presses + 1"><i *ngIf="icon" slot="start">x</i>{{label}}</app-button>
     </div>`,
   standalone: false,
 })
@@ -22,6 +23,8 @@ class HostComponent {
   seeThrough = false;
   label = 'Equip';
   presses = 0;
+  icon = false;
+  display = 'block';
 }
 
 // Ionic draws an element a moment after it is on the page
@@ -40,7 +43,7 @@ describe('ButtonComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   async function show(values: Partial<HostComponent> = {}, mode = 'md') {
-    TestBed.configureTestingModule({imports: [ButtonModule], declarations: [HostComponent]});
+    TestBed.configureTestingModule({imports: [CommonModule, ButtonModule], declarations: [HostComponent]});
     fixture = TestBed.createComponent(HostComponent);
     fixture.nativeElement.setAttribute('mode', mode); // Ionic draws what is inside in this mode
     document.body.appendChild(fixture.nativeElement); // elementFromPoint and sizes need it on the page
@@ -154,6 +157,30 @@ describe('ButtonComponent', () => {
       (tapAt(button, 0, 23) as HTMLElement).click();
       expect(fixture.componentInstance.presses).toBe(1);
     });
+  });
+
+  it('takes no taps beside it where a screen stretches it', async () => {
+    const button = await show({size: 'compact', display: 'flex'});
+    const tapped = tapAt(button, 0, 0);
+    expect(button.contains(tapped)).toBeTrue();
+    const host = button.parentElement!;
+    expect(host.offsetWidth).toBe(300);
+    const beside = tapAt(button, 200, 0);
+    expect(host.contains(beside)).toBeFalse();
+  });
+
+  it('has no background as an icon on a picture', async () => {
+    const button = await show({size: 'icon', seeThrough: true});
+    expect(getComputedStyle(native(button)).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('shows the spinner in place of its icon while busy without another label', async () => {
+    await show({icon: true, busy: true});
+    const icon = fixture.nativeElement.querySelector('i') as HTMLElement;
+    expect(fixture.nativeElement.querySelector('ion-spinner')).not.toBeNull();
+    expect(getComputedStyle(icon).display).toBe('none');
+    await change({busy: false});
+    expect(getComputedStyle(fixture.nativeElement.querySelector('i')).display).not.toBe('none');
   });
 
   it('shows a spinner and what it is doing while busy, and its label again after', async () => {

@@ -58,10 +58,10 @@ const api = {
     ...place, type: 'Dungeon', status: id === 'site' ? 'defeated' : 'active', monster, searchable: false, alreadySearched: true,
   }, 0)),
   getRenewable: () => of(new Renewable({...place, type: 'Renewable', renewableType: 'flower_forest', inventory: {items: [emeralds]}}, 0)),
-  getNpc: () => of(new Npc({
+  getNpc: () => of(Object.assign(new Npc({
     ...place, type: 'Npc', name: 'Bram', species: 'human', role: 'shopkeeper', shopType: 'equipment', portrait: 'alchemist',
     buyOffers: [{...emeralds, type: 'valuable', buyOffer: 50}], sellOffers: [{...sword, type: 'weapon', sellOffer: 120}],
-  }, 0)),
+  }, 0), {greeting: 'Welcome! What can I help you find?'})), // Or it is another one each time
   getInventory: () => of(inventory()),
   startBattle: () => NEVER, // Stays busy
   abandonBattle: () => NEVER,
