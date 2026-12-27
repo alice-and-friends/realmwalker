@@ -259,6 +259,8 @@ ion-modal.item-sheet-modal {
 
 ion-modal.split-stack-modal {
   --height: auto;
-  --width: min(340px, 92%);
+  --width: min(360px, 96%);
   --border-radius: 8px;
+
+  &::part(content) { border: 1px solid #6b5a43; }
 }
