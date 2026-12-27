@@ -133,16 +133,16 @@ export const TodayAndNewStates: Story = {
   ]),
 };
 
-const row = (item: string, name: string, line: string, button: string, mark = '') => `
+const row = (item: string, name: string, line: string, button: string) => `
   <ion-row class="rw-list-item">
     <ion-col size="auto"><app-item-icon [item]="${item}"></app-item-icon></ion-col>
-    <ion-col><ion-label>${name}</ion-label>${mark}<p class="detail-line compact">${line}</p></ion-col>
+    <ion-col><ion-label>${name}</ion-label><p class="detail-line compact">${line}</p></ion-col>
     <ion-col size="auto">${button}</ion-col>
   </ion-row>`;
-const list = (worn: string, bag: string, mark = '') => `
+const list = (worn: string, bag: string) => `
   <ion-grid class="rw-list">
     <h1 style="margin: 4px 0 8px">Wearing</h1>
-    ${row('worn', 'Shortsword', 'Attack 8 · one-handed', worn, mark)}
+    ${row('worn', 'Shortsword', 'Attack 8 · one-handed', worn)}
     <h2 style="margin: 20px 0 8px; font-size: 1.1em">In your bag</h2>
     ${row('blade', 'Sun Blade', 'Attack 14 · one-handed', bag)}
     ${row('emeralds', 'Small Emerald', 'rare valuable', '')}
@@ -157,25 +157,17 @@ const before = `
     ${row('blade', 'Sun Blade', 'legendary weapon, one-handed', today('Equip'))}
     ${row('emeralds', 'Small Emerald', 'rare valuable', '')}
   </ion-grid>`;
-const equipped = `
-  <span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 7px; border: 1px solid #e6c399; border-radius: 6px; color: #e6c399; font-size: 12px">
-    <ion-icon name="checkmark-sharp" aria-hidden="true"></ion-icon>Equipped
-  </span>`;
-
-// Not decided yet. The rows are those of the character screen, written out here to try other buttons in them
+// The rows are those of the character screen, written out here to show other buttons in them.
+// The button shows whether an item is worn, which other buttons don't do: see the design rules
 export const EquipInTheList: Story = {
-  name: 'Options: Equip in the inventory list',
+  name: 'Today and new: Equip in the inventory list',
   render: () => ({
     props: {worn: wornSword, blade: sunBlade, emeralds},
     template: `<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 16px 0 24px">
       ${[
         ['Before the inventory rework', before],
         ['Today', list(today('Unequip'), today('Equip'))],
-        ['1. Unequip is filled, like a switch that is on', list(small('Unequip', 'primary'), small('Equip', 'secondary'))],
-        ['2. Worn items are marked, the buttons stay quiet', list(small('Unequip', 'secondary'), small('Equip', 'secondary'), equipped)],
-        ['3. Equip is filled, as on the item sheet', list(small('Unequip', 'secondary'), small('Equip', 'primary'))],
-        ['4. Both: worn items are marked, and Equip is filled', list(small('Unequip', 'secondary'), small('Equip', 'primary'), equipped)],
-        ['5. As before the rework, in the new design', list(small('✔ Equipped', 'primary'), small('Equip', 'secondary'))],
+        ['New: the button shows what you wear', list(small('✔ Equipped', 'primary'), small('Equip', 'secondary'))],
       ].map(([title, content]) => `<section><p style="margin: 0 16px 8px">${title}</p><app-story-screen>${content}</app-story-screen></section>`).join('')}
     </div>`,
   }),

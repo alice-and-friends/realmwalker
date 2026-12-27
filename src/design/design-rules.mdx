@@ -12,5 +12,6 @@ import {Meta} from '@storybook/addon-docs/blocks';
 - **Touch size.** Anything to tap takes taps in at least 48 × 48px, even if it looks smaller.
 - **Color.** Red is for danger, green for taking something. Say it in words too, never with color alone.
 - **Text.** Buttons say what they do, in one to three words: "Take all", not "OK". An icon alone gets an `aria-label`.
+- **One exception.** In the inventory list the button shows a state: a filled "✔ Equipped" for what you wear, and "Equip" for the rest. That mixes a button with an indicator, on purpose, because you see at a glance what you wear. Don't do it elsewhere without asking Alice.
 
 The Accessibility tab below a story gives hints. They are only hints, and never a reason to hold up a change.

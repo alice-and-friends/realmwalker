@@ -2,6 +2,10 @@
 
 What changes in the components, their stories and the design rules. The newest first. The game itself is not in here.
 
+## 2026-12-28
+
+- **Added** the inventory list's Equip button to the Button stories: a filled "✔ Equipped" for what you wear, as before the inventory rework. The design rules name it as an exception. The game doesn't use it yet.
+
 ## 2026-12-27
 
 - **Added** Storybook, with the first stories: buttons, HP bar, item icon, loot list, item sheet, split stack and recovery actions.
