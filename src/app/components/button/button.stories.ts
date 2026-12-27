@@ -1,7 +1,6 @@
 import {IonicModule} from '@ionic/angular/lazy';
 import type {Meta, StoryObj} from '@storybook/angular';
 import {componentWrapperDecorator, moduleMetadata} from '@storybook/angular';
-import {EndingModule} from '../ending/ending.module';
 import {ButtonComponent} from './button.component';
 import {ButtonModule} from './button.module';
 import {StoryScreen, StoryScreensModule} from './story-screens';
@@ -11,7 +10,7 @@ const meta: Meta<ButtonComponent> = {
   component: ButtonComponent,
   tags: ['autodocs'],
   decorators: [
-    moduleMetadata({imports: [ButtonModule, EndingModule, IonicModule, StoryScreensModule]}),
+    moduleMetadata({imports: [ButtonModule, IonicModule, StoryScreensModule]}),
     componentWrapperDecorator(story => `
       <div style="background: #1e1e1e; color: #fff">${story}</div>
     `),
@@ -116,27 +115,19 @@ export const TodayAndNewSmall: Story = {
   ]),
 };
 
-// The ending screen brings its own button styles, so today's are shown in the real component
-export const TodayEnding: Story = {
-  name: 'Today and new: battle ending',
-  render: () => ({template: `
+// These screens bring their own button styles (ending.component.scss) and don't use the shared button yet
+export const TodayBattleQuestions: Story = {
+  name: 'Today and new: leaving a battle',
+  render: () => ({template: [
+    ['The app opens during a battle', 'unfinished', '<app-button>Continue</app-button><app-button kind="secondary">Abandon battle</app-button>'],
+    ['After pressing Abandon battle', 'abandon', '<app-button>Keep fighting</app-button><app-button kind="secondary">Abandon battle</app-button>'],
+  ].map(([title, screen, buttons]) => `
+    <h2 style="margin: 0; padding: 24px 16px 0">${title}</h2>
     <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 16px 0">
-      <section><p style="margin: 0 16px 8px">Today, both</p>
-        <div style="position: relative; width: 375px; height: 560px; overflow: hidden">
-          <app-ending kind="over" size="small">
-            <button footer type="button">Keep fighting</button>
-            <button footer type="button" class="secondary">Abandon battle</button>
-          </app-ending>
-        </div>
-      </section>
-      <section><p style="margin: 0 16px 8px">New, every phone</p>
-        <app-story-screen><div style="padding: 8px 10px">
-          <app-button>Keep fighting</app-button>
-          <app-button kind="secondary">Abandon battle</app-button>
-        </div></app-story-screen>
-      </section>
+      <section><p style="margin: 0 16px 8px">Today, every phone</p><app-story-screen screen="${screen}"></app-story-screen></section>
+      <section><p style="margin: 0 16px 8px">New, every phone</p><app-story-screen><div style="padding: 8px 10px">${buttons}</div></app-story-screen></section>
     </div>
-  `}),
+  `).join('')}),
 };
 
 // Ionic's full-width buttons at 80% opacity, text included (main-menu-page.component.scss)

@@ -27,10 +27,13 @@ import {SoundService} from '../../services/sound.service';
 import {UserService} from '../../services/user.service';
 import {HpBarComponent} from '../hp-bar/hp-bar.component';
 import {ButtonModule} from './button.module';
+import {AbandonBattleComponent} from '../ending/abandon-battle/abandon-battle.component';
+import {EndingModule} from '../ending/ending.module';
 import {ItemListModule} from '../item-list/item-list.module';
 import {ItemSheetComponent} from '../item-sheet/item-sheet.component';
 import {ModalHeaderComponent} from '../modal-header/modal-header.component';
 import {SplitStackComponent} from '../split-stack/split-stack.component';
+import {UnfinishedBattleComponent} from '../unfinished-battle/unfinished-battle.component';
 
 // The game's own screens for the stories, so that they always show what the game does. Local sample data, no API.
 
@@ -45,7 +48,9 @@ const emeralds = {
 };
 const inventory = () => new Inventory({id: '1', gold: 1240, items: [sword, blade, emeralds, {...emeralds, id: 'emeralds-2', quantity: 3}]});
 const place = {id: '1', name: 'Flower Forest', coordinates: {latitude: 0, longitude: 0}};
-const monster = {name: 'Scorpion', icon: 'scorpion', level: 3, classification: 'beast', description: 'It waits in the sand.'};
+const monster = {name: 'Scorpion', icon: 'scorpion', level: 7, classification: 'beast',
+  description: 'Dangerous arachnids with a deadly sting in their tails, lurking in sandy and rocky terrains, waiting for unsuspecting prey.',
+};
 
 const api = {
   getDungeon: (id: string) => of(new Dungeon({
@@ -58,6 +63,7 @@ const api = {
   }, 0)),
   getInventory: () => of(inventory()),
   startBattle: () => NEVER, // Stays busy
+  abandonBattle: () => NEVER,
 };
 
 const user = {
@@ -69,6 +75,8 @@ const user = {
 const visitor = {isAuthenticated$: of(false), user$: of(undefined)};
 const player = {isAuthenticated$: of(true), user$: of({email: 'player@example.com'})};
 
+const battle = {id: '1', opponentType: 'dungeon', opponentName: 'Scorpion', opponentIcon: 'scorpion'};
+
 interface Screen {
   component: Type<unknown>;
   height: number; // Enough to see the buttons
@@ -78,15 +86,18 @@ interface Screen {
 }
 
 const screens: Record<string, Screen> = {
-  dungeon: {component: DungeonModalComponent, height: 370, props: {locationId: 'monster', refreshMap: () => {}}},
+  dungeon: {component: DungeonModalComponent, height: 430, props: {locationId: 'monster', refreshMap: () => {}}},
   busyDungeon: {
-    component: DungeonModalComponent, height: 370, props: {locationId: 'monster', refreshMap: () => {}},
+    component: DungeonModalComponent, height: 430, props: {locationId: 'monster', refreshMap: () => {}},
     ready: (screen: DungeonModalComponent) => screen.battle(),
   },
   site: {component: BattleSiteModalComponent, height: 260, props: {locationId: 'site', refreshMap: () => {}}},
   renewable: {component: RenewableModalComponent, height: 400, props: {locationId: 'renewable'}},
   login: {component: MainMenuPage, height: 667, props: {auth: visitor, userService: {loggedIn: false}, location: {permissionsOK: false, tracking: false}}},
   loggedIn: {component: MainMenuPage, height: 667, props: {auth: player, userService: {loggedIn: true}, location: {permissionsOK: true, tracking: true}}},
+  unfinished: {component: UnfinishedBattleComponent, height: 667},
+  abandon: {component: AbandonBattleComponent, height: 667, props: {battle}},
+  busyAbandon: {component: AbandonBattleComponent, height: 667, props: {battle}, ready: (screen: AbandonBattleComponent) => screen.abandon()},
   buy: {component: NpcModalComponent, height: 330, props: {locationId: 'npc'}},
   sell: {component: NpcModalComponent, height: 450, props: {locationId: 'npc', tradingMode: 'sell'}},
   character: {component: CharacterModalComponent, height: 700},
@@ -163,15 +174,15 @@ export class StoryScreenComponent implements OnInit {
 }
 
 @NgModule({
-  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule, ButtonModule],
+  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule, ButtonModule, EndingModule],
   declarations: [
     StoryScreenComponent, DungeonModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
-    CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe,
+    CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe, UnfinishedBattleComponent,
   ],
   exports: [StoryScreenComponent],
   providers: [
     {provide: ApiService, useValue: api},
-    {provide: UserService, useValue: {activeUser: user, refresh: () => {}}},
+    {provide: UserService, useValue: {activeUser: user, refresh: () => {}, unfinishedBattle: battle, hpAnchoredAt: Date.now(), activeUserReceivedAt: Date.now()}},
     {provide: ModalService, useValue: {dismiss: () => {}}},
     {provide: NotificationService, useValue: {presentToast: () => {}}},
     {provide: SoundService, useValue: {playSound: () => {}}},

@@ -2,15 +2,14 @@ import type {Meta, StoryObj} from '@storybook/angular';
 import {moduleMetadata} from '@storybook/angular';
 import {IonicModule} from '@ionic/angular/lazy';
 
-// These are the Ionic button combinations currently used across RealmWalker.
-// The gallery records existing choices; it does not define a new button component.
+// How the game used Ionic's buttons before the shared one (Design System/Button)
 const meta: Meta = {
   title: 'Buttons/Ionic Buttons',
   tags: ['autodocs'],
   decorators: [moduleMetadata({imports: [IonicModule]})],
   parameters: {
     layout: 'centered',
-    docs: {description: {component: 'A reference for current Ionic button fills, colors, sizes, and disabled states. These examples use the app theme.'}},
+    docs: {description: {component: 'Ionic buttons as they were before the shared Button. The game still uses the small ones like this. New screens use Design System/Button.'}},
   },
 };
 
