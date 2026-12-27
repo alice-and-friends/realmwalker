@@ -46,6 +46,11 @@ ion-button {
   --padding-end: calc(0.9em + 1px);
 }
 
+// Only the background, so that the text stays sharp
+:host(.see-through) ion-button::part(native) {
+  background: color-mix(in srgb, var(--ion-color-base, #262626) 80%, transparent);
+}
+
 // Takes taps in at least 48px, also where the button looks smaller
 :host(.compact) ion-button::before,
 :host(.icon) ion-button::before {

@@ -15,6 +15,7 @@ const colors = {primary: 'dark', secondary: undefined, destructive: 'danger', su
   host: {
     '[class]': 'size',
     '[class.off]': 'off',
+    '[class.see-through]': 'seeThrough',
     '[class.secondary]': 'kind === "secondary" && size !== "icon"',
     '[attr.aria-label]': 'null', // It belongs on the real button
   },
@@ -24,6 +25,7 @@ export class ButtonComponent {
   @Input() size: ButtonSize = 'full';
   @Input({transform: booleanAttribute}) disabled = false;
   @Input({transform: booleanAttribute}) busy = false;
+  @Input({transform: booleanAttribute}) seeThrough = false; // On a picture
   @Input() busyLabel = ''; // Such as "Equipping". Without it, the button keeps its own label
   @Input('aria-label') name?: string; // eslint-disable-line @angular-eslint/no-input-rename -- as on any button
 

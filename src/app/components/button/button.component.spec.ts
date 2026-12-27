@@ -8,7 +8,7 @@ import {ButtonModule} from './button.module';
 @Component({
   template: `
     <div style="box-sizing: content-box; padding: 40px; width: 300px">
-      <app-button [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel"
+      <app-button [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel" [seeThrough]="seeThrough"
                   aria-label="Name" (click)="presses = presses + 1">{{label}}</app-button>
     </div>`,
   standalone: false,
@@ -19,6 +19,7 @@ class HostComponent {
   disabled = false;
   busy = false;
   busyLabel = '';
+  seeThrough = false;
   label = 'Equip';
   presses = 0;
 }
@@ -109,6 +110,18 @@ describe('ButtonComponent', () => {
       expect(button.classList).toContain(`ion-color-${color}`);
       expect(button.classList).toContain('button-solid');
       expect(getComputedStyle(native(button)).borderRadius).toBe('6px');
+    });
+  });
+
+  (['primary', 'secondary', 'destructive', 'success'] as ButtonKind[]).forEach(kind => {
+    it(`lets the picture behind it through, but not through its text, as ${kind}`, async () => {
+      const button = await show({kind});
+      const solid = {...getComputedStyle(native(button))};
+      await change({seeThrough: true});
+      const style = getComputedStyle(native(button));
+      expect(style.backgroundColor).toMatch(/ \/ 0\.8\)$/);
+      expect(style.color).toBe(solid.color);
+      expect([style.opacity, getComputedStyle(button).opacity]).toEqual(['1', '1']);
     });
   });
 

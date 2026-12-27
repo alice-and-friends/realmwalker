@@ -26,12 +26,13 @@ import {NotificationService} from '../../services/notification.service';
 import {SoundService} from '../../services/sound.service';
 import {UserService} from '../../services/user.service';
 import {HpBarComponent} from '../hp-bar/hp-bar.component';
+import {ButtonModule} from './button.module';
 import {ItemListModule} from '../item-list/item-list.module';
 import {ItemSheetComponent} from '../item-sheet/item-sheet.component';
 import {ModalHeaderComponent} from '../modal-header/modal-header.component';
 import {SplitStackComponent} from '../split-stack/split-stack.component';
 
-// The game's own screens for the stories, so that "today" always is what the game shows. Local sample data, no API.
+// The game's own screens for the stories, so that they always show what the game does. Local sample data, no API.
 
 const sword = {
   id: 'sword-1', itemId: 'shortsword', itemType: 'weapon', name: 'Shortsword', icon: 'gladius', rarity: 'common',
@@ -90,7 +91,10 @@ const screens: Record<string, Screen> = {
   sell: {component: NpcModalComponent, height: 450, props: {locationId: 'npc', tradingMode: 'sell'}},
   character: {component: CharacterModalComponent, height: 700},
   sheet: {component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]]}},
-  busySheet: {component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]], busy: true}},
+  busySheet: {
+    component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]], busy: true},
+    ready: (screen: ItemSheetComponent) => screen.pressed = screen.item,
+  },
   split: {component: SplitStackComponent, height: 0, box: true, props: {item: inventory().items[2]}},
 };
 
@@ -159,7 +163,7 @@ export class StoryScreenComponent implements OnInit {
 }
 
 @NgModule({
-  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule],
+  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule, ButtonModule],
   declarations: [
     StoryScreenComponent, DungeonModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
     CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe,

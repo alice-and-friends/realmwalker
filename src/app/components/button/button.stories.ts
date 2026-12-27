@@ -19,7 +19,7 @@ const meta: Meta<ButtonComponent> = {
   parameters: {
     layout: 'fullscreen',
     docs: {description: {component: `
-The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game screen uses it yet. It is Ionic's button as on Android, the same on every phone, with its own corners and secondary color.
+The one button of the game: \`<app-button>\`, from \`ButtonModule\`. The game's full buttons use it. The login screen, the battle, its ending and the small buttons don't yet. It is Ionic's button as on Android, the same on every phone, with its own corners and secondary color.
 
 | Role | Use it for | Write |
 |---|---|---|
@@ -33,6 +33,7 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game scr
 - Full buttons are 36px tall, also when there is only one.
 - Compact and icon buttons look small and take taps in 48px, so keep their centers at least 48px apart.
 - Buttons have a margin of 4px above and below, and 2px beside them. A screen that sets its own spaces takes it away with \`--margin: 0\`.
+- On a picture, add \`seeThrough\`: the background lets 20% through, the text stays sharp.
 - While something is on its way: \`[busy]="equipping" busyLabel="Equipping"\`. The button looks disabled then, with a spinner, and can't be pressed.
 - Don't set colors, heights or corners in a screen.
     `}},
@@ -78,32 +79,28 @@ export const Playground: Story = {
   }),
 };
 
-export const TodayAndNew: Story = {
-  name: 'Today and new: full buttons',
-  render: () => compare([
-    {title: 'Monster', screen: 'dungeon', space: '8px 10px', buttons: `
-      <app-button kind="secondary"><ion-icon slot="start" src="/assets/icon/switch-weapon.svg" aria-hidden="true"></ion-icon>Change equipment</app-button>
-      <app-button kind="destructive"><ion-icon slot="start" src="/assets/icon/light-sabers.svg" aria-hidden="true"></ion-icon>Battle!</app-button>
-    `},
-    {title: 'Battle site', screen: 'site', space: '8px 10px', buttons: '<app-button>Journey onwards</app-button>'},
-    {title: 'Landmark', screen: 'renewable', space: '8px 10px', buttons: `
-      <app-button kind="success">Take all</app-button>
-      <app-button kind="secondary">No thanks</app-button>
-    `},
-    {title: 'Item sheet', screen: 'sheet', space: '8px 20px', buttons: '<app-button kind="secondary">Equip</app-button>'},
-  ]),
+// The game's real screens. They use the shared button themselves
+const inTheGame = (rows: [string, StoryScreen][]) => ({template: `
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 24px">
+    ${rows.map(([title, screen]) => `<section><h2 style="margin: 0; padding: 24px 16px 12px">${title}</h2><app-story-screen screen="${screen}"></app-story-screen></section>`).join('')}
+  </div>
+`});
+
+export const InTheGame: Story = {
+  name: 'In the game: full buttons',
+  render: () => inTheGame([['Monster', 'dungeon'], ['Battle site', 'site'], ['Landmark', 'renewable'], ['Item sheet', 'sheet'], ['Splitting a stack', 'split']]),
+};
+
+export const InTheGameBusy: Story = {
+  name: 'In the game: busy',
+  render: () => inTheGame([['A battle starts', 'busyDungeon'], ['An item is being equipped', 'busySheet']]),
 };
 
 export const TodayAndNewSmall: Story = {
   name: 'Today and new: small buttons',
   render: () => compare([
     {title: 'Splitting a stack', screen: 'split', space: '12px 15.5px; --margin: 0', buttons: `
-      <div style="display: grid; justify-items: center; gap: 16px">${stepper}
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%">
-          <app-button kind="secondary">Cancel</app-button>
-          <app-button>Split</app-button>
-        </div>
-      </div>
+      <div style="display: grid; justify-items: center">${stepper}</div>
     `},
     {title: 'Selling', screen: 'sell', space: '8px 10px', buttons: `
       <div style="display: flex; align-items: center; justify-content: space-between">${stepper}<app-button size="compact">Sell 3 for 150 gold</app-button></div>
@@ -116,17 +113,6 @@ export const TodayAndNewSmall: Story = {
         <app-button kind="secondary" size="compact">Equip</app-button>
       </div>
     `},
-  ]),
-};
-
-export const TodayAndNewStates: Story = {
-  name: 'Today and new: disabled and busy',
-  render: () => compare([
-    {title: 'Busy: a battle starts', screen: 'busyDungeon', space: '8px 10px', buttons: `
-      <app-button kind="secondary" disabled><ion-icon slot="start" src="/assets/icon/switch-weapon.svg" aria-hidden="true"></ion-icon>Change equipment</app-button>
-      <app-button kind="destructive" busy busyLabel="Starting">Battle!</app-button>
-    `},
-    {title: 'Busy: an item is being equipped', screen: 'busySheet', space: '8px 20px', buttons: '<app-button kind="secondary" busy busyLabel="Equipping">Equip</app-button>'},
   ]),
 };
 
@@ -155,13 +141,19 @@ export const TodayEnding: Story = {
 
 // Ionic's full-width buttons at 80% opacity, text included (main-menu-page.component.scss)
 export const Login: Story = {
-  name: 'Today: login screen',
-  render: () => ({template: `
+  name: 'Today and new: login screen',
+  render: () => ({template: [
+    ['Before login', 'login', '<app-button seeThrough>Grant permissions</app-button><app-button seeThrough>Log in</app-button>'],
+    ['Logged in', 'loggedIn', '<app-button seeThrough kind="destructive">Play now</app-button><app-button seeThrough>Log out</app-button>'],
+  ].map(([title, screen, buttons]) => `
+    <h2 style="margin: 0; padding: 24px 16px 0">${title}</h2>
     <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 16px 0">
-      <section><p style="margin: 0 16px 8px">Before login</p><app-story-screen screen="login"></app-story-screen></section>
-      <section><p style="margin: 0 16px 8px">Logged in</p><app-story-screen screen="loggedIn"></app-story-screen></section>
+      <section><p style="margin: 0 16px 8px">Today, Android</p><app-story-screen screen="${screen}"></app-story-screen></section>
+      <section><p style="margin: 0 16px 8px">New, every phone</p><app-story-screen>
+        <div style="box-sizing: border-box; height: 667px; padding: 426px 16px 0; --margin: 14px 0; background: url(/assets/strawberry-battlefield.png) 0 0/100% 100%">${buttons}</div>
+      </app-story-screen></section>
     </div>
-  `}),
+  `).join('')}),
 };
 
 export const EveryState: Story = {
