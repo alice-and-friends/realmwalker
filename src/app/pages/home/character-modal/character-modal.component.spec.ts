@@ -204,6 +204,16 @@ describe('CharacterModalComponent', () => {
       component.combine(component.otherStacks[0]);
       expect(api.getInventory).toHaveBeenCalledTimes(2);
       expect(component.changing).toBeFalse();
+
+      const reload = new Subject<any>();
+      api.getInventory.and.returnValue(reload);
+      component.inspect(component.groups.bag[0]);
+      component.askSplit(component.groups.bag[0]);
+      component.split(1);
+      expect(component.changing).toBeTrue(); // Until the reload is in
+      reload.next(inventory(stack(1, 4)));
+      reload.complete();
+      expect(component.changing).toBeFalse();
     });
 
     it('offers no combining that the server would refuse', () => {
