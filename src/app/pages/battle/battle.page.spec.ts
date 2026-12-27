@@ -451,7 +451,7 @@ describe('BattlePage', () => {
       receive();
       expect(text('app-ending .text')).toBe('You were defeated.');
       expect(element().querySelector('.quote-box')).toBeNull();
-      expect(text('app-death-losses')).toContain('You lost Torch.');
+      expect(text('app-death-losses')).toContain('You lost a Torch.');
       expect(button('Journey onwards')).toBeDefined();
       page.ngOnDestroy();
     }));
