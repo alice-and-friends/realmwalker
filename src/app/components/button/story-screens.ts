@@ -141,6 +141,11 @@ export type StoryScreen = keyof typeof screens;
       font-family: var(--ion-font-family);
     }
 
+    /* Or the story doesn't scroll while the mouse is over a screen */
+    :host ::ng-deep ion-content::part(scroll) {
+      overscroll-behavior: auto;
+    }
+
     /* As ion-modal.split-stack-modal in global.scss */
     :host([data-screen=split]) {
       box-sizing: content-box;

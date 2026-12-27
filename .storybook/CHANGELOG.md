@@ -10,3 +10,4 @@ What changes in the components, their stories and the design rules. The newest f
 - **Added** a draft of the design rules, and accessibility hints that never hold anything up.
 - **Changed** the loot list story to say why repeated items are not stacked.
 - **Fixed** stories that stayed empty when their data arrived late: Storybook now has Zone change detection, like the app.
+- **Fixed** long stories and docs pages that could not be scrolled.
