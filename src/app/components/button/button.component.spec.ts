@@ -7,7 +7,7 @@ import {ButtonModule} from './button.module';
   template: `
     <div style="box-sizing: content-box; padding: 40px; width: 300px">
       <button appButton [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel"
-              aria-label="Name" (click)="presses = presses + 1">Equip</button>
+              aria-label="Name" (click)="presses = presses + 1">{{label}}</button>
     </div>`,
   standalone: false,
 })
@@ -17,6 +17,7 @@ class HostComponent {
   disabled = false;
   busy = false;
   busyLabel = '';
+  label = 'Equip';
   presses = 0;
 }
 
@@ -25,6 +26,23 @@ class HostComponent {
   standalone: false,
 })
 class PlainAttributesComponent {}
+
+@Component({
+  template: `
+    <div style="width: 300px; display: flex; flex-direction: column">
+      <button appButton class="placed">Equip</button>
+      <button appButton size="compact">−</button>
+      <button appButton size="icon">x</button>
+    </div>
+    <div style="width: 300px; display: flex">
+      <button appButton>Equip</button>
+      <button appButton size="compact">−</button>
+      <button appButton size="icon">x</button>
+    </div>`,
+  styles: ['.placed {margin-top: 24px; width: 50%}'],
+  standalone: false,
+})
+class LayoutComponent {}
 
 describe('ButtonComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
@@ -88,14 +106,40 @@ describe('ButtonComponent', () => {
 
   (['compact', 'icon'] as ButtonSize[]).forEach(size => {
     it(`looks small but takes taps in 48px in size ${size}`, () => {
-      const button = show({size});
-      expect(button.getBoundingClientRect().height).toBeLessThan(40);
+      const button = show({size, label: '−'});
+      expect(button.getBoundingClientRect().height).toBe(34);
+      expect(button.getBoundingClientRect().width).toBe(34); // Or the taps beside it prove nothing
       expect(tapAt(button, 0, -23)).toBe(button);
       expect(tapAt(button, 0, 23)).toBe(button);
       expect(tapAt(button, -23, 0)).toBe(button);
       expect(tapAt(button, 23, 0)).toBe(button);
       expect(tapAt(button, 0, 26)).not.toBe(button);
     });
+  });
+
+  it('lets the screen place and size it', () => {
+    TestBed.configureTestingModule({imports: [ButtonModule], declarations: [LayoutComponent]});
+    const layout = TestBed.createComponent(LayoutComponent);
+    document.body.appendChild(layout.nativeElement);
+    layout.detectChanges();
+    const buttons: HTMLElement[] = [...layout.nativeElement.querySelectorAll('button')];
+    // The outcome must not depend on whether the button's styles or the screen's came to the page last
+    const styles = [...document.head.querySelectorAll('style')].filter(style => style.textContent!.includes('.rw-button'));
+    const placed = () => [getComputedStyle(buttons[0]).marginTop, buttons[0].getBoundingClientRect().width];
+    const first = placed();
+    styles.forEach(style => document.head.append(style));
+    const last = placed();
+    const small = [1, 2, 4, 5].map(index => buttons[index].getBoundingClientRect()).map(({width, height}) => [width, height]);
+    layout.nativeElement.remove();
+    expect(styles.length).toBeGreaterThan(0);
+    expect(first).toEqual(['24px', 150]);
+    expect(last).toEqual(['24px', 150]);
+    expect(small).toEqual([[34, 34], [34, 34], [34, 34], [34, 34]]); // Not stretched
+  });
+
+  it('keeps its size while an icon button is busy', () => {
+    const box = show({size: 'icon', busy: true}).getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([34, 34]);
   });
 
   it('shows a spinner and what it is doing while busy', () => {

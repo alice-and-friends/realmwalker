@@ -1,3 +1,14 @@
+// Weaker than one class of a screen, which decides where the button goes and how wide it is
+:host {
+  width: 100%;
+  margin: 0;
+}
+
+:host:where(.compact, .icon) {
+  width: fit-content; // Also keeps a flex or grid parent from stretching it
+  height: fit-content;
+}
+
 // The colors are fixed: Ionic's "light" and "dark" swap with the phone's theme, and the game looks like a dark phone.
 // Two classes, to win over a plain "button" style in a screen, as in the battle. The ending's button styles are stronger:
 // remove them when the ending starts to use this button.
@@ -11,9 +22,7 @@
   justify-content: center;
   gap: 8px;
   box-sizing: border-box;
-  width: 100%;
   min-height: 52px;
-  margin: 0;
   padding: 6px 16px;
   border: 0;
   border-radius: 6px;
@@ -55,7 +64,6 @@
 :host(.rw-button.compact),
 :host(.rw-button.icon) {
   display: inline-flex;
-  width: auto;
   min-width: 34px;
   min-height: 34px;
   padding: 4px 10px;
@@ -75,12 +83,18 @@
 
 :host(.rw-button.icon) {
   --background: transparent;
-  --pressed: rgba(0, 0, 0, 0.3);
+  --pressed: transparent;
 
   padding: 4px;
   border: 0;
   color: #989aa2;
   font-size: 24px;
+  line-height: 1;
+}
+
+// Without a background, the icon itself gets darker
+:host(.rw-button.icon:active:enabled) {
+  color: #6a6c73;
 }
 
 :host(.rw-button:active) {
@@ -109,4 +123,9 @@ ion-spinner {
   width: 1.2em;
   height: 1.2em;
   color: inherit;
+}
+
+:host(.icon) ion-spinner {
+  width: 1em;
+  height: 1em;
 }
