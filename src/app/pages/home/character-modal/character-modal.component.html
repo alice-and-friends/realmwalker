@@ -39,23 +39,19 @@
     </div>
     <ng-container *ngTemplateOutlet="rows; context: {items: groups.worn}"></ng-container>
 
-    <ng-container *ngIf="groups.weapons.length">
-      <ion-row class="group"><ion-col><h2>Weapons</h2></ion-col><ion-col class="ion-text-end">{{groups.weapons.length}}</ion-col></ion-row>
-      <ng-container *ngTemplateOutlet="rows; context: {items: groups.weapons}"></ng-container>
-    </ng-container>
-
-    <ng-container *ngIf="groups.other.length">
-      <ion-row class="group" role="button" tabindex="0" [attr.aria-expanded]="showOther"
-               (click)="showOther = !showOther" (keydown.enter)="showOther = !showOther">
-        <ion-col><h2>Armor, potions, other</h2></ion-col>
+    <ng-container *ngIf="groups.bag.length">
+      <ion-row class="bag-filter ion-align-items-center">
+        <ion-col><h2>In your bag</h2></ion-col>
+        <ion-col size="auto">Filter by type:</ion-col>
         <ion-col size="auto">
-          {{groups.other.length}}
-          <ion-icon [name]="showOther ? 'chevron-down' : 'chevron-forward'"></ion-icon>
+          <ion-select aria-label="Filter by type" interface="popover" placeholder="all"
+                      [value]="filter" (ionChange)="filter = $event.detail.value">
+            <ion-select-option value="">all</ion-select-option>
+            <ion-select-option *ngFor="let type of bagTypes" [value]="type">{{typeLabel(type)}}</ion-select-option>
+          </ion-select>
         </ion-col>
       </ion-row>
-      <ng-container *ngIf="showOther">
-        <ng-container *ngTemplateOutlet="rows; context: {items: groups.other}"></ng-container>
-      </ng-container>
+      <ng-container *ngTemplateOutlet="rows; context: {items: shownBag}"></ng-container>
     </ng-container>
   </ion-grid>
 

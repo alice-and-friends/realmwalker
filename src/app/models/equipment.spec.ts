@@ -13,11 +13,10 @@ const blade = item({id: 5, name: 'Sun Blade', itemType: 'weapon', equipable: tru
 const tail = item({id: 6, name: 'Scorpion Tail', itemType: 'creature_product', equipable: false, equipped: false});
 
 describe('equipment', () => {
-  it('groups what is worn, weapons and the rest, each by name', () => {
+  it('separates what is worn from what is in the bag, each by name', () => {
     const groups = groupItems([tail, blade, sword, shield, bow, armor]);
     expect(groups.worn.map(i => i.name)).toEqual(['Chain Armor', 'Demon Shield', 'Shortsword']);
-    expect(groups.weapons.map(i => i.name)).toEqual(['Bow', 'Sun Blade']);
-    expect(groups.other.map(i => i.name)).toEqual(['Scorpion Tail']);
+    expect(groups.bag.map(i => i.name)).toEqual(['Bow', 'Scorpion Tail', 'Sun Blade']);
   });
 
   it('adds up what is worn', () => {

@@ -14,11 +14,9 @@ const STATS: Stat[] = ['attack', 'defense'];
 
 export function groupItems(items: InventoryItem[]) {
   const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
-  const loose = sorted.filter(item => !item.equipped);
   return {
     worn: sorted.filter(item => item.equipped),
-    weapons: loose.filter(item => item.type === 'weapon'),
-    other: loose.filter(item => item.type !== 'weapon'),
+    bag: sorted.filter(item => !item.equipped),
   };
 }
 

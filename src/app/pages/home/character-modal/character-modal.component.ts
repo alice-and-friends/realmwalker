@@ -39,11 +39,20 @@ export class CharacterModalComponent  implements OnInit {
   }
 
   statLine = statLine
-  showOther = false
+  filter = '' // A type of item, or all of them
   private inspectedId: string | undefined
 
   get groups() {
     return groupItems(this.inventoryItems ?? [])
+  }
+
+  get bagTypes(): string[] {
+    return [...new Set(this.groups.bag.map(item => item.type))].sort()
+  }
+
+  get shownBag(): InventoryItem[] {
+    const {bag} = this.groups
+    return this.filter ? bag.filter(item => item.type === this.filter) : bag
   }
 
   get totals() {
@@ -59,6 +68,10 @@ export class CharacterModalComponent  implements OnInit {
     this.inspectedId = item?.id
   }
 
+  typeLabel(type: string): string {
+    return type.replace(/_/g, ' ')
+  }
+
   trackById(_: number, item: InventoryItem) {
     return item.id
   }
@@ -66,11 +79,13 @@ export class CharacterModalComponent  implements OnInit {
   setInventory(inventory: Inventory) {
     this.gold = inventory.gold
     this.inventoryItems = inventory.items
+    if (!this.bagTypes.includes(this.filter)) this.filter = ''
   }
 
   toggleEquipped(item: InventoryItem) {
     const desiredState = !item.equipped
     item.equipped = desiredState; // Optimistic update
+    if (!this.bagTypes.includes(this.filter)) this.filter = ''
     this.api.setEquipped(item.id, desiredState).subscribe(
       async (response: any) => {
         if (desiredState && !response.equipped && response.unequipItems.length) {

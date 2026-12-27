@@ -57,4 +57,21 @@ describe('CharacterModalComponent', () => {
     expect(toggle).toHaveBeenCalledOnceWith(sword as any);
     expect(inspect).not.toHaveBeenCalled();
   });
+
+  it('filters the bag by type, and shows all again when the last of that type leaves it', () => {
+    const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any);
+    const bow = {id: 1, name: 'Bow', type: 'weapon', equipable: true, equipped: false};
+    const tail = {id: 2, name: 'Scorpion Tail', type: 'creature_product', equipable: false, equipped: false};
+    const helmet = {id: 3, name: 'Helmet', type: 'helmet', equipable: true, equipped: true};
+    component.setInventory({id: '1', gold: 0, items: [bow, tail, helmet] as any});
+    expect(component.bagTypes).toEqual(['creature_product', 'weapon']);
+    expect(component.shownBag.map(i => i.name)).toEqual(['Bow', 'Scorpion Tail']);
+
+    component.filter = 'weapon';
+    expect(component.shownBag.map(i => i.name)).toEqual(['Bow']);
+    expect(component.groups.worn.map(i => i.name)).toEqual(['Helmet']);
+
+    component.setInventory({id: '1', gold: 0, items: [tail, helmet] as any});
+    expect(component.shownBag.map(i => i.name)).toEqual(['Scorpion Tail']);
+  });
 });
