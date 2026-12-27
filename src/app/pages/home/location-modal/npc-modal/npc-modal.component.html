@@ -67,7 +67,7 @@
               color="dark"
               fill="solid"
               (click)="buyOne(offer)"
-              [disabled]="inventory!.gold < offer.sellOffer"
+              [disabled]="trading || inventory!.gold < offer.sellOffer"
               [app-sound]="SoundAsset.Trade"
             >Buy</ion-button>
           </ion-col>

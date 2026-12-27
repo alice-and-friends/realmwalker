@@ -89,6 +89,7 @@ export class CharacterModalComponent  implements OnInit {
   }
 
   askSplit(item: InventoryItem) {
+    if (this.changing) return // The stack may be about to change
     this.splitting = item
     this.inspect(undefined)
   }

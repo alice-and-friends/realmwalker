@@ -191,6 +191,8 @@ describe('CharacterModalComponent', () => {
       component.combine(component.otherStacks[0]);
       component.toggleEquipped(component.groups.bag[0]);
       expect(api.setEquipped).not.toHaveBeenCalled();
+      component.askSplit(component.groups.bag[0]);
+      expect(component.splitting).toBeUndefined();
     });
 
     it('makes one change at a time, and carries on after a failed one', () => {

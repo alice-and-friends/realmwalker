@@ -99,5 +99,12 @@ describe('NpcModalComponent selling', () => {
     ([...template.nativeElement.querySelectorAll('ion-button')] as HTMLElement[])
       .find(button => button.textContent!.includes('Sell 1 for'))!.click();
     expect(api.sellItem).toHaveBeenCalledTimes(1);
+
+    template.componentInstance.tradingMode = 'buy';
+    template.componentInstance.trading = true;
+    template.componentInstance.locationObject.sellOffers = [offer(4, 'Dagger', 6)];
+    template.changeDetectorRef.detectChanges();
+    const buy = [...template.nativeElement.querySelectorAll('ion-button')].find((b: any) => b.textContent.trim() === 'Buy') as any;
+    expect(buy.disabled).toBeTrue();
   });
 });
