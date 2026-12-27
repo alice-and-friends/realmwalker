@@ -153,6 +153,17 @@ export const TodayEnding: Story = {
   `}),
 };
 
+// Ionic's full-width buttons at 80% opacity, text included (main-menu-page.component.scss)
+export const Login: Story = {
+  name: 'Today: login screen',
+  render: () => ({template: `
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 16px 0">
+      <section><p style="margin: 0 16px 8px">Before login</p><app-story-screen screen="login"></app-story-screen></section>
+      <section><p style="margin: 0 16px 8px">Logged in</p><app-story-screen screen="loggedIn"></app-story-screen></section>
+    </div>
+  `}),
+};
+
 export const EveryState: Story = {
   render: () => ({
     props: {kinds: ['primary', 'secondary', 'destructive', 'success']},

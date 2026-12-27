@@ -2,6 +2,7 @@ import {CommonModule} from '@angular/common';
 import {Component, HostBinding, Input, NgModule, OnInit, Type, ViewContainerRef} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Router} from '@angular/router';
+import {AuthService} from '@auth0/auth0-angular';
 import {IonicModule} from '@ionic/angular/lazy';
 import {NEVER, of} from 'rxjs';
 import {CountdownPipe} from '../../countdown.pipe';
@@ -15,8 +16,11 @@ import {BattleSiteModalComponent} from '../../pages/home/location-modal/battle-s
 import {DungeonModalComponent} from '../../pages/home/location-modal/dungeon-modal/dungeon-modal.component';
 import {NpcModalComponent} from '../../pages/home/location-modal/npc-modal/npc-modal.component';
 import {RenewableModalComponent} from '../../pages/home/location-modal/renewable-modal/renewable-modal.component';
+import {MainMenuPage} from '../../pages/main-menu/main-menu-page.component';
+import {ObfuscateEmailPipe} from '../../obfuscate-email.pipe';
 import {AnalyticsService} from '../../services/analytics.service';
 import {ApiService} from '../../services/api.service';
+import {LocationService} from '../../services/location.service';
 import {ModalService} from '../../services/modal.service';
 import {NotificationService} from '../../services/notification.service';
 import {SoundService} from '../../services/sound.service';
@@ -61,6 +65,9 @@ const user = {
   xpLevelReport: {level: 4, xp: 1200, nextLevelProgress: 40, toNextLevel: 800},
 };
 
+const visitor = {isAuthenticated$: of(false), user$: of(undefined)};
+const player = {isAuthenticated$: of(true), user$: of({email: 'player@example.com'})};
+
 interface Screen {
   component: Type<unknown>;
   height: number; // Enough to see the buttons
@@ -77,6 +84,8 @@ const screens: Record<string, Screen> = {
   },
   site: {component: BattleSiteModalComponent, height: 260, props: {locationId: 'site', refreshMap: () => {}}},
   renewable: {component: RenewableModalComponent, height: 400, props: {locationId: 'renewable'}},
+  login: {component: MainMenuPage, height: 667, props: {auth: visitor, userService: {loggedIn: false}, location: {permissionsOK: false, tracking: false}}},
+  loggedIn: {component: MainMenuPage, height: 667, props: {auth: player, userService: {loggedIn: true}, location: {permissionsOK: true, tracking: true}}},
   buy: {component: NpcModalComponent, height: 330, props: {locationId: 'npc'}},
   sell: {component: NpcModalComponent, height: 450, props: {locationId: 'npc', tradingMode: 'sell'}},
   character: {component: CharacterModalComponent, height: 700},
@@ -153,7 +162,7 @@ export class StoryScreenComponent implements OnInit {
   imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule],
   declarations: [
     StoryScreenComponent, DungeonModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
-    CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe,
+    CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe,
   ],
   exports: [StoryScreenComponent],
   providers: [
@@ -162,6 +171,8 @@ export class StoryScreenComponent implements OnInit {
     {provide: ModalService, useValue: {dismiss: () => {}}},
     {provide: NotificationService, useValue: {presentToast: () => {}}},
     {provide: SoundService, useValue: {playSound: () => {}}},
+    {provide: AuthService, useValue: visitor},
+    {provide: LocationService, useValue: {}},
     {provide: AnalyticsService, useValue: {}},
     {provide: Router, useValue: {}},
   ],
