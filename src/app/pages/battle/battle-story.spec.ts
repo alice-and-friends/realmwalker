@@ -369,6 +369,23 @@ describe('BattleStory', () => {
       finish();
     }));
 
+    it('gives the three lines before the one being told', fakeAsync(() => {
+      start();
+      expect(story.earlier).toEqual([]);
+      story.play(move('unarmed_strike'));
+      expect(story.earlier).toEqual([{index: 0, text: 'Earlier.'}]); // Waiting
+      answer();
+      expect(story.earlier).toEqual([{index: 0, text: 'Earlier.'}]);
+      passTapGuard();
+      story.tap();
+      story.tap();
+      expect(story.earlier.map(line => [line.index, line.text])).toEqual([[0, 'Earlier.'], [1, 'One.'], [2, 'Two.']]);
+      story.tap();
+      expect(story.state).toBe('choosing');
+      expect(story.earlier).toEqual([]);
+      finish();
+    }));
+
     it('adds what has been told to the log, and no more', fakeAsync(() => {
       startTelling();
       expect(story.log).toEqual([{turn: 2, lines: [{text: 'Earlier.'}]}, {turn: 3, lines: [told[0]]}]);
