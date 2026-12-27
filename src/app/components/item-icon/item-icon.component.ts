@@ -16,8 +16,8 @@ export class ItemIconComponent  implements OnInit {
   constructor(private userService: UserService) {}
 
   ngOnInit() {
-    if (this.userService.activeUser?.preferences.itemFrames == 'Rarity') {
-      this.cssClass += ` item-frame frame-color-${this.item.rarity}`
-    }
+    const frames = this.userService.activeUser?.preferences.itemFrames
+    if (frames === 'Plain' || frames === 'Rarity') this.cssClass += ' item-frame'
+    if (frames === 'Rarity') this.cssClass += ` frame-color-${this.item.rarity}`
   }
 }

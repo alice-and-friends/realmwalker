@@ -23,7 +23,17 @@ describe('ItemIconComponent', () => {
     expect(classes).toContain('frame-color-epic');
   });
 
-  it('shows no frame otherwise', () => {
+  it('frames every item alike when the player wants a plain frame', () => {
+    const classes = iconClasses({preferences: {itemFrames: 'Plain'}});
+    expect(classes).toContain('item-frame');
+    expect(classes).not.toContain('frame-color-epic');
+  });
+
+  it('shows no frame for None', () => {
+    expect(iconClasses({preferences: {itemFrames: 'None'}})).not.toContain('item-frame');
+  });
+
+  it('shows no frame without a player', () => {
     const classes = iconClasses(undefined);
     expect(classes).toContain('rw-list-item-icon');
     expect(classes).not.toContain('item-frame');
