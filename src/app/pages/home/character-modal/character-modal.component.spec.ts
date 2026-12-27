@@ -216,6 +216,22 @@ describe('CharacterModalComponent', () => {
       expect(component.changing).toBeFalse();
     });
 
+    it('does not claim a reload that failed', () => {
+      const api = jasmine.createSpyObj('ApiService', ['combineStacks', 'getInventory']);
+      const notifications = jasmine.createSpyObj('NotificationService', ['presentToast']);
+      const component = new CharacterModalComponent({} as any, {} as any, api, {} as any, notifications);
+      component.setInventory(inventory(stack(1, 5), stack(2, 2)));
+      api.combineStacks.and.returnValue(throwError(() => ({status: 0})));
+      api.getInventory.and.returnValue(throwError(() => ({status: 0})));
+      spyOn(console, 'error');
+
+      component.inspect(component.groups.bag[0]);
+      component.combine(component.otherStacks[0]);
+
+      expect(notifications.presentToast.calls.allArgs()).toEqual([["That didn't work, and your bag could not be reloaded."]]);
+      expect(component.changing).toBeFalse();
+    });
+
     it('offers no combining that the server would refuse', () => {
       const marked = (id: number) => ({...stack(id, 2), equipped: true});
       const {component} = open(stack(1, 2), marked(2));

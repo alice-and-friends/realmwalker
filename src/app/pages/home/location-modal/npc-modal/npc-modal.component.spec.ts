@@ -1,4 +1,4 @@
-import {of, Subject} from "rxjs";
+import {of, Subject, throwError} from "rxjs";
 import {NO_ERRORS_SCHEMA} from "@angular/core";
 import {TestBed} from "@angular/core/testing";
 import {CommonModule} from "@angular/common";
@@ -66,6 +66,20 @@ describe('NpcModalComponent selling', () => {
     component.sell(component.sellRows[0]);
 
     expect(component.sellRows.map(row => row.amount)).toEqual([1, 4]);
+  });
+
+  it('says so and reloads what is for sale when a sale is refused', () => {
+    const {component, api, notifications} = trade([emeralds(1, 3)]);
+    api.sellItem.and.returnValue(throwError(() => ({status: 422})));
+    api.getInventory = jasmine.createSpy().and.returnValue(of({gold: 0, items: [emeralds(1, 1)]}));
+    spyOn(console, 'error');
+    component.step(component.sellRows[0], 2);
+
+    component.sell(component.sellRows[0]);
+
+    expect(component.sellRows.map(row => [row.held, row.amount])).toEqual([[1, 1]]);
+    expect(notifications.presentToast.calls.allArgs()).toEqual([["That didn't work. Your bag has been reloaded."]]);
+    expect(component.trading).toBeFalse();
   });
 
   it('sells nothing more until the last sale is answered', () => {

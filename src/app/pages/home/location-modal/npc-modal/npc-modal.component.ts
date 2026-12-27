@@ -4,6 +4,7 @@ import {Inventory} from "../../../../models/inventory";
 import {TradeOffer} from "../../../../models/trade-offer";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 import {SoundAsset} from "../../../../services/sound.service";
+import {catchError, tap} from "rxjs";
 import {InventoryItem} from "../../../../models/inventory-item";
 
 // One thing the player can sell here: a stack of its own, or all the copies of something that doesn't stack
@@ -99,11 +100,29 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
     if (this.trading) return
     this.trading = true
     this.api.sellItem({npcId: this.locationObject.id, tradeOfferId: offer.id, quantity: amount, inventoryItemId: stack?.id})
-      .subscribe((data: any) => {
-        this.inventory = data.inventory;
-        this.setOfferInventoryCount(row)
-        this.notifications.presentToast(`Sold ${amount}x ${offer.name} for ${amount * offer.buyOffer!} gold.`)
-      }).add(() => this.trading = false)
+      .pipe(
+        tap((data: any) => {
+          this.inventory = data.inventory;
+          this.setOfferInventoryCount(row)
+          this.notifications.presentToast(`Sold ${amount}x ${offer.name} for ${amount * offer.buyOffer!} gold.`)
+        }),
+        catchError(error => this.reloadRefused(error)),
+      )
+      .subscribe({error: error => console.error(error)})
+      .add(() => this.trading = false)
+  }
+
+  // Refused, what this screen offered wasn't what the player has
+  private reloadRefused(refusal: unknown) {
+    console.error(refusal)
+    return this.api.getInventory().pipe(tap({
+      next: inventory => {
+        this.inventory = inventory
+        this.setOfferInventoryCount()
+        this.notifications.presentToast("That didn't work. Your bag has been reloaded.")
+      },
+      error: () => this.notifications.presentToast("That didn't work, and your bag could not be reloaded."),
+    }))
   }
 
     protected readonly SoundAsset = SoundAsset;
