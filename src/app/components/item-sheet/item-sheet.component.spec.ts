@@ -8,11 +8,11 @@ describe('ItemSheetComponent', () => {
   const item = (data: object) => new InventoryItem({itemId: 1, icon: 'x', rarity: 'legendary', bonuses: [], attack: 0, defense: 0, ...data});
   const worn = item({id: 1, name: 'Shortsword', itemType: 'weapon', equipable: true, equipped: true, attack: 8});
 
-  function show(shown: InventoryItem) {
+  function show(shown: InventoryItem, wearing: InventoryItem[] = [worn]) {
     TestBed.configureTestingModule({imports: [ItemListModule], providers: [{provide: UserService, useValue: {}}]});
     const fixture = TestBed.createComponent(ItemSheetComponent);
     fixture.componentRef.setInput('item', shown);
-    fixture.componentRef.setInput('worn', [worn]);
+    fixture.componentRef.setInput('worn', wearing);
     fixture.detectChanges();
     return {fixture, text: fixture.nativeElement.textContent.replace(/\s+/g, ' ') as string};
   }
@@ -40,5 +40,11 @@ describe('ItemSheetComponent', () => {
     const {fixture, text} = show(item({id: 3, name: 'Scorpion Tail', itemType: 'creature_product', equipable: false}));
     expect(text).not.toContain('Attack');
     expect(fixture.nativeElement.querySelector('ion-button')).toBeNull();
+  });
+
+  it('says what a shield removes when no shield is worn', () => {
+    const bow = item({id: 4, name: 'Bow', itemType: 'weapon', equipable: true, equipped: true, attack: 9, twoHanded: true});
+    const {text} = show(item({id: 5, name: 'Buckler', itemType: 'shield', equipable: true, equipped: false, defense: 1}), [bow]);
+    expect(text).toContain('Removes weapon: attack −9');
   });
 });
