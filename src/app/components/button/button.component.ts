@@ -1,10 +1,10 @@
 import {booleanAttribute, ChangeDetectionStrategy, Component, Input} from '@angular/core';
 
-export type ButtonKind = 'primary' | 'secondary' | 'destructive' | 'success' | 'brand';
+export type ButtonKind = 'primary' | 'secondary' | 'fight' | 'success' | 'brand';
 export type ButtonSize = 'full' | 'compact' | 'icon';
 
-// The brand's red is the same as danger's today. They are two kinds, so that one can change without the other
-const colors = {primary: 'dark', secondary: undefined, destructive: 'danger', success: 'success', brand: 'danger'};
+// The brand and a fight have the same red today. They are two kinds, so that one can change without the other
+const colors = {primary: 'dark', secondary: undefined, fight: 'danger', success: 'success', brand: 'danger'};
 
 // Ionic's button as on Android, on every phone, with the game's own corners and secondary color.
 @Component({

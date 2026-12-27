@@ -24,7 +24,7 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game scr
 |---|---|---|
 | Primary | The main thing to do on a screen | \`<app-button>\` |
 | Secondary | Everything else, such as Cancel | \`kind="secondary"\` |
-| Destructive | A fight, such as Battle. For deleting something, see the red buttons in the design rules | \`kind="destructive"\` |
+| Fight | Battle. Not for deleting something: see the red buttons in the design rules | \`kind="fight"\` |
 | Success | Taking something, such as Take all | \`kind="success"\` |
 | Brand | Play now, on the login screen. The game's red, not a warning | \`kind="brand"\` |
 | Compact | Inside a row: minus, plus, Buy | \`size="compact"\`, with any kind |
@@ -72,7 +72,7 @@ const close: NewButtons = {close: {size: 'icon', name: 'Close'}};
 export const Playground: Story = {
   args: {kind: 'primary', size: 'full', disabled: false, busy: false, busyLabel: 'Equipping'},
   argTypes: {
-    kind: {control: 'select', options: ['primary', 'secondary', 'destructive', 'success', 'brand']},
+    kind: {control: 'select', options: ['primary', 'secondary', 'fight', 'success', 'brand']},
     size: {control: 'select', options: ['full', 'compact', 'icon']},
   },
   render: args => ({
@@ -95,7 +95,7 @@ export const EveryState: Story = {
   play: ({canvasElement}) => canvasElement.querySelectorAll('.pressed ion-button').forEach(button => button.classList.add('ion-activated')),
   parameters: {docs: {story: {autoplay: true}, description: {story: 'On a real press, a ripple also spreads from the finger.'}}},
   render: () => ({
-    props: {kinds: ['primary', 'secondary', 'destructive', 'success', 'brand']},
+    props: {kinds: ['primary', 'secondary', 'fight', 'success', 'brand']},
     template: phone(`
       <h2 style="margin: 0 0 8px; font-size: 18px">Full</h2>
       <ng-container *ngFor="let kind of kinds">
@@ -112,9 +112,9 @@ export const EveryState: Story = {
         <app-button [kind]="kind">${swords}{{kind}}</app-button>
       </ng-container>
       <div style="display: grid; grid-template-columns: 1fr 1fr">
-        <app-button class="pressed" kind="destructive">${swords}Pressed</app-button>
-        <app-button kind="destructive" disabled>${swords}Disabled</app-button>
-        <app-button kind="destructive" busy busyLabel="Busy">${swords}Battle!</app-button>
+        <app-button class="pressed" kind="fight">${swords}Pressed</app-button>
+        <app-button kind="fight" disabled>${swords}Disabled</app-button>
+        <app-button kind="fight" busy busyLabel="Busy">${swords}Battle!</app-button>
       </div>
 
       <div style="text-align: center">
@@ -145,9 +145,9 @@ export const EveryState: Story = {
 export const TodayAndNew: Story = {
   name: 'Today and new: places on the map',
   render: () => compare([
-    {title: 'Monster', screen: 'dungeon', buttons: {'Change equipment': {kind: 'secondary'}, 'Battle!': {kind: 'destructive'}}},
+    {title: 'Monster', screen: 'dungeon', buttons: {'Change equipment': {kind: 'secondary'}, 'Battle!': {kind: 'fight'}}},
     {title: 'Monster, the battle starts', screen: 'busyDungeon', buttons: {
-      'Change equipment': {kind: 'secondary'}, '': {kind: 'destructive', busy: true, busyLabel: 'Starting'},
+      'Change equipment': {kind: 'secondary'}, '': {kind: 'fight', busy: true, busyLabel: 'Starting'},
     }},
     {title: 'Battle site', screen: 'site', buttons: {'Journey onwards': {}}},
     {title: 'Landmark', screen: 'renewable', buttons: {...close, 'Take all': {kind: 'success'}, 'No thanks': {kind: 'secondary'}}},
