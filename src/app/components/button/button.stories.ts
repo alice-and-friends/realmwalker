@@ -90,7 +90,7 @@ export const TodayAndNew: Story = {
       <app-button kind="success">Take all</app-button>
       <app-button kind="secondary">No thanks</app-button>
     `},
-    {title: 'Item sheet', screen: 'sheet', space: '8px 20px', buttons: '<app-button kind="secondary">Equip</app-button>'},
+    {title: 'Item sheet', screen: 'sheet', space: '8px 20px', buttons: '<app-button>Equip</app-button>'},
     {title: 'Splitting a stack', screen: 'split', space: '8px 15.5px; --margin: 0', buttons: `
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
         <app-button kind="secondary">Cancel</app-button>
@@ -127,7 +127,7 @@ export const TodayAndNewStates: Story = {
       <app-button kind="secondary" disabled><ion-icon slot="start" src="/assets/icon/switch-weapon.svg" aria-hidden="true"></ion-icon>Change equipment</app-button>
       <app-button kind="destructive" busy busyLabel="Starting">Battle!</app-button>
     `},
-    {title: 'Busy: an item is being equipped', screen: 'busySheet', space: '8px 20px', buttons: '<app-button kind="secondary" busy busyLabel="Equipping">Equip</app-button>'},
+    {title: 'Busy: an item is being equipped', screen: 'busySheet', space: '8px 20px', buttons: '<app-button busy busyLabel="Equipping">Equip</app-button>'},
   ]),
 };
 
