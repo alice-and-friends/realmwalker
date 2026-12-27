@@ -39,7 +39,7 @@
   </div>
 
   <ng-template #openForBusiness>
-    <div *ngIf="tradingMode === 'buy'; else sell">
+    <div *ngIf="tradingMode === 'buy'; else sellTab">
       <p *ngIf="!locationObject.sellOffers.length" class="ion-text-center">Nothing for sale.</p>
       <ion-grid class="rw-list no-padding-top">
         <ion-row *ngFor="let offer of locationObject.sellOffers" class="rw-list-item">
@@ -74,7 +74,7 @@
         </ion-row>
       </ion-grid>
     </div>
-    <ng-template #sell>
+    <ng-template #sellTab>
       <p *ngIf="!sellRows.length" class="ion-text-center">Nothing to sell.</p>
       <ion-grid class="rw-list no-padding-top">
         <ion-row *ngFor="let row of sellRows; trackBy: byStack" class="rw-list-item">

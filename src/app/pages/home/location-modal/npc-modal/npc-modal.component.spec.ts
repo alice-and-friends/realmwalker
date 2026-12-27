@@ -1,4 +1,16 @@
 import {of, Subject} from "rxjs";
+import {NO_ERRORS_SCHEMA} from "@angular/core";
+import {TestBed} from "@angular/core/testing";
+import {CommonModule} from "@angular/common";
+import {FormsModule} from "@angular/forms";
+import {IonicModule} from "@ionic/angular/lazy";
+import {UserService} from "../../../../services/user.service";
+import {AnalyticsService} from "../../../../services/analytics.service";
+import {ModalService} from "../../../../services/modal.service";
+import {ApiService} from "../../../../services/api.service";
+import {NotificationService} from "../../../../services/notification.service";
+import {Router} from "@angular/router";
+import {ItemListModule} from "../../../../components/item-list/item-list.module";
 import {NpcModalComponent} from "./npc-modal.component";
 
 describe('NpcModalComponent selling', () => {
@@ -58,5 +70,31 @@ describe('NpcModalComponent selling', () => {
     answer.next({inventory: {gold: 50, items: [emeralds(1, 2)]}});
     answer.complete();
     expect(component.selling).toBeFalse();
+  });
+
+  // Rendering it also catches what only the template compiler sees
+  it('draws a stepper for a stack on the sell tab', () => {
+    const {component, api} = trade([emeralds(1, 3)]);
+    api.sellItem.and.returnValue(of({inventory: component.inventory}));
+    TestBed.configureTestingModule({
+      imports: [CommonModule, FormsModule, IonicModule, ItemListModule],
+      declarations: [NpcModalComponent],
+      providers: [UserService, AnalyticsService, ModalService, ApiService, NotificationService, Router]
+        .map(provide => ({provide, useValue: {}})),
+      schemas: [NO_ERRORS_SCHEMA],
+    });
+    TestBed.overrideComponent(NpcModalComponent, {set: {providers: []}});
+    const template = TestBed.createComponent(NpcModalComponent);
+    Object.assign(template.componentInstance, {
+      locationObject: component.locationObject, sellRows: component.sellRows, inventory: component.inventory,
+      tradingMode: 'sell', loading: false, loadData: async () => {}, api, notifications: {presentToast: () => {}},
+    });
+    template.detectChanges();
+    const text = template.nativeElement.textContent.replace(/\s+/g, ' ');
+    expect(text).toContain('Sell 1 for 50 gold');
+    expect(template.nativeElement.querySelector('[aria-label="One more"]')).not.toBeNull();
+    ([...template.nativeElement.querySelectorAll('ion-button')] as HTMLElement[])
+      .find(button => button.textContent!.includes('Sell 1 for'))!.click();
+    expect(api.sellItem).toHaveBeenCalledTimes(1);
   });
 });
