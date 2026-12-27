@@ -21,10 +21,10 @@
     </div>
     <div class="ornate-frame-bottom"></div>
   </div>
-  <ion-grid *ngIf="inventoryItems?.length" class="rw-list">
+  <ion-grid *ngIf="inventoryItems?.length" class="rw-list inventory-list">
     <ion-row class="ion-align-items-center">
       <ion-col>
-        <h1>Inventory</h1>
+        <h1>Wearing</h1>
       </ion-col>
       <ion-col class="ion-text-end">
         <ion-chip *ngIf="gold !== undefined" class="coin-icon">
@@ -33,24 +33,56 @@
         </ion-chip>
       </ion-col>
     </ion-row>
-    <ion-row *ngFor="let item of inventoryItems" class="rw-list-item">
+    <div class="totals">
+      <div><strong>{{totals.attack}}</strong> <span>Attack</span></div>
+      <div><strong>{{totals.defense}}</strong> <span>Defense</span></div>
+    </div>
+    <ng-container *ngTemplateOutlet="rows; context: {items: groups.worn, equip: false}"></ng-container>
+
+    <ng-container *ngIf="groups.weapons.length">
+      <ion-row class="group"><ion-col><h2>Weapons</h2></ion-col><ion-col class="ion-text-end">{{groups.weapons.length}}</ion-col></ion-row>
+      <ng-container *ngTemplateOutlet="rows; context: {items: groups.weapons, equip: true}"></ng-container>
+    </ng-container>
+
+    <ng-container *ngIf="groups.other.length">
+      <ion-row class="group" role="button" tabindex="0" [attr.aria-expanded]="showOther"
+               (click)="showOther = !showOther" (keydown.enter)="showOther = !showOther">
+        <ion-col><h2>Armor, potions, other</h2></ion-col>
+        <ion-col size="auto">
+          {{groups.other.length}}
+          <ion-icon [name]="showOther ? 'chevron-down' : 'chevron-forward'"></ion-icon>
+        </ion-col>
+      </ion-row>
+      <ng-container *ngIf="showOther">
+        <ng-container *ngTemplateOutlet="rows; context: {items: groups.other, equip: true}"></ng-container>
+      </ng-container>
+    </ng-container>
+  </ion-grid>
+
+  <ng-template #rows let-items="items" let-equip="equip">
+    <ion-row *ngFor="let item of items; trackBy: trackById" class="rw-list-item" (click)="inspect(item)">
       <ion-col size="auto">
         <app-item-icon [item]="item"></app-item-icon>
       </ion-col>
-      <ion-col>
+      <ion-col role="button" tabindex="0" (keydown.enter)="inspect(item)">
         <ion-label>{{item.name}}</ion-label>
-        <p class="detail-line compact">
-          {{item.rarity}} {{typeName(item)}}<span *ngIf="item.type === 'weapon'">, {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span>
-        </p>
+        <p class="detail-line compact">{{statLine(item)}}</p>
         <ion-text color="success">
           <p *ngFor="let bonus of item.bonuses" class="detail-line compact">{{bonus}}</p>
         </ion-text>
       </ion-col>
-      <ion-col *ngIf="item.equipable" size="auto">
-        <ion-button size="small" color="dark" [fill]="item.equipped ? 'solid' : 'outline'" (click)="toggleEquipped(item)">
-          {{item.equipped ? '✔ Equipped' : 'Equip'}}
+      <ion-col *ngIf="equip && item.equipable" size="auto">
+        <ion-button size="small" color="dark" fill="outline" (click)="$event.stopPropagation(); toggleEquipped(item)">
+          Equip
         </ion-button>
       </ion-col>
     </ion-row>
-  </ion-grid>
+  </ng-template>
+
+  <ion-modal class="item-sheet-modal" [isOpen]="!!inspected" [initialBreakpoint]="1" [breakpoints]="[0, 1]"
+             (didDismiss)="inspect(undefined)">
+    <ng-template>
+      <app-item-sheet *ngIf="inspected as item" [item]="item" [worn]="groups.worn" (toggle)="toggleEquipped($event)"></app-item-sheet>
+    </ng-template>
+  </ion-modal>
 </ion-content>

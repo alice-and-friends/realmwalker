@@ -1,0 +1,38 @@
+<div class="item-sheet">
+  <div class="heading">
+    <app-item-icon [item]="item"></app-item-icon>
+    <div>
+      <h1>{{item.name}}</h1>
+      <p>{{item.rarity}} {{typeName(item)}}<span *ngIf="item.type === 'weapon'"> · {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span></p>
+    </div>
+  </div>
+
+  <div class="stats" *ngIf="item.equipable">
+    <div><strong>{{item.attack}}</strong> <span>Attack</span></div>
+    <div><strong>{{item.defense}}</strong> <span>Defense</span></div>
+    <div *ngIf="item.weaponAbility"><strong>{{item.weaponAbility}}</strong> <span>Uses</span></div>
+  </div>
+
+  <ion-text color="success" *ngIf="item.bonuses?.length">
+    <p *ngFor="let bonus of item.bonuses" class="bonus">{{bonus}}</p>
+  </ion-text>
+
+  <ng-container *ngIf="comparison as compared">
+    <p *ngIf="compared.against">
+      Compared with your {{compared.against}}:
+      <ion-text *ngFor="let difference of compared.differences; let last = last" [color]="difference.by > 0 ? 'success' : 'danger'">
+        {{difference.stat}} {{signed(difference)}}{{last ? '' : ', '}}
+      </ion-text>
+      <span *ngIf="!compared.differences.length">same attack and defense</span>
+    </p>
+    <ion-text color="danger">
+      <p *ngFor="let removed of compared.removes">Removes {{removed.slot}}: {{removed.stat}} {{signed(removed)}}</p>
+    </ion-text>
+  </ng-container>
+
+  <p *ngIf="item.value">Value: {{item.value | number}} gold</p>
+
+  <ion-button *ngIf="item.equipable" expand="block" color="light" (click)="toggle.emit(item)">
+    {{item.equipped ? 'Unequip' : 'Equip'}}
+  </ion-button>
+</div>

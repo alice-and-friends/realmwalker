@@ -6,6 +6,7 @@ import {UserService} from "../../../services/user.service";
 import {User} from "../../../models/user";
 import {Inventory} from "../../../models/inventory";
 import {ModalService} from "../../../services/modal.service";
+import {groupItems, statLine, wornTotals} from "../../../models/equipment";
 
 @Component({
     selector: 'app-character-modal',
@@ -37,9 +38,29 @@ export class CharacterModalComponent  implements OnInit {
     })
   }
 
-  // "creature product"
-  typeName({type}: InventoryItem): string | undefined {
-    return type?.replace(/_/g, ' ')
+  statLine = statLine
+  showOther = false
+  private inspectedId: string | undefined
+
+  get groups() {
+    return groupItems(this.inventoryItems ?? [])
+  }
+
+  get totals() {
+    return wornTotals(this.inventoryItems ?? [])
+  }
+
+  // By id: an answer from the server replaces the items
+  get inspected(): InventoryItem | undefined {
+    return this.inventoryItems?.find(item => item.id === this.inspectedId)
+  }
+
+  inspect(item: InventoryItem | undefined) {
+    this.inspectedId = item?.id
+  }
+
+  trackById(_: number, item: InventoryItem) {
+    return item.id
   }
 
   setInventory(inventory: Inventory) {

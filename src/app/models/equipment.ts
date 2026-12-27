@@ -1,0 +1,71 @@
+import {InventoryItem} from "./inventory-item";
+
+export type Stat = 'attack' | 'defense';
+
+export interface Difference { stat: Stat; by: number }
+
+export interface Comparison {
+  against: string; // What is worn in the same place
+  differences: Difference[];
+  removes: (Difference & {slot: string})[]; // What else comes off
+}
+
+const STATS: Stat[] = ['attack', 'defense'];
+
+export function groupItems(items: InventoryItem[]) {
+  const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
+  const loose = sorted.filter(item => !item.equipped);
+  return {
+    worn: sorted.filter(item => item.equipped),
+    weapons: loose.filter(item => item.type === 'weapon'),
+    other: loose.filter(item => item.type !== 'weapon'),
+  };
+}
+
+export function wornTotals(items: InventoryItem[]): Record<Stat, number> {
+  const worn = items.filter(item => item.equipped);
+  const total = (stat: Stat) => worn.reduce((sum, item) => sum + (item[stat] || 0), 0);
+  return {attack: total('attack'), defense: total('defense')};
+}
+
+// "creature product"
+export function typeName({type}: InventoryItem): string {
+  return type?.replace(/_/g, ' ') ?? '';
+}
+
+export function statLine(item: InventoryItem): string {
+  const parts: string[] = [];
+  if (item.equipable) {
+    if (item.attack) parts.push(`Attack ${item.attack}`);
+    if (item.defense) parts.push(`Defense ${item.defense}`);
+    if (item.type === 'weapon') {
+      if (item.weaponAbility) parts.push(item.weaponAbility);
+      parts.push(item.twoHanded ? 'two-handed' : 'one-handed');
+    }
+  }
+  return parts.length ? parts.join(' · ') : `${item.rarity ?? ''} ${typeName(item)}`.trim();
+}
+
+// Mirrors which items the server takes off (User#equip_item)
+export function compareWithWorn(item: InventoryItem, items: InventoryItem[]): Comparison | undefined {
+  if (!item.equipable || item.equipped) return undefined;
+
+  const worn = items.filter(other => other.equipped);
+  const same = worn.filter(other => other.type === item.type);
+  if (item.type === 'ring' && same.length < 2) return undefined; // There is room for two
+  const [replaced] = same;
+
+  let others: InventoryItem[] = [];
+  if (item.type === 'weapon' && item.twoHanded) others = worn.filter(other => other.type === 'shield');
+  if (item.type === 'shield') others = worn.filter(other => other.twoHanded);
+
+  const removes = others.flatMap(other => STATS.filter(stat => other[stat])
+    .map(stat => ({slot: other.type, stat, by: -other[stat]})));
+  if (!replaced && !removes.length) return undefined;
+
+  return {
+    against: replaced?.name ?? '',
+    differences: replaced ? STATS.map(stat => ({stat, by: item[stat] - replaced[stat]})).filter(({by}) => by) : [],
+    removes,
+  };
+}

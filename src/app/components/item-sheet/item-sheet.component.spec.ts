@@ -1,0 +1,44 @@
+import {TestBed} from '@angular/core/testing';
+import {InventoryItem} from "../../models/inventory-item";
+import {UserService} from "../../services/user.service";
+import {ItemListModule} from "../item-list/item-list.module";
+import {ItemSheetComponent} from "./item-sheet.component";
+
+describe('ItemSheetComponent', () => {
+  const item = (data: object) => new InventoryItem({itemId: 1, icon: 'x', rarity: 'legendary', bonuses: [], attack: 0, defense: 0, ...data});
+  const worn = item({id: 1, name: 'Shortsword', itemType: 'weapon', equipable: true, equipped: true, attack: 8});
+
+  function show(shown: InventoryItem) {
+    TestBed.configureTestingModule({imports: [ItemListModule], providers: [{provide: UserService, useValue: {}}]});
+    const fixture = TestBed.createComponent(ItemSheetComponent);
+    fixture.componentRef.setInput('item', shown);
+    fixture.componentRef.setInput('worn', [worn]);
+    fixture.detectChanges();
+    return {fixture, text: fixture.nativeElement.textContent.replace(/\s+/g, ' ') as string};
+  }
+
+  it('shows everything about a weapon', () => {
+    const blade = item({id: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true, equipped: false, attack: 14, weaponAbility: 'STR',
+      value: 120_000, bonuses: ['+1 attack against undeads', 'immune to poison']});
+    const {fixture, text} = show(blade);
+
+    for (const part of ['Sun Blade', 'legendary weapon', 'one-handed', '14Attack', '0Defense', 'STRUses', '+1 attack against undeads',
+      'immune to poison', 'Compared with your Shortsword: attack +6', 'Value: 120,000 gold', 'Equip']) {
+      expect(text).toContain(part);
+    }
+    let toggled: InventoryItem | undefined;
+    fixture.componentInstance.toggle.subscribe((chosen: InventoryItem) => toggled = chosen);
+    fixture.nativeElement.querySelector('ion-button').click();
+    expect(toggled).toBe(blade);
+  });
+
+  it('offers to take off what is worn', () => {
+    expect(show(worn).text).toContain('Unequip');
+  });
+
+  it('has no stats or button for a thing one cannot wear', () => {
+    const {fixture, text} = show(item({id: 3, name: 'Scorpion Tail', itemType: 'creature_product', equipable: false}));
+    expect(text).not.toContain('Attack');
+    expect(fixture.nativeElement.querySelector('ion-button')).toBeNull();
+  });
+});

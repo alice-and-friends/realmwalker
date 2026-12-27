@@ -250,3 +250,9 @@ ion-button ion-spinner {
   70% { box-shadow: 0 0 0 12px rgba(var(--ion-color-primary-rgb), 0); }
   100% { box-shadow: 0 0 0 0 rgba(var(--ion-color-primary-rgb), 0); }
 }
+
+// The item sheet is as tall as what is in it
+ion-modal.item-sheet-modal {
+  --height: auto;
+  --border-radius: 18px 18px 0 0;
+}

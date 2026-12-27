@@ -23,6 +23,7 @@ export class Item {
   dropMaxAmount?: number
   attack!: number
   defense!: number
+  weaponAbility?: string
 
   constructor(data: any) {
     this.id = data.id
@@ -38,5 +39,6 @@ export class Item {
     this.dropMaxAmount = data.dropMaxAmount
     this.attack = data.attack
     this.defense = data.defense
+    this.weaponAbility = data.weaponAbility
   }
 }

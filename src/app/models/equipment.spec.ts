@@ -1,0 +1,55 @@
+import {compareWithWorn, groupItems, statLine, wornTotals} from "./equipment";
+import {InventoryItem} from "./inventory-item";
+
+export function item(data: object): InventoryItem {
+  return new InventoryItem({itemId: 1, icon: 'x', rarity: 'very_common', bonuses: [], attack: 0, defense: 0, ...data});
+}
+
+const sword = item({id: 1, name: 'Shortsword', itemType: 'weapon', equipable: true, equipped: true, attack: 8, weaponAbility: 'STR', twoHanded: false});
+const shield = item({id: 2, name: 'Demon Shield', itemType: 'shield', equipable: true, equipped: true, defense: 3});
+const armor = item({id: 3, name: 'Chain Armor', itemType: 'armor', equipable: true, equipped: true, defense: 2});
+const bow = item({id: 4, name: 'Bow', itemType: 'weapon', equipable: true, equipped: false, attack: 9, weaponAbility: 'DEX', twoHanded: true});
+const blade = item({id: 5, name: 'Sun Blade', itemType: 'weapon', equipable: true, equipped: false, attack: 14, weaponAbility: 'STR', twoHanded: false});
+const tail = item({id: 6, name: 'Scorpion Tail', itemType: 'creature_product', equipable: false, equipped: false});
+
+describe('equipment', () => {
+  it('groups what is worn, weapons and the rest, each by name', () => {
+    const groups = groupItems([tail, blade, sword, shield, bow, armor]);
+    expect(groups.worn.map(i => i.name)).toEqual(['Chain Armor', 'Demon Shield', 'Shortsword']);
+    expect(groups.weapons.map(i => i.name)).toEqual(['Bow', 'Sun Blade']);
+    expect(groups.other.map(i => i.name)).toEqual(['Scorpion Tail']);
+  });
+
+  it('adds up what is worn', () => {
+    expect(wornTotals([sword, shield, armor, blade])).toEqual({attack: 8, defense: 5});
+  });
+
+  it('describes the stats of a weapon, armor and anything else', () => {
+    expect(statLine(bow)).toBe('Attack 9 · DEX · two-handed');
+    expect(statLine(armor)).toBe('Defense 2');
+    expect(statLine(tail)).toBe('very common creature product');
+  });
+
+  it('compares with what is worn in the same place', () => {
+    expect(compareWithWorn(blade, [sword, shield])).toEqual({against: 'Shortsword', differences: [{stat: 'attack', by: 6}], removes: []});
+  });
+
+  it('says that a two-handed weapon removes the shield', () => {
+    expect(compareWithWorn(bow, [sword, shield])).toEqual({
+      against: 'Shortsword', differences: [{stat: 'attack', by: 1}], removes: [{slot: 'shield', stat: 'defense', by: -3}],
+    });
+  });
+
+  it('says that a shield removes a two-handed weapon', () => {
+    const buckler = item({id: 7, name: 'Buckler', itemType: 'shield', equipable: true, equipped: false, defense: 1});
+    expect(compareWithWorn(buckler, [item({id: 4, name: 'Bow', itemType: 'weapon', equipable: true, equipped: true, attack: 9, twoHanded: true})])?.removes).toEqual([{slot: 'weapon', stat: 'attack', by: -9}]);
+  });
+
+  it('compares nothing for a worn item, a thing one cannot wear, or a free place', () => {
+    expect(compareWithWorn(sword, [sword])).toBeUndefined();
+    expect(compareWithWorn(tail, [sword])).toBeUndefined();
+    expect(compareWithWorn(blade, [shield])).toBeUndefined();
+    const ring = item({id: 8, name: 'Silver Ring', itemType: 'ring', equipable: true, equipped: false});
+    expect(compareWithWorn(ring, [item({id: 9, name: 'Silver Ring', itemType: 'ring', equipable: true, equipped: true})])).toBeUndefined(); // There is room for two
+  });
+});
