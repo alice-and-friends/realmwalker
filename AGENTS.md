@@ -124,6 +124,10 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - The zoom levels: `minZoom` 10 and start zoom 15.5 in development show much less than the 10 km the server sends.
   - The custom Studio style logged `Source layer "hillshade" does not exist on source "composite"` (seen 2026-12-13, not checked since). It has to be fixed in Mapbox Studio.
 - **Design the first-session experience and onboarding** (Alice, 2026-12-13). For example, a new level 1 player can spawn next to a level 14 monster. How to handle that is open: Alice hasn't decided whether difficulty warnings are wanted.
+- **Credit the icon artists on the credits screen** (on hold, Alice, 2026-12-27). Don't start without her OK.
+  - `pages/credits/` now says only "Icons by game-icons.net. Some icons have been altered." It names no artists and no license, and most of the icons are CC BY 3.0, which asks for both.
+  - The data is in the `realmwalker-assets` repo, under `metadata/`: 411 of 439 icons have artist, source link, license and changes. 35 of those are marked "inferred", and 28 icons still have no known source.
+  - `realmwalker_assets.cli export` there writes an `attribution.json` the screen could be built from.
 
 ## Lists bound to Ionic elements
 
