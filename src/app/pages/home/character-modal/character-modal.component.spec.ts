@@ -37,7 +37,7 @@ describe('CharacterModalComponent', () => {
 
   it('has an Unequip button on each worn item, which takes it off', () => {
     const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
-    const userService = {activeUser: {name: 'Player', xpLevelReport: {level: 1, xp: 0, nextLevelProgress: 0, toNextLevel: 1}}, refresh: () => {}};
+    const userService = {activeUser: {name: 'Player', preferences: {}, xpLevelReport: {level: 1, xp: 0, nextLevelProgress: 0, toNextLevel: 1}}, refresh: () => {}};
     TestBed.configureTestingModule({
       imports: [CommonModule, IonicModule.forRoot(), ItemListModule],
       declarations: [CharacterModalComponent],
