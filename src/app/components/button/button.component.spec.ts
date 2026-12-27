@@ -71,7 +71,7 @@ describe('ButtonComponent', () => {
 
   // The game's buttons before this one, as on Android
   const today: [string, ButtonKind, ButtonSize, object][] = [
-    ['Battle', 'fight', 'full', {expand: 'block', color: 'danger'}],
+    ['Battle', 'realmwalker-brand', 'full', {expand: 'block', color: 'danger'}],
     ['Change equipment', 'secondary', 'full', {expand: 'block', color: 'dark', fill: 'outline'}],
     ['Buy', 'primary', 'compact', {size: 'small', color: 'dark'}],
     ['Unequip', 'secondary', 'compact', {size: 'small', color: 'dark', fill: 'outline'}],
@@ -106,7 +106,7 @@ describe('ButtonComponent', () => {
     });
   });
 
-  const colors: [ButtonKind, string][] = [['primary', 'dark'], ['fight', 'danger'], ['success', 'success'], ['brand', 'danger']];
+  const colors: [ButtonKind, string][] = [['primary', 'dark'], ['realmwalker-brand', 'danger'], ['destructive', 'danger'], ['success', 'success']];
   colors.forEach(([kind, color]) => {
     it(`has the game's ${color} color as ${kind}`, async () => {
       const button = await show({kind});
@@ -116,7 +116,7 @@ describe('ButtonComponent', () => {
     });
   });
 
-  (['primary', 'secondary', 'fight', 'success', 'brand'] as ButtonKind[]).forEach(kind => {
+  (['primary', 'secondary', 'realmwalker-brand', 'destructive', 'success'] as ButtonKind[]).forEach(kind => {
     it(`lets the picture behind it through, but not through its text, as ${kind}`, async () => {
       const button = await show({kind});
       const solid = {...getComputedStyle(native(button))};

@@ -24,9 +24,9 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. No game scr
 |---|---|---|
 | Primary | The main thing to do on a screen | \`<app-button>\` |
 | Secondary | Everything else, such as Cancel | \`kind="secondary"\` |
-| Fight | Battle. Not for deleting something: see the red buttons in the design rules | \`kind="fight"\` |
+| RealmWalker brand | Play and fight: Play now, Battle! | \`kind="realmwalker-brand"\` |
+| Destructive | Deleting something. Looks the same as the brand for now | \`kind="destructive"\` |
 | Success | Taking something, such as Take all | \`kind="success"\` |
-| Brand | Play now, on the login screen. The game's red, not a warning | \`kind="brand"\` |
 | Compact | Inside a row: minus, plus, Buy | \`size="compact"\`, with any kind |
 | Icon only | Close and other lone icons | \`size="icon"\` and an \`aria-label\` |
 
@@ -72,7 +72,7 @@ const close: NewButtons = {close: {size: 'icon', name: 'Close'}};
 export const Playground: Story = {
   args: {kind: 'primary', size: 'full', disabled: false, busy: false, busyLabel: 'Equipping'},
   argTypes: {
-    kind: {control: 'select', options: ['primary', 'secondary', 'fight', 'success', 'brand']},
+    kind: {control: 'select', options: ['primary', 'secondary', 'realmwalker-brand', 'destructive', 'success']},
     size: {control: 'select', options: ['full', 'compact', 'icon']},
   },
   render: args => ({
@@ -95,7 +95,7 @@ export const EveryState: Story = {
   play: ({canvasElement}) => canvasElement.querySelectorAll('.pressed ion-button').forEach(button => button.classList.add('ion-activated')),
   parameters: {docs: {story: {autoplay: true}, description: {story: 'On a real press, a ripple also spreads from the finger.'}}},
   render: () => ({
-    props: {kinds: ['primary', 'secondary', 'fight', 'success', 'brand']},
+    props: {kinds: ['primary', 'secondary', 'realmwalker-brand', 'destructive', 'success']},
     template: phone(`
       <h2 style="margin: 0 0 8px; font-size: 18px">Full</h2>
       <ng-container *ngFor="let kind of kinds">
@@ -112,9 +112,9 @@ export const EveryState: Story = {
         <app-button [kind]="kind">${swords}{{kind}}</app-button>
       </ng-container>
       <div style="display: grid; grid-template-columns: 1fr 1fr">
-        <app-button class="pressed" kind="fight">${swords}Pressed</app-button>
-        <app-button kind="fight" disabled>${swords}Disabled</app-button>
-        <app-button kind="fight" busy busyLabel="Busy">${swords}Battle!</app-button>
+        <app-button class="pressed" kind="realmwalker-brand">${swords}Pressed</app-button>
+        <app-button kind="realmwalker-brand" disabled>${swords}Disabled</app-button>
+        <app-button kind="realmwalker-brand" busy busyLabel="Busy">${swords}Battle!</app-button>
       </div>
 
       <div style="text-align: center">
@@ -145,9 +145,9 @@ export const EveryState: Story = {
 export const TodayAndNew: Story = {
   name: 'Today and new: places on the map',
   render: () => compare([
-    {title: 'Monster', screen: 'dungeon', buttons: {'Change equipment': {kind: 'secondary'}, 'Battle!': {kind: 'fight'}}},
+    {title: 'Monster', screen: 'dungeon', buttons: {'Change equipment': {kind: 'secondary'}, 'Battle!': {kind: 'realmwalker-brand'}}},
     {title: 'Monster, the battle starts', screen: 'busyDungeon', buttons: {
-      'Change equipment': {kind: 'secondary'}, '': {kind: 'fight', busy: true, busyLabel: 'Starting'},
+      'Change equipment': {kind: 'secondary'}, '': {kind: 'realmwalker-brand', busy: true, busyLabel: 'Starting'},
     }},
     {title: 'Battle site', screen: 'site', buttons: {'Journey onwards': {}}},
     {title: 'Landmark', screen: 'renewable', buttons: {...close, 'Take all': {kind: 'success'}, 'No thanks': {kind: 'secondary'}}},
@@ -186,6 +186,6 @@ export const Login: Story = {
   name: 'Today and new: login screen',
   render: () => compare([
     {title: 'Before login', screen: 'login', buttons: {'Grant permissions': {seeThrough: true}, 'Log in': {seeThrough: true}}},
-    {title: 'Logged in', screen: 'loggedIn', buttons: {'Play now': {seeThrough: true, kind: 'brand'}, 'Log out': {seeThrough: true}}},
+    {title: 'Logged in', screen: 'loggedIn', buttons: {'Play now': {seeThrough: true, kind: 'realmwalker-brand'}, 'Log out': {seeThrough: true, kind: 'secondary'}}},
   ]),
 };

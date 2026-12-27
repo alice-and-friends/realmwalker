@@ -8,7 +8,8 @@ What changes in the components, their stories and the design rules. The newest f
 - **Fixed** Button: only the button itself takes presses, not the space a screen gives it. Its spinner replaces its icon, and `seeThrough` leaves an icon button without a background.
 - **Fixed** the HP Bar stories, which were always full, and the empty docs page of No Answer.
 - **Changed** the Button stories: each compared screen is there once, whole, as today and with the new buttons.
-- **Added** `kind="brand"` to Button, for Play now: the same red as Battle, which is also the brand color. Battle's own kind is `fight`.
+- **Added** `kind="realmwalker-brand"` to Button, for play and fight: Play now and Battle. `destructive` is for deleting something, and looks the same for now.
+- **Changed** Log out in the login story to dark gray.
 - **Added** buttons with an icon, icon-only buttons and pressed buttons to Button's Every State.
 - **Removed** the pages Ionic Buttons and Battle Ending Actions, which showed the same buttons as the Button stories. Recovery Actions is now Components/No Answer.
 - **Added** the inventory list's Equip button to the Button stories: a filled "✔ Equipped" for what you wear, as before the inventory rework. The design rules name it as an exception. The game doesn't use it yet.
