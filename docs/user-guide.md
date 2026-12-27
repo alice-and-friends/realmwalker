@@ -4,7 +4,7 @@ What a player sees, from a click-through in desktop Chrome on 2026-12-13 (API on
 
 ## How to run it for a playthrough
 
-- Start the API and the client (see "Local development" in [../CLAUDE.md](../CLAUDE.md)), then open https://localhost:8100.
+- Start the API and the client (see "Local development" in [../AGENTS.md](../AGENTS.md)), then open https://localhost:8100.
 - **Emulate a phone viewport** (Chrome DevTools device toolbar). The app is built for a portrait phone screen and works best that way in desktop Chrome.
 - The browser must allow location access. Your real position is used as the player's position. There is no fake or debug location in the client.
 
@@ -55,7 +55,7 @@ Needs the battle API, which isn't merged yet (2026-12-25). See [combat.md](comba
 
 ## Bugs and rough edges seen
 
-- No player marker was visible on the map in desktop Chrome, so it's hard to tell where "you" are relative to monsters. Two location sources run side by side. Fixing this is a goal of the Mapbox overhaul (Future work in [../CLAUDE.md](../CLAUDE.md)).
+- No player marker was visible on the map in desktop Chrome, so it's hard to tell where "you" are relative to monsters. Two location sources run side by side. Fixing this is a goal of the Mapbox overhaul (Future work in [../AGENTS.md](../AGENTS.md)).
 - At startup the console logs a `GeolocationPositionError`. The first API requests go out before a position is known, so the interceptor warns "not able to get location" and sends them without a `Geolocation` header.
 - A level 14 monster (Awakened Book) sits a few hundred metres from a level 1 player. Part of the planned first-session and onboarding design work. Whether to add difficulty warnings is undecided.
 - The encounter modal shows no distance and no "too far away" state.

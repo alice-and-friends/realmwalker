@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, sibling folder); read its `CLAUDE.md` and `docs/` too.
+Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, sibling folder); read its `AGENTS.md` and `docs/` too.
 
 More detail:
 - [docs/architecture.md](docs/architecture.md): app structure, boot, auth, how the client talks to the API, map and geolocation.
@@ -34,7 +34,7 @@ More detail:
 | Build | `ng build` (production config swaps in `environment.prod.ts`) |
 | Tests | `ng test` |
 | Tests, once and without a window | `ng test --watch=false --browsers=ChromeHeadless` |
-| Merge a finished branch | `bin/merge-feature <branch>` in `realmwalker-api`, for both repos. See Merging in its `CLAUDE.md` |
+| Merge a finished branch | `bin/merge-feature <branch>` in `realmwalker-api`, for both repos. See Merging in its `AGENTS.md` |
 | Lint | `ng lint` |
 
 The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
@@ -118,7 +118,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - "Connected to game server" on the main menu means "`/users/me` succeeded", not that the server is reachable.
   - `features/callback/` is an empty component, and web login redirects to the site origin, not to it.
   - Old attempts live on the branches `login2`, `login4` and `main_login`.
-  - Server-side notes are in `realmwalker-api/CLAUDE.md` under Future work.
+  - Server-side notes are in `realmwalker-api/AGENTS.md` under Future work.
 - **Finish the Mapbox overhaul** (Alice, 2026-12-13). Most of it is built: see the table in [docs/mapbox.md](docs/mapbox.md). Left:
   - The refresh policy. Production reloads the map every 6 seconds, and nothing refreshes when the player moves.
   - The zoom levels: `minZoom` 10 and start zoom 15.5 in development show much less than the 10 km the server sends.
