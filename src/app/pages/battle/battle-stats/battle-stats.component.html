@@ -17,6 +17,5 @@
   <li *ngFor="let condition of fighter.conditions; trackBy: byKey" class="damage-type" [attr.data-damage-type]="condition.damageType">
     <ion-icon [src]="conditionIcon(condition.key)" aria-hidden="true"></ion-icon>
     <span>{{condition.name}} {{formatStacks(condition.stacks)}}</span>
-    <span *ngIf="condition.turnsLeft !== null" class="turns">{{condition.turnsLeft}} {{condition.turnsLeft === 1 ? 'turn' : 'turns'}}</span>
   </li>
 </ul>

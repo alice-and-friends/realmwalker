@@ -56,7 +56,7 @@ Alice picked 5A (victory), 5C (victory with conditions), 5D (defeat) and 5E (esc
 - **Rows of items** are `ItemListComponent` (`components/item-list/`), also used by the mine or forest window and the battle site.
 - **Old battles:** the API sends the HP and conditions of today for a finished battle. They are only shown if the player saw the battle end here, or if `endedAt` is less than 5 minutes ago. A new level is only mentioned in the first case.
 - **An old defeat** of a player who has respawned says "You were defeated." and what it cost. A new one looks like the death dialog, which then fades in over it. If the server doesn't answer within 5 s, **Journey onwards** appears, and the map shows the dialog later.
-- **Not there on purpose:** antidotes, and the battle log, so the last turns can't be read again after the end.
+- **Not there on purpose:** how many turns a condition has left (Alice, 2026-12-27: it jumps when a condition is renewed; the API still sends `turnsLeft`), antidotes, and the battle log, so the last turns can't be read again after the end.
 
 ## Death and respawning
 

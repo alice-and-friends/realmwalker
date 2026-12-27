@@ -98,7 +98,7 @@ describe('BattlePage', () => {
     expect(text('.opponent h2')).toBe('Fire Snake');
     expect(text('.opponent .numbers')).toBe('Level 5 49 / 100'.replace('5 ', '5'));
     expect(all('.opponent li').map(li => li.textContent!.replace(/\s+/g, ' ').trim()))
-      .toEqual(['Poisoned ×23 turns', 'Bleeding 1 turn', 'Forever']);
+      .toEqual(['Poisoned ×2', 'Bleeding', 'Forever']);
     expect(all('.move .name').map(name => name.textContent)).toEqual(['Unarmed Strike', 'Health Potion']);
     expect(text('.move .description')).toBe('A plain punch');
     const bar = element().querySelector('.player [role=progressbar]')!;
