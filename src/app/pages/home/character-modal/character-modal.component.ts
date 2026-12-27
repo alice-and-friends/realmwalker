@@ -37,6 +37,11 @@ export class CharacterModalComponent  implements OnInit {
     })
   }
 
+  // "creature product"
+  typeName({type}: InventoryItem): string | undefined {
+    return type?.replace(/_/g, ' ')
+  }
+
   setInventory(inventory: Inventory) {
     this.gold = inventory.gold
     this.inventoryItems = inventory.items
