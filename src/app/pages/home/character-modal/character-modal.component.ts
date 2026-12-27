@@ -7,7 +7,7 @@ import {User} from "../../../models/user";
 import {Inventory} from "../../../models/inventory";
 import {ModalService} from "../../../services/modal.service";
 import {groupItems, statLine, wornTotals} from "../../../models/equipment";
-import {Observable} from "rxjs";
+import {map, Observable} from "rxjs";
 
 @Component({
     selector: 'app-character-modal',
@@ -95,25 +95,25 @@ export class CharacterModalComponent  implements OnInit {
 
   split(amount: number) {
     const {id} = this.splitting!
-    this.changeStacks(() => this.api.splitStack(id, amount))
+    this.changeInventory(() => this.api.splitStack(id, amount))
     this.splitting = undefined
   }
 
   combine(other: InventoryItem) {
     const {id} = this.inspected!
-    this.changeStacks(() => this.api.combineStacks(id, other.id))
+    this.changeInventory(() => this.api.combineStacks(id, other.id))
   }
 
-  private changingStacks = false
+  private changing = false // The inventory, on the server
 
   // One at a time: each answer is the whole inventory, and a late older one would undo a newer
-  private changeStacks(change: () => Observable<Inventory>) {
-    if (this.changingStacks) return
-    this.changingStacks = true
+  private changeInventory(change: () => Observable<Inventory>) {
+    if (this.changing) return
+    this.changing = true
     change().subscribe({
       next: inventory => this.setInventory(inventory),
       error: error => console.error(error),
-    }).add(() => this.changingStacks = false)
+    }).add(() => this.changing = false)
   }
 
   typeLabel(type: string): string {
@@ -133,18 +133,15 @@ export class CharacterModalComponent  implements OnInit {
 
   // Nothing moves until the server has made the change: equipping may first ask what comes off
   toggleEquipped(item: InventoryItem) {
+    if (this.changing) return
+    this.changing = true
     const desiredState = !item.equipped
     this.api.setEquipped(item.id, desiredState).subscribe(
       async (response: any) => {
         if (desiredState && !response.equipped && response.unequipItems.length) {
           await this.confirmEquipmentChange(
             response.unequipItems.map((a:any) => a['name']),
-            () => {
-              this.api.setEquipped(item.id, desiredState, true).subscribe(
-                (response: any) => this.setInventory(response.inventory),
-                error => console.error(error),
-              );
-            },
+            () => this.changeInventory(() => this.api.setEquipped(item.id, desiredState, true).pipe(map((forced: any) => forced.inventory))),
             () => {}
           )
         } else {
@@ -152,7 +149,7 @@ export class CharacterModalComponent  implements OnInit {
         }
       },
       error => console.error(error),
-    );
+    ).add(() => this.changing = false);
   }
 
   async confirmEquipmentChange(itemsToBeUnequipped: string[], callback: any, cancelCallback: any) {

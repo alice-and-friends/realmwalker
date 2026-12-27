@@ -183,6 +183,16 @@ describe('CharacterModalComponent', () => {
       expect(component.otherStacks).toEqual([]);
     });
 
+    it('equips nothing while a stack is changing', () => {
+      const {component, api} = open(stack(1, 2), stack(2, 3));
+      api.setEquipped = jasmine.createSpy().and.returnValue(new Subject());
+      api.combineStacks.and.returnValue(new Subject());
+      component.inspect(component.groups.bag[0]);
+      component.combine(component.otherStacks[0]);
+      component.toggleEquipped(component.groups.bag[0]);
+      expect(api.setEquipped).not.toHaveBeenCalled();
+    });
+
     it('makes one change at a time, and carries on after a failed one', () => {
       const {component, api} = open(stack(1, 2), stack(2, 3), stack(3, 1));
       const answer = new Subject<any>();

@@ -65,11 +65,14 @@ describe('NpcModalComponent selling', () => {
     component.sell(component.sellRows[0]);
     component.sell(component.sellRows[0]);
     expect(api.sellItem).toHaveBeenCalledTimes(1);
-    expect(component.selling).toBeTrue();
+    expect(component.trading).toBeTrue();
+    api.buyItem = jasmine.createSpy();
+    component.buyOne(offer(1, 'Small Emerald', 50) as any);
+    expect(api.buyItem).not.toHaveBeenCalled();
 
     answer.next({inventory: {gold: 50, items: [emeralds(1, 2)]}});
     answer.complete();
-    expect(component.selling).toBeFalse();
+    expect(component.trading).toBeFalse();
   });
 
   // Rendering it also catches what only the template compiler sees

@@ -102,7 +102,7 @@
               color="dark"
               fill="solid"
               (click)="sell(row)"
-              [disabled]="selling"
+              [disabled]="trading"
               [app-sound]="SoundAsset.Trade"
             >
               <ng-container *ngIf="row.stack && row.held > 1; else simple">Sell {{row.amount}} for {{row.amount * row.offer.buyOffer! | number}} gold</ng-container>
