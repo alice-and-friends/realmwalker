@@ -39,7 +39,7 @@ describe('CharacterModalComponent', () => {
     const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
     const userService = {activeUser: {name: 'Player', preferences: {}, xpLevelReport: {level: 1, xp: 0, nextLevelProgress: 0, toNextLevel: 1}}, refresh: () => {}};
     TestBed.configureTestingModule({
-      imports: [CommonModule, IonicModule.forRoot(), ItemListModule],
+      imports: [CommonModule, IonicModule, ItemListModule], // Not forRoot: it makes the tags real elements in every later test
       declarations: [CharacterModalComponent],
       providers: [{provide: UserService, useValue: userService}, {provide: ModalService, useValue: {}},
         {provide: ApiService, useValue: {getInventory: () => of({id: '1', gold: 0, items: [sword]})}}],
