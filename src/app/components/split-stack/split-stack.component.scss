@@ -1,5 +1,7 @@
 .split-stack {
   padding: 18px 8px;
+  max-height: 90vh; // A phone on its side is shorter than this box
+  overflow-y: auto;
   text-align: center;
 
   h1 { margin-top: 0; }
