@@ -1,6 +1,6 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output} from '@angular/core';
 import {InventoryItem} from "../../models/inventory-item";
-import {compareWithWorn, Difference, typeName} from "../../models/equipment";
+import {compareWithWorn, Comparison, Difference, typeName} from "../../models/equipment";
 
 // Everything there is to know about one of the player's items
 @Component({
@@ -10,15 +10,21 @@ import {compareWithWorn, Difference, typeName} from "../../models/equipment";
   changeDetection: ChangeDetectionStrategy.Default,
   standalone: false,
 })
-export class ItemSheetComponent {
+export class ItemSheetComponent implements OnChanges {
   @Input({required: true}) item!: InventoryItem;
   @Input() worn: InventoryItem[] = []; // What the player wears now, to compare with
   @Output() toggle = new EventEmitter<InventoryItem>();
 
   typeName = typeName;
 
-  get comparison() {
-    return compareWithWorn(this.item, this.worn);
+  comparison: Comparison | undefined;
+
+  ngOnChanges() {
+    this.comparison = compareWithWorn(this.item, this.worn);
+  }
+
+  byStat(_: number, {stat}: Difference): string {
+    return stat;
   }
 
   signed({by}: Difference): string {

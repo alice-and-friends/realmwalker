@@ -39,24 +39,32 @@ export class CharacterModalComponent  implements OnInit {
   }
 
   statLine = statLine
-  filter = '' // A type of item, or all of them
+  // Kept rather than worked out on each check: new lists there make Ionic
+  // schedule another check, and the page freezes
+  groups = groupItems([])
+  totals = wornTotals([])
+  bagTypes: string[] = []
+  shownBag: InventoryItem[] = []
+  private chosenType = '' // Or all types
   private inspectedId: string | undefined
 
-  get groups() {
-    return groupItems(this.inventoryItems ?? [])
+  get filter(): string {
+    return this.chosenType
   }
 
-  get bagTypes(): string[] {
-    return [...new Set(this.groups.bag.map(item => item.type))].sort()
+  set filter(type: string) {
+    this.chosenType = type
+    this.regroup()
   }
 
-  get shownBag(): InventoryItem[] {
+  private regroup() {
+    const items = this.inventoryItems ?? []
+    this.groups = groupItems(items)
+    this.totals = wornTotals(items)
     const {bag} = this.groups
-    return this.filter ? bag.filter(item => item.type === this.filter) : bag
-  }
-
-  get totals() {
-    return wornTotals(this.inventoryItems ?? [])
+    this.bagTypes = [...new Set(bag.map(item => item.type))].sort()
+    if (!this.bagTypes.includes(this.chosenType)) this.chosenType = ''
+    this.shownBag = this.chosenType ? bag.filter(item => item.type === this.chosenType) : bag
   }
 
   // By id: an answer from the server replaces the items
@@ -79,13 +87,13 @@ export class CharacterModalComponent  implements OnInit {
   setInventory(inventory: Inventory) {
     this.gold = inventory.gold
     this.inventoryItems = inventory.items
-    if (!this.bagTypes.includes(this.filter)) this.filter = ''
+    this.regroup()
   }
 
   toggleEquipped(item: InventoryItem) {
     const desiredState = !item.equipped
     item.equipped = desiredState; // Optimistic update
-    if (!this.bagTypes.includes(this.filter)) this.filter = ''
+    this.regroup()
     this.api.setEquipped(item.id, desiredState).subscribe(
       async (response: any) => {
         if (desiredState && !response.equipped && response.unequipItems.length) {
@@ -98,18 +106,21 @@ export class CharacterModalComponent  implements OnInit {
                 },
                 error => {
                   item.equipped = !desiredState; // Undo optimistic change
+                  this.regroup()
                   console.error(error)
                 },
               );
             },
             () => {
               item.equipped = !desiredState; // Undo optimistic change
+              this.regroup()
             }
           )
         }
       },
       error => {
         item.equipped = !desiredState; // Undo optimistic change
+        this.regroup()
         console.error(error)
       },
     );

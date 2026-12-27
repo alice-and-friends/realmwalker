@@ -8,8 +8,8 @@
   </div>
 
   <div class="stats" *ngIf="item.equipable">
-    <div><strong>{{item.attack}}</strong> <span>Attack</span></div>
-    <div><strong>{{item.defense}}</strong> <span>Defense</span></div>
+    <div><strong>{{item.attack || 0}}</strong> <span>Attack</span></div>
+    <div><strong>{{item.defense || 0}}</strong> <span>Defense</span></div>
     <div *ngIf="item.weaponAbility"><strong>{{item.weaponAbility}}</strong> <span>Uses</span></div>
   </div>
 
@@ -20,13 +20,13 @@
   <ng-container *ngIf="comparison as compared">
     <p *ngIf="compared.against">
       Compared with your {{compared.against}}:
-      <ion-text *ngFor="let difference of compared.differences; let last = last" [color]="difference.by > 0 ? 'success' : 'danger'">
+      <ion-text *ngFor="let difference of compared.differences; let last = last; trackBy: byStat" [color]="difference.by > 0 ? 'success' : 'danger'">
         {{difference.stat}} {{signed(difference)}}{{last ? '' : ', '}}
       </ion-text>
       <span *ngIf="!compared.differences.length">same attack and defense</span>
     </p>
     <ion-text color="danger">
-      <p *ngFor="let removed of compared.removes">Removes {{removed.slot}}: {{removed.stat}} {{signed(removed)}}</p>
+      <p *ngFor="let removed of compared.removes; trackBy: byStat">Removes {{removed.slot}}: {{removed.stat}} {{signed(removed)}}</p>
     </ion-text>
   </ng-container>
 

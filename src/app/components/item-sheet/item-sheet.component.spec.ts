@@ -47,4 +47,20 @@ describe('ItemSheetComponent', () => {
     const {text} = show(item({id: 5, name: 'Buckler', itemType: 'shield', equipable: true, equipped: false, defense: 1}), [bow]);
     expect(text).toContain('Removes weapon: attack −9');
   });
+
+  // New elements on every check made Ionic schedule another check, and the page froze
+  it('keeps the same elements from one check to the next', () => {
+    const blade = item({id: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true, equipped: false, attack: 14});
+    const {fixture} = show(blade);
+    const difference = () => fixture.nativeElement.querySelector('p ion-text');
+    const before = difference();
+    fixture.componentRef.setInput('worn', [worn]); // An equal list, as the parent may hand over
+    fixture.detectChanges();
+    expect(difference()).toBe(before);
+  });
+
+  it('shows 0 for a stat the server leaves empty', () => {
+    const helmet = item({id: 6, name: 'Crusader Helmet', itemType: 'helmet', equipable: true, equipped: false, attack: null, defense: 5});
+    expect(show(helmet).text).toContain('0Attack');
+  });
 });

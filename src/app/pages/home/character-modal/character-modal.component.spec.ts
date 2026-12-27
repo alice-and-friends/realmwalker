@@ -74,4 +74,13 @@ describe('CharacterModalComponent', () => {
     component.setInventory({id: '1', gold: 0, items: [tail, helmet] as any});
     expect(component.shownBag.map(i => i.name)).toEqual(['Scorpion Tail']);
   });
+
+  it('hands over the same lists until the inventory changes', () => {
+    const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any);
+    component.setInventory({id: '1', gold: 0, items: [{id: 1, name: 'Bow', type: 'weapon', equipable: true, equipped: true}] as any});
+    expect(component.groups).toBe(component.groups);
+    expect(component.totals).toBe(component.totals);
+    expect(component.bagTypes).toBe(component.bagTypes);
+    expect(component.shownBag).toBe(component.shownBag);
+  });
 });
