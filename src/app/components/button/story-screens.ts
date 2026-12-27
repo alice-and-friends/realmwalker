@@ -1,5 +1,5 @@
 import {CommonModule} from '@angular/common';
-import {Component, HostBinding, Input, NgModule, OnInit, Type, ViewContainerRef} from '@angular/core';
+import {ApplicationRef, Component, createComponent, HostBinding, Input, NgModule, OnInit, Type, ViewContainerRef} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Router} from '@angular/router';
 import {AuthService} from '@auth0/auth0-angular';
@@ -26,6 +26,7 @@ import {NotificationService} from '../../services/notification.service';
 import {SoundService} from '../../services/sound.service';
 import {UserService} from '../../services/user.service';
 import {HpBarComponent} from '../hp-bar/hp-bar.component';
+import {ButtonComponent} from './button.component';
 import {ButtonModule} from './button.module';
 import {AbandonBattleComponent} from '../ending/abandon-battle/abandon-battle.component';
 import {EndingModule} from '../ending/ending.module';
@@ -110,6 +111,10 @@ const screens: Record<string, Screen> = {
 
 export type StoryScreen = keyof typeof screens;
 
+// The new buttons of a screen, by what today's say: their label, or the name of a lone icon, or '' for a lone spinner
+// Not by their aria-label: Ionic takes it off once they show
+export type NewButtons = Record<string, Partial<Pick<ButtonComponent, 'kind' | 'size' | 'busy' | 'busyLabel' | 'seeThrough'>> & {label?: string; name?: string}>;
+
 // One screen, or what is put inside, as wide as on an Android phone. Ionic draws what is inside an element with a mode attribute in that mode.
 // The colors are those of a dark phone (theme/variables.scss), which the computer may not be.
 @Component({
@@ -153,13 +158,26 @@ export type StoryScreen = keyof typeof screens;
       border: 1px solid #6b5a43;
       border-radius: 8px;
     }
+
+    /* What the screens' own styles have to become with the new buttons */
+    :host(.new[data-screen=split]) { --margin: 0; }
+    :host(.new) ::ng-deep .answers app-button { flex: 1; }
+    :host(.new[data-screen=site]) ::ng-deep ion-footer { padding: 6px 10px 16px; }
+    :host(.new) ::ng-deep .controls app-button { --margin: 14px 0; }
+    :host(.new) ::ng-deep app-ending .footer { padding-left: 10px; padding-right: 10px; }
   `],
   standalone: false,
 })
 export class StoryScreenComponent implements OnInit {
   @Input() @HostBinding('attr.data-screen') screen?: StoryScreen;
 
-  constructor(private container: ViewContainerRef) {}
+  @Input() newButtons?: NewButtons; // Those not named stay as they are today
+
+  constructor(private container: ViewContainerRef, private app: ApplicationRef) {}
+
+  @HostBinding('class.new') get isNew() {
+    return !!this.newButtons;
+  }
 
   @HostBinding('style.height.px') get height() {
     return (this.screen && screens[this.screen].height) || null;
@@ -173,7 +191,30 @@ export class StoryScreenComponent implements OnInit {
     if (!box) made.location.nativeElement.classList.add('ion-page');
     // Angular puts it after this element. It belongs inside
     this.container.element.nativeElement.append(made.location.nativeElement);
-    if (ready) setTimeout(() => ready(made.instance));
+    setTimeout(() => {
+      ready?.(made.instance);
+      setTimeout(() => this.replaceButtons(made.location.nativeElement)); // Once it shows
+    });
+  }
+
+  private replaceButtons(screen: HTMLElement) {
+    if (!this.newButtons) return;
+    const missing = new Set(Object.keys(this.newButtons));
+    screen.querySelectorAll<HTMLButtonElement>('ion-button, button').forEach(old => {
+      const says = old.textContent?.trim() || old.querySelector('ion-icon')?.getAttribute('name') || '';
+      const look = this.newButtons?.[says];
+      if (!look) return;
+      missing.delete(says);
+      const {label, name, ...inputs} = look;
+      const made = createComponent(ButtonComponent, {
+        environmentInjector: this.app.injector,
+        projectableNodes: [label ? [document.createTextNode(label)] : Array.from(old.childNodes)],
+      });
+      Object.entries({disabled: old.disabled, 'aria-label': name, ...inputs}).forEach(([input, value]) => made.setInput(input, value));
+      this.app.attachView(made.hostView);
+      old.replaceWith(made.location.nativeElement);
+    });
+    if (missing.size) console.error(`No such button on the screen "${this.screen}":`, [...missing]);
   }
 }
 
