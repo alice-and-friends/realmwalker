@@ -8,7 +8,7 @@ export class InventoryItem extends Item {
     super(data);
 
     this.itemId = data.itemId;
-    this.type = data.itemtype;
+    this.type = data.itemType;
     this.equipped = data.equipped;
   }
 }
