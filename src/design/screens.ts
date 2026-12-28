@@ -43,10 +43,10 @@ export const SCREENS: Screen[] = [
     leadsTo: [{to: 'battle-log', by: 'Log'}, {to: 'battle-ending', by: 'Win, die or flee'}, {to: 'abandon-battle', by: 'Abandon battle, if the server doesn\'t answer'}],
     out: 'Flee, or play to the end. Back does nothing until then.'},
   {id: 'credits', name: 'Credits', kind: 'page', address: '/credits', leadsTo: [toMap('X')], out: 'X or Back. Both go to the map, not to Settings.'},
-  {id: 'compendium', name: 'Compendium', kind: 'page', address: '/compendium', leadsTo: [{to: 'compendium-monster', by: 'tap a monster'}],
-    out: 'No way out. Six lists, each with its own address.', byItself: 'Alice\'s own tool. Only by typing the address.'},
-  {id: 'callback', name: 'After login', kind: 'page', address: '/callback', leadsTo: [], noPicture: true,
-    out: 'No way out. It only says "Callback".', byItself: 'An address for Auth0, where you log in.'},
+  {id: 'compendium', name: 'Compendium', kind: 'page', address: '/compendium/items, monsters, loot, equipment, weapons, portrait', leadsTo: [{to: 'compendium-monster', by: 'tap a monster'}],
+    out: 'No way out, and no links between the six pages. The picture shows monsters.', byItself: 'Alice\'s own tool. Only by typing the address.'},
+  {id: 'callback', name: 'Callback', kind: 'page', address: '/callback', leadsTo: [], noPicture: true,
+    out: 'No way out. It only says "Callback".', byItself: 'Only by typing the address. Logging in was meant to come here, but doesn\'t: it goes to the login screen.'},
 
   {id: 'character', name: 'Character', kind: 'full',
     leadsTo: [

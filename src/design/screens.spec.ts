@@ -1,6 +1,7 @@
 import {TestBed} from '@angular/core/testing';
-import {Router} from '@angular/router';
+import {Router, RouterModule} from '@angular/router';
 import {AppRoutingModule} from '../app/app-routing.module';
+import {CompendiumRoutingModule} from '../app/pages/compendium/compendium-routing.module';
 import {KINDS, SCREENS} from './screens';
 
 // So that the map in Storybook doesn't fall behind the game
@@ -12,6 +13,13 @@ describe('The screen map', () => {
     const addresses = TestBed.inject(Router).config.filter(route => !route.redirectTo).map(route => route.path!);
     const onTheMap = SCREENS.flatMap(({address}) => address ? [address.split('/')[1]] : []);
     expect(new Set(onTheMap)).toEqual(new Set(addresses.map(path => path.split('/')[0])));
+  });
+
+  it('names every page of the compendium', () => {
+    TestBed.configureTestingModule({imports: [RouterModule.forRoot([]), CompendiumRoutingModule]});
+    const pages = TestBed.inject(Router).config.filter(route => !route.redirectTo).map(route => route.path!);
+    const {address} = SCREENS.find(({id}) => id === 'compendium')!;
+    expect(new Set(address!.replace('/compendium/', '').split(', '))).toEqual(new Set(pages));
   });
 
   it('has each screen once, of a kind it explains', () => {
