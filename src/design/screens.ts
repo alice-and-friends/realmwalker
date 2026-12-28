@@ -4,8 +4,8 @@
 
 export const KINDS = [
   {id: 'page', name: 'Page', color: '#8ab4f8', what: 'Has its own address and fills the screen.', out: 'Differs: see each page.'},
-  {id: 'full', name: 'Full window', color: '#c58af9', what: 'Opens over the map and covers all of it. On a wide screen it is a box in the middle.',
-    out: 'X or Close, and Back on Android. On a wide screen also a tap beside it.'},
+  {id: 'full', name: 'Full window', color: '#c58af9', what: 'Opens over the page you are on and covers all of it. On a wide screen it is a box in the middle, except the battle log and the monster in the compendium.',
+    out: 'X or Close, and Back on Android. Where it is a box, also a tap beside it.'},
   {id: 'sheet', name: 'Sheet', color: '#81c995', what: 'Comes up from the bottom, with a handle. What you came from stays in sight above it.',
     out: 'Swipe down, tap above it, or Back on Android. Those from the map also have an X or Close.'},
   {id: 'drawer', name: 'Drawer', color: '#fdd663', what: 'Comes in from the right, 80% wide.', out: 'X, tap beside it, or Back on Android.'},
