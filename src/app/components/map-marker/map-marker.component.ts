@@ -128,6 +128,7 @@ export class MapMarkerComponent  implements OnInit {
   }
 
   getIconColor(): string {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check -- unfinished: no color for renewables
     switch (this.location.type) {
       case LocationType.Base:
         return '#ffffff'
@@ -140,6 +141,7 @@ export class MapMarkerComponent  implements OnInit {
         return ''
       case LocationType.Npc:
         const shopType = this.location.shopType!;
+        // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check -- unfinished: no colors for alchemists and druids
         switch (shopType) {
           case ShopType.Armorer:
             return '#989aa2'

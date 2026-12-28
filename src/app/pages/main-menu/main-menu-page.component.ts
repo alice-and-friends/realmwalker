@@ -62,7 +62,7 @@ export class MainMenuPage implements OnInit {
       .subscribe({
         next: (response: any) => {
           if (this.auth.isAuthenticated$) {
-            this.userService.autoLogin()
+            void this.userService.autoLogin()
           }
         },
         error: (err: any) => {

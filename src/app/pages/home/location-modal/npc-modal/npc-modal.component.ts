@@ -93,7 +93,7 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
     this.api.buyItem({ npcId: this.locationObject.id, tradeOfferId: tradeOffer.id}).subscribe((data: any) => {
       this.inventory = data.inventory;
       this.setOfferInventoryCount()
-      this.notifications.presentToast(`Bought 1x ${tradeOffer.name} for ${tradeOffer.sellOffer} gold.`)
+      void this.notifications.presentToast(`Bought 1x ${tradeOffer.name} for ${tradeOffer.sellOffer} gold.`)
     }).add(() => this.trading = false)
   }
 
@@ -106,7 +106,7 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
         tap((data: any) => {
           this.inventory = data.inventory;
           this.setOfferInventoryCount(row)
-          this.notifications.presentToast(`Sold ${amount}x ${offer.name} for ${amount * offer.buyOffer!} gold.`)
+          void this.notifications.presentToast(`Sold ${amount}x ${offer.name} for ${amount * offer.buyOffer!} gold.`)
         }),
         catchError(error => this.reloadRefused(error)),
       )
@@ -123,9 +123,9 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
         this.inventory = inventory
         this.sellRows = [] // Nothing stays picked
         this.setOfferInventoryCount()
-        this.notifications.presentToast(changeFailedMessage(refusal))
+        void this.notifications.presentToast(changeFailedMessage(refusal))
       },
-      error: () => this.notifications.presentToast("That didn't work, and your bag could not be reloaded."),
+      error: () => void this.notifications.presentToast("That didn't work, and your bag could not be reloaded."),
     }))
   }
 

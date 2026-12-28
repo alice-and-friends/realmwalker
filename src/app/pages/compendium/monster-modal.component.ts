@@ -43,6 +43,6 @@ export class MonsterModalComponent implements OnInit {
   }
 
   close() {
-    this.modalService.dismiss();
+    void this.modalService.dismiss();
   }
 }

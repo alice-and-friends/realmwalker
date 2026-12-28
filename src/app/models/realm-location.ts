@@ -34,6 +34,7 @@ export class RealmLocation {
     this.type = data.type;
     this.status = data.status;
     this.coordinates = new Coordinates(data.coordinates);
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check -- unfinished: nothing extra for bases, ley lines and runestones
     switch(this.type) {
       case LocationType.Dungeon:
         this.level = data.level

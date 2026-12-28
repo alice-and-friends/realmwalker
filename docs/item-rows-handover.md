@@ -9,6 +9,7 @@ Written by Claude on 2026-12-28, because Alice couldn't pass this on. Read it be
 - **Storybook:** Sheet, Full-screen Modal, Close Button and Modal Header are in Components/Modals, with an overview. Button moved from Design System to Components, so its address is `components-button--docs`.
 - **Design rules and screen map:** the terms for modals, and that they close with an X.
 - **Linter:** ESLint 10 with typescript-eslint 8, which supports the repo's TypeScript. The same rules as before are now in `eslint.config.mjs` instead of `.eslintrc.json`. **New rule from Alice: `npm run lint` must pass before anything is merged into `main`.** See Working agreement in `AGENTS.md` for when to run it.
+- **Two new lint rules:** `switch-exhaustiveness-check` wants every type in a `switch`, or a default. `no-floating-promises`: a promise must be awaited, have its error handled, or be marked with `void` when neither matters.
 - **Renamed for the linter:** Item Sheet's output `toggle` is `toggleEquipped`, Split Stack's `cancel` is `cancelSplit`, and the attribute `[app-sound]` is `[appSound]`. An old name in a template no longer works: `[app-sound]` on an Ionic button gives an error or the wrong sound.
 - **Component styles:** the size limits in `angular.json` are Angular's defaults.
 - **Death screen:** a TODO in `DeathService` and a note under Future work in `AGENTS.md`. Nothing was built.
@@ -42,7 +43,7 @@ git log --oneline main..storybook-item-rows
 3. Bring those in:
 
    ```bash
-   git restore -- AGENTS.md README.md angular.json docs/item-rows-handover.md eslint.config.mjs package.json package-lock.json src/zone-flags.ts src/app/components/item-sheet src/app/components/split-stack src/app/directives src/app/pages/battle/battle.page.html src/app/pages/home/character-modal/character-modal.component.html src/app/pages/home/home.page.html src/app/pages/home/location-modal/npc-modal/npc-modal.component.html src/app/pages/main-menu/main-menu-page.component.ts src/app/pages/settings/settings.page.html src/app/services/death.service.ts
+   git restore -- AGENTS.md README.md angular.json docs/item-rows-handover.md eslint.config.mjs package.json package-lock.json src/zone-flags.ts src/app/components/item-sheet src/app/components/split-stack src/app/directives src/app/pages/battle/battle.page.html src/app/pages/home/character-modal src/app/pages/home/home.page.html src/app/pages/home/home.page.ts src/app/pages/home/location-modal/base-modal src/app/pages/home/location-modal/npc-modal src/app/pages/main-menu/main-menu-page.component.ts src/app/pages/settings/settings.page.html src/app/services/death.service.ts src/app/services/realmwalker-api-interceptor.service.ts src/app/app.component.ts src/app/components/events-toolbar src/app/components/map-marker src/app/models/realm-location.ts src/app/pages/compendium/monster-modal.component.ts
    ```
 
 4. In `.storybook/CHANGELOG.md`, keep your line about Item Row and add main's line that starts with "**Renamed** two outputs". `git diff .storybook/CHANGELOG.md` should then show only your own line.

@@ -314,7 +314,7 @@ export class HomePage implements OnInit, OnDestroy {
         changeEquipment: async () => {
           await this.modalService.dismiss();
           await this.openCharacterModal(() => {
-            this.openLocationModal(location)
+            void this.openLocationModal(location)
           })
         },
         openInventory: async () => {

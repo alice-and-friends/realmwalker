@@ -23,8 +23,13 @@ export class BaseModalComponent extends AbstractLocationModalComponent implement
 
   async loadData() {
     this.loading = true;
-    await Promise.all([this.loadBase(), this.loadInventory()]);
-    this.loading = false;
+    try {
+      await Promise.all([this.loadBase(), this.loadInventory()]);
+    } catch (error) {
+      console.error(error); // The interceptor tells the player about lost connections and server errors
+    } finally {
+      this.loading = !this.locationObject || !this.inventory; // After a failed reload it shows what it has
+    }
   }
 
   async loadBase(): Promise<void> {
@@ -34,6 +39,7 @@ export class BaseModalComponent extends AbstractLocationModalComponent implement
         next : (data: Base) => {
           this.locationObject = data;
           if (this.createLocation) {
+            this.createLocation = false; // Built. From here on it only has to be loaded
             this.userService.refresh()
             this.refreshMap();
           }
@@ -59,8 +65,8 @@ export class BaseModalComponent extends AbstractLocationModalComponent implement
   moveItemToStorage(item: InventoryItem) {
     this.api.updateItem(item.id, { inventory_id: this.locationObject!.inventory.id }).subscribe({
       next: () => {
-        this.loadData();
-        this.notifications.presentToast(`Moved 1x ${item.name} to storage.`)
+        void this.loadData();
+        void this.notifications.presentToast(`Moved 1x ${item.name} to storage.`)
       }
     }).add(() => {
       // TODO: Prevent actions while transaction in progress?
@@ -70,8 +76,8 @@ export class BaseModalComponent extends AbstractLocationModalComponent implement
   async pickUpItemFromStorage(item: InventoryItem) {
     this.api.updateItem(item.id, { inventory_id: this.inventory!.id }).subscribe({
       next: () => {
-        this.loadData();
-        this.notifications.presentToast(`Picked up 1x ${item.name} from storage.`)
+        void this.loadData();
+        void this.notifications.presentToast(`Picked up 1x ${item.name} from storage.`)
       }
     }).add(() => {
       // TODO: Prevent actions while transaction in progress?

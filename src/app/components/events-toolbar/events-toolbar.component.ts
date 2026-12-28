@@ -29,6 +29,6 @@ export class EventsToolbarComponent {
   }
 
   showEventDetails(event: RealmEvent) {
-    this.openEventModal(event)
+    void this.openEventModal(event)
   }
 }

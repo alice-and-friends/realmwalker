@@ -58,7 +58,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Use Capacitor's App plugin to subscribe to the `appUrlOpen` event
     // ...This should trigger whenever we return from one of Auth0's hosted screens
-    App.addListener('appUrlOpen', ({ url }) => {
+    void App.addListener('appUrlOpen', ({ url }) => {
       console.log('EVENT appUrlOpen');
       // Must run inside an NgZone for Angular to pick up the changes
       // https://capacitorjs.com/docs/guides/angular
@@ -75,11 +75,11 @@ export class AppComponent implements OnInit, OnDestroy {
               .pipe(mergeMap(() => Browser.close()))
               .subscribe({
                 next: (a: any) => {
-                  this.userService.autoLogin();
+                  void this.userService.autoLogin();
                 }
               });
           } else {
-            Browser.close();
+            void Browser.close();
           }
         }
         else {

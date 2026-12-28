@@ -199,7 +199,7 @@ export class CharacterModalComponent  implements OnInit {
   }
 
   cancel() {
-    this.modalService.dismiss().then((r: any) => {
+    void this.modalService.dismiss().then((r: any) => {
       if (this.dismissCallback) this.dismissCallback()
     });
   }
