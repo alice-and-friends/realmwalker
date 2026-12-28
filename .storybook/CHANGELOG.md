@@ -8,7 +8,7 @@ What changes in the components, their stories and the design rules. The newest f
 - **Added** one space between full buttons below one another: 8px, set by Button itself. It was anything from 4 to 14px, depending on the screen.
 - **Added** a light gray secondary button for phones in light mode, where it looked like the main one. Screens that are always dark keep the white and dark gray buttons.
 - **Changed** Button: a full button has no margin of its own, so it is as wide as what is above it.
-- **Changed** the Button stories: they show only the shared button, on the game's real screens. The old looks and the comparisons with them are gone.
+- **Changed** the Button stories: they show the shared button on the game's real screens. The comparisons with the old buttons are gone. Two of those screens still have the old text "Close", as in the game.
 - **Changed** No Answer: Try again and Log out are the shared Button.
 - **Added** a tentative rule for red buttons, and that Storybook documents components, not every use of them.
 - **Fixed** Button: only the button itself takes presses, not the space a screen gives it. Its spinner replaces its icon, and `seeThrough` leaves an icon button without a background.
