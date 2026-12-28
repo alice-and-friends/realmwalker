@@ -1,7 +1,7 @@
 import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {Platform} from "@ionic/angular/lazy";
 import {Subject, Subscription} from "rxjs";
-import {buttonColors, DARK_MODE, lightMode} from "../../../../theme/light-mode.testing";
+import {buttonColors, DARK_MODE, inLightMode} from "../../../../theme/light-mode.testing";
 import {ActiveBattle} from "../../../models/user";
 import {AbandonedBattle, ApiService} from "../../../services/api.service";
 import {EndingModule} from "../ending.module";
@@ -62,9 +62,7 @@ describe('AbandonBattleComponent', () => {
 
   it('has the buttons of dark mode in light mode too, as its page is always dark', () => {
     show();
-    const end = lightMode();
-    expect(buttonColors(fixture.nativeElement.querySelector('app-button'))).toEqual(DARK_MODE);
-    end();
+    inLightMode(() => expect(buttonColors(fixture.nativeElement.querySelector('app-button'))).toEqual(DARK_MODE));
   });
 
   it('believes only the server, and can try again', fakeAsync(() => {

@@ -1,8 +1,12 @@
-// Light mode's button colors on the page for one test, whatever mode the computer is in
-export function lightMode() {
+// Runs a check with light mode's button colors on the page, whatever mode the computer is in
+export function inLightMode(check: () => void) {
   const colors = {'--ion-color-dark': '#222428', '--ion-color-dark-contrast': '#ffffff', '--button-secondary': '#e4e5e9'};
   Object.entries(colors).forEach(([name, color]) => document.body.style.setProperty(name, color));
-  return () => Object.keys(colors).forEach(name => document.body.style.removeProperty(name));
+  try {
+    check();
+  } finally {
+    Object.keys(colors).forEach(name => document.body.style.removeProperty(name));
+  }
 }
 
 export function buttonColors(element: Element) {

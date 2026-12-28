@@ -4,7 +4,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {Platform} from "@ionic/angular/lazy";
 import {of, Subject, Subscription, throwError} from "rxjs";
 import {Battle, BattleTurnResult} from "../../models/battle";
-import {buttonColors, DARK_MODE, lightMode} from "../../../theme/light-mode.testing";
+import {buttonColors, DARK_MODE, inLightMode} from "../../../theme/light-mode.testing";
 import {ApiService} from "../../services/api.service";
 import {ButtonModule} from "../../components/button/button.module";
 import {EndingModule} from "../../components/ending/ending.module";
@@ -224,9 +224,7 @@ describe('BattlePage', () => {
     fixture.detectChanges();
     expect(text('[role=status]')).toBe('No answer from the server Your fight is safe. Check your connection and try again.'.replace('server ', 'server'));
     expect(button('Try again').tagName).toBe('APP-BUTTON');
-    const end = lightMode();
-    expect(buttonColors(button('Try again'))).toEqual(DARK_MODE); // The page is always dark
-    end();
+    inLightMode(() => expect(buttonColors(button('Try again'))).toEqual(DARK_MODE)); // The page is always dark
     click('Try again');
     const calls = api.submitBattleAction.calls.allArgs();
     expect(calls.length).toBe(2);
