@@ -46,6 +46,8 @@ describe('ButtonComponent', () => {
     TestBed.configureTestingModule({imports: [CommonModule, ButtonModule], declarations: [HostComponent]});
     fixture = TestBed.createComponent(HostComponent);
     fixture.nativeElement.setAttribute('mode', mode); // Ionic draws what is inside in this mode
+    // Its own colors, not those of the mode the computer is in
+    ['', '-border', '-text'].forEach(part => fixture.nativeElement.style.setProperty('--button-secondary' + part, 'initial'));
     document.body.appendChild(fixture.nativeElement); // elementFromPoint and sizes need it on the page
     await change(values);
     return fixture.nativeElement.querySelector('ion-button') as HTMLIonButtonElement;
@@ -106,6 +108,18 @@ describe('ButtonComponent', () => {
       expect(style.color).toBe('rgb(255, 255, 255)');
       expect(style.borderRadius).toBe('6px');
     });
+  });
+
+  it('is light gray as secondary where the theme says so', async () => {
+    const button = await show({kind: 'secondary'});
+    [['--button-secondary', 'rgb(228, 229, 233)'], ['--button-secondary-border', 'rgb(181, 182, 186)'], ['--button-secondary-text', 'rgb(0, 0, 0)']]
+      .forEach(([name, color]) => fixture.nativeElement.style.setProperty(name, color));
+    await new Promise(resolve => setTimeout(resolve, 300)); // Ionic fades between colors
+    const style = getComputedStyle(native(button));
+    expect([style.backgroundColor, style.borderColor, style.color]).toEqual(['rgb(228, 229, 233)', 'rgb(181, 182, 186)', 'rgb(0, 0, 0)']);
+    await change({seeThrough: true});
+    await new Promise(resolve => setTimeout(resolve, 300));
+    expect(getComputedStyle(native(button)).backgroundColor).toBe('color(srgb 0.894118 0.898039 0.913725 / 0.8)');
   });
 
   const colors: [ButtonKind, string][] = [['primary', 'dark'], ['realmwalker-brand', 'danger'], ['destructive', 'danger'], ['success', 'success']];

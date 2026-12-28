@@ -1,9 +1,19 @@
 import {TestBed} from '@angular/core/testing';
+import {buttonColors, DARK_MODE, lightMode} from '../../../theme/light-mode.testing';
 import {UserService} from '../../services/user.service';
 import {ButtonModule} from '../button/button.module';
 import {NoAnswerComponent} from './no-answer.component';
 
 describe('NoAnswerComponent', () => {
+  it('has the buttons of dark mode in light mode too, as its page is always dark', () => {
+    TestBed.configureTestingModule({
+      imports: [ButtonModule], declarations: [NoAnswerComponent], providers: [{provide: UserService, useValue: {}}],
+    });
+    const end = lightMode();
+    expect(buttonColors(TestBed.createComponent(NoAnswerComponent).nativeElement)).toEqual(DARK_MODE);
+    end();
+  });
+
   it('offers to try again first, shows that it does, and leaves a way out', () => {
     const userService = {loggingIn: false, retryLogin: jasmine.createSpy('retryLogin'), logoutAndRedirect: jasmine.createSpy('logoutAndRedirect')};
     TestBed.configureTestingModule({

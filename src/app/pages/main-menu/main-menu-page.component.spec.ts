@@ -4,6 +4,7 @@ import {Router} from '@angular/router';
 import {AuthService} from '@auth0/auth0-angular';
 import {of} from 'rxjs';
 import {ButtonModule} from '../../components/button/button.module';
+import {buttonColors, DARK_MODE, lightMode} from '../../../theme/light-mode.testing';
 import {ObfuscateEmailPipe} from '../../obfuscate-email.pipe';
 import {AnalyticsService} from '../../services/analytics.service';
 import {LocationService} from '../../services/location.service';
@@ -58,6 +59,15 @@ describe('MainMenuPage', () => {
     expect(looks(open())).toEqual([['Play now', 'solid', 'danger'], ['Log out', 'outline', undefined]]);
     TestBed.resetTestingModule();
     expect(looks(open({authenticated: false, connected: false}))).toEqual([['Log in', 'solid', 'dark']]);
+  });
+
+  it('has the buttons of dark mode in light mode too, as the picture stays the same', () => {
+    const end = lightMode();
+    const page = open();
+    document.body.append(page);
+    expect(buttonColors(page.querySelector('app-button')!)).toEqual(DARK_MODE);
+    page.remove();
+    end();
   });
 
   it('does not let the player in without location tracking or the game server', () => {

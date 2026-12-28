@@ -1,3 +1,5 @@
+@use "../../../theme/dark-buttons" as *;
+
 $page: #121212;
 $width: 480px; // On anything wider than a phone
 
@@ -9,6 +11,8 @@ $width: 480px; // On anything wider than a phone
   overflow: hidden;
   background: $page; // Dark in light mode too
   color: #fff;
+
+  @include dark-buttons;
 }
 
 // The horizon stays about where it is in the battle, which has its move area below the scene

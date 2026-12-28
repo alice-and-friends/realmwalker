@@ -37,9 +37,10 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. The game's 
 - Compact and icon buttons have a margin of 4px above and below, and 2px beside them. A screen that sets its own spaces takes it away with \`--margin: 0\`.
 - On a picture, add \`seeThrough\`: the background lets 20% through, the text stays sharp.
 - While something is on its way: \`[busy]="equipping" busyLabel="Equipping"\`. The button looks disabled then, with a spinner, and can't be pressed.
+- In light mode the main button is dark and the secondary one light gray. A screen that is dark in light mode too includes \`dark-buttons\` (\`src/theme/dark-buttons.scss\`). The stories show dark mode.
 - Don't set colors, heights or corners in a screen.
 
-**Build from this table.** A few buttons in the game are something else on purpose: the menu bar on the map, the moves and the top row in a battle, and the text "Close" in some headers.
+**Build from this table.** A few buttons in the game are something else on purpose: the menu bar and the round buttons on the map, the moves, the top row and "Tap to skip ahead" in a battle, and the text "Close" in some headers.
     `}},
   },
 };

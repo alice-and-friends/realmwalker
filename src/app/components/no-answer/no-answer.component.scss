@@ -1,3 +1,5 @@
+@use "../../../theme/dark-buttons" as *;
+
 $page: #121212;
 
 // The same look as in battle.page.scss. Dark in light mode too.
@@ -15,6 +17,8 @@ $page: #121212;
   overflow-y: auto;
   background: $page;
   color: #fff;
+
+  @include dark-buttons;
 }
 
 .story {

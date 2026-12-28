@@ -1,3 +1,5 @@
+@use "dark-buttons" as *;
+
 // Ionic Variables and Theming. For more info, please see:
 // http://ionicframework.com/docs/theming/
 
@@ -75,6 +77,11 @@
   --ion-color-light-contrast-rgb: 0, 0, 0;
   --ion-color-light-shade: #d7d8da;
   --ion-color-light-tint: #f5f6f9;
+
+  /** the secondary button. Its main button is dark in light mode, so this one has to be light **/
+  --button-secondary: #e4e5e9;
+  --button-secondary-border: #b5b6ba;
+  --button-secondary-text: #000;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -146,6 +153,8 @@
     --ion-color-light-contrast-rgb: 255,255,255;
     --ion-color-light-shade: #1e2023;
     --ion-color-light-tint: #383a3e;
+
+    @include dark-secondary-button;
   }
 
   /*

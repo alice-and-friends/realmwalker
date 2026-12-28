@@ -1,3 +1,5 @@
+@use "../../../theme/dark-buttons" as *;
+
 $page: #121212;
 
 // Dark in light mode too. Scrolls only in windows too short for the scene.
@@ -9,6 +11,8 @@ $page: #121212;
   overflow: hidden auto;
   background: $page;
   color: #fff;
+
+  @include dark-buttons;
 }
 
 button {

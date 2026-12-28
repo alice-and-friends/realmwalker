@@ -36,15 +36,15 @@ ion-button {
 }
 
 :host(.secondary) ion-button {
-  --background: #262626;
+  --background: var(--button-secondary, #262626); // The theme has another one for light mode
   --background-activated: #000;
   --background-activated-opacity: 0.3;
-  --background-focused: #fff;
-  --background-hover: #fff;
-  --border-color: #595959;
+  --background-focused: var(--button-secondary-text, #fff);
+  --background-hover: var(--button-secondary-text, #fff);
+  --border-color: var(--button-secondary-border, #595959);
   --border-width: 1px;
-  --color: #fff;
-  --ripple-color: #fff;
+  --color: var(--button-secondary-text, #fff);
+  --ripple-color: var(--button-secondary-text, #fff);
 
   // Ionic's line is 2px. The thinner one must not make the button smaller
   --padding-top: 9px;
@@ -62,7 +62,7 @@ ion-button {
 
 // Only the background, so that the text stays sharp
 :host(.see-through:not(.icon)) ion-button::part(native) {
-  background: color-mix(in srgb, var(--ion-color-base, #262626) 80%, transparent);
+  background: color-mix(in srgb, var(--ion-color-base, var(--button-secondary, #262626)) 80%, transparent);
 }
 
 // Takes taps in at least 48px, also where the button looks smaller
