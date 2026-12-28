@@ -43,7 +43,7 @@ export const SCREENS: Screen[] = [
     leadsTo: [{to: 'battle-log', by: 'Log'}, {to: 'battle-ending', by: 'Win, die or flee'}, {to: 'abandon-battle', by: 'Abandon battle, if the server doesn\'t answer'}],
     out: 'Flee, or play to the end. Back does nothing until then.'},
   {id: 'credits', name: 'Credits', kind: 'page', address: '/credits', leadsTo: [toMap('X')], out: 'X or Back. Both go to the map, not to Settings.'},
-  {id: 'compendium', name: 'Compendium', kind: 'page', address: '/compendium/items, monsters, loot, equipment, weapons, portrait', leadsTo: [{to: 'compendium-monster', by: 'tap a monster'}],
+  {id: 'compendium', name: 'Compendium', kind: 'page', address: '/compendium/items, monsters, loot, equipment, weapons, portrait', leadsTo: [{to: 'compendium-monster', by: 'tap a monster, on the page monsters'}],
     out: 'No way out, and no links between the six pages. The picture shows monsters.', byItself: 'Alice\'s own tool. Only by typing the address.'},
   {id: 'callback', name: 'Callback', kind: 'page', address: '/callback', leadsTo: [], noPicture: true,
     out: 'No way out. It only says "Callback".', byItself: 'Only by typing the address. Logging in was meant to come here, but doesn\'t: it goes to the login screen.'},
@@ -79,7 +79,7 @@ export const SCREENS: Screen[] = [
   {id: 'split-stack', name: 'Split a stack', kind: 'question', leadsTo: [], out: 'Split, Cancel, tap beside it, or Back on Android. All go to Character, not to the item.'},
   {id: 'are-you-sure', name: 'Are you sure?', kind: 'question', leadsTo: []},
 
-  {id: 'battle-ending', name: 'How the battle ended', kind: 'takeover', leadsTo: [toMap('Journey onwards')], out: 'Journey onwards, or Back.'},
+  {id: 'battle-ending', name: 'How the battle ended', kind: 'takeover', leadsTo: [toMap('Journey onwards'), {to: 'death', by: 'by itself, if you died'}], out: 'Journey onwards, or Back. If you died there is no button: Death comes over it.'},
   {id: 'abandon-battle', name: 'Abandon battle?', kind: 'takeover',
     leadsTo: [{to: 'battle', by: 'Keep fighting, if you came from there'}, {to: 'ongoing-battle', by: 'Keep fighting, if you came from there'}, toMap('Abandon battle')],
     out: 'Its buttons. Back is the same as Keep fighting.'},
@@ -87,5 +87,5 @@ export const SCREENS: Screen[] = [
     byItself: 'When the game starts, or you log in, during a battle.'},
   {id: 'no-answer', name: 'No answer', kind: 'takeover', leadsTo: [{to: 'login', by: 'Log out'}],
     out: 'Try again goes on to the page you wanted. Or Log out.', byItself: 'When the server doesn\'t answer while the game starts.'},
-  {id: 'death', name: 'Death', kind: 'takeover', leadsTo: [toMap('Respawn')], byItself: 'On any page, as soon as you are dead. It closes everything else.'},
+  {id: 'death', name: 'Death', kind: 'takeover', leadsTo: [toMap('Respawn')], byItself: 'On any page, when you are dead. In a battle it waits until the story has been told. It closes everything else.'},
 ];
