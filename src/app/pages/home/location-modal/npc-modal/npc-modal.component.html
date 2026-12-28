@@ -66,7 +66,7 @@
               size="compact"
               (click)="buyOne(offer)"
               [disabled]="trading || inventory!.gold < offer.sellOffer"
-              [app-sound]="SoundAsset.Trade"
+              [appSound]="SoundAsset.Trade"
             >Buy</app-button>
           </ion-col>
         </ion-row>
@@ -99,7 +99,7 @@
               size="compact"
               (click)="sell(row)"
               [disabled]="trading"
-              [app-sound]="SoundAsset.Trade"
+              [appSound]="SoundAsset.Trade"
             >
               <ng-container *ngIf="row.stack && row.held > 1; else simple">Sell {{row.amount}} for {{row.amount * row.offer.buyOffer! | number}} gold</ng-container>
               <ng-template #simple>{{row.stack ? 'Sell' : 'Sell (1)'}}</ng-template>

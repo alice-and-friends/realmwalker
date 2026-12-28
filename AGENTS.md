@@ -11,6 +11,7 @@ More detail:
 
 - How Alice likes to work is in `~/code/realmwalker/AGENTS.md`, under Working with Alice. Read it before you change anything.
 - The rules for branches, tests, review, merging, dev servers and clean-up are in `~/code/realmwalker/api/AGENTS.md`, under Rules for all repos.
+- **The linter must pass before anything is merged into `main` (Alice, 2026-12-28).** Passing means no errors from `npm run lint`. Run it before you send the work to review. If the review leads to no changes, merge without linting again. If it leads to changes, lint once more before merging. This rule is for this repo only. `merge-feature` doesn't run the linter, so do it yourself.
 - Don't commit `.DS_Store`, `.idea/`, `*.pem` (local mkcert certificates sit in the repo root) or `www/`. `.gitignore` already covers them.
 
 ## Stack
@@ -35,7 +36,7 @@ More detail:
 | Tests | `ng test` |
 | Tests, once and without a window | `ng test --watch=false --browsers=ChromeHeadless` |
 | Merge a finished branch | `~/code/realmwalker/.agent-tools/merge-feature <branch>`, for both repos. See Merging in `realmwalker-api`'s `AGENTS.md` |
-| Lint | `ng lint` |
+| Lint, must pass before a merge (see Working agreement) | `npm run lint`, with Node 22 |
 
 The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
 
@@ -109,8 +110,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 - **Angular/Ionic upgrade follow-ups** (upgrade to Angular 21, 2026-12-13):
   - Ionic 9 officially supports Capacitor 7+ and iOS 16+. The app is still on Capacitor 6 with an iOS 15 deployment target. Codex found no concrete break, but it is outside Ionic's support matrix. Dropping iOS 15 is Alice's call.
   - `IonicModule` is deprecated in Ionic 9 (console warning). Move to `provideIonicAngular()`.
-  - Optional modernisation, deliberately skipped to keep the upgrade small: `@if`/`@for` control flow (`ng generate @angular/core:control-flow`), standalone components, `inject()`, the esbuild `application` builder. The matching angular-eslint rules are turned off in `.eslintrc.json`.
-  - One pre-existing lint error remains (`sound.directive` selector casing).
+  - Optional modernisation, deliberately skipped to keep the upgrade small: `@if`/`@for` control flow (`ng generate @angular/core:control-flow`), standalone components, `inject()`, the esbuild `application` builder. The matching angular-eslint rules are turned off in `eslint.config.mjs`.
   - Mapbox GL JS v3 needs WebGL2. iOS 15+ Safari and Chromium 89+ WebViews have it.
 
 - **Overhaul the auth flow** (Alice, 2026-12-13). Things noticed so far, all unchanged:

@@ -28,7 +28,7 @@ describe('ItemSheetComponent', () => {
       expect(text).toContain(part);
     }
     let toggled: InventoryItem | undefined;
-    fixture.componentInstance.toggle.subscribe((chosen: InventoryItem) => toggled = chosen);
+    fixture.componentInstance.toggleEquipped.subscribe((chosen: InventoryItem) => toggled = chosen);
     fixture.nativeElement.querySelector('ion-button').click();
     expect(toggled).toBe(blade);
   });

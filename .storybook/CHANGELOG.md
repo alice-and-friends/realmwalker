@@ -4,6 +4,7 @@ What changes in the components, their stories and the design rules. The newest f
 
 ## 2026-12-28
 
+- **Renamed** two outputs that had the names of DOM events, which the linter doesn't allow: Item Sheet's `toggle` is now `toggleEquipped`, and Split Stack's `cancel` is `cancelSplit`. They look and work the same.
 - **Added** a Modals folder with an overview: Sheet and Full-screen Modal, which share the bar with the title and the X, Close Button with its label for screen readers built in, and Modal Header, which was in the game already.
 - **Added** what a modal, sheet, full-screen modal and drawer are to the design rules, and that they close with an X and not the word "Close". The screen map uses the same words.
 - **Changed** the game: monster, battle site, battle log and the compendium's monster use Sheet and Full-screen Modal, and close with the X. The stories and the screen map show that.

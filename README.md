@@ -25,7 +25,7 @@ chrome://inspect/#devices
 
 ## Lint
 
-Run `nvm use 22`, then `npm run lint` to check the code with ESLint (not TSLint, its discontinued predecessor). The rules are in `.eslintrc.json`.
+Run `nvm use 22`, then `npm run lint` to check the code with ESLint (not TSLint, its discontinued predecessor). The rules are in `eslint.config.mjs`.
 
 ## Build
 

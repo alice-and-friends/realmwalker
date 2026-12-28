@@ -12,7 +12,7 @@ import {InventoryItem} from "../../models/inventory-item";
 export class SplitStackComponent implements OnInit {
   @Input({required: true}) item!: InventoryItem;
   @Output() split = new EventEmitter<number>(); // How many the new stack gets
-  @Output() cancel = new EventEmitter<void>();
+  @Output() cancelSplit = new EventEmitter<void>();
 
   amount = 1;
 

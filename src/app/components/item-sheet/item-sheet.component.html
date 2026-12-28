@@ -33,7 +33,7 @@
   <p *ngIf="item.value">Value: {{item.value | number}} gold</p>
 
   <app-button *ngIf="item.equipable" [kind]="item.equipped ? 'secondary' : 'primary'" [disabled]="busy" [busy]="busy && pressed === item"
-              [busyLabel]="item.equipped ? 'Unequipping' : 'Equipping'" (click)="pressed = item; toggle.emit(item)">
+              [busyLabel]="item.equipped ? 'Unequipping' : 'Equipping'" (click)="pressed = item; toggleEquipped.emit(item)">
     {{item.equipped ? 'Unequip' : 'Equip'}}
   </app-button>
 

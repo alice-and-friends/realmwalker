@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {AuthService} from "@auth0/auth0-angular";
 import {UserService} from "../../services/user.service";
 import {LocationService} from "../../services/location.service";
@@ -13,7 +13,7 @@ import {Router} from "@angular/router";
     styleUrls: ['./main-menu-page.component.scss'],
     standalone: false
 })
-export class MainMenuPage {
+export class MainMenuPage implements OnInit {
   constructor(private analytics: AnalyticsService, public auth: AuthService, public userService: UserService, public location: LocationService, private router: Router) { }
 
   ngOnInit() {

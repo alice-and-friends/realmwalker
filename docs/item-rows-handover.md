@@ -8,6 +8,9 @@ Written by Claude on 2026-12-28, because Alice couldn't pass this on. Read it be
 - **ModalService:** `openSheet()` and `openFullScreen()` open a modal. A modal comes off the service's list however it closes.
 - **Storybook:** Sheet, Full-screen Modal, Close Button and Modal Header are in Components/Modals, with an overview. Button moved from Design System to Components, so its address is `components-button--docs`.
 - **Design rules and screen map:** the terms for modals, and that they close with an X.
+- **Linter:** ESLint 10 with typescript-eslint 8, which supports the repo's TypeScript. The same rules as before are now in `eslint.config.mjs` instead of `.eslintrc.json`. **New rule from Alice: `npm run lint` must pass before anything is merged into `main`.** See Working agreement in `AGENTS.md` for when to run it.
+- **Renamed for the linter:** Item Sheet's output `toggle` is `toggleEquipped`, Split Stack's `cancel` is `cancelSplit`, and the attribute `[app-sound]` is `[appSound]`. An old name in a template no longer works: `[app-sound]` on an Ionic button gives an error or the wrong sound.
+- **Component styles:** the size limits in `angular.json` are Angular's defaults.
 - **Death screen:** a TODO in `DeathService` and a note under Future work in `AGENTS.md`. Nothing was built.
 
 ## Bring this folder up to date
@@ -31,18 +34,34 @@ git log --oneline main..storybook-item-rows
 2. Look at the files that are older here than on main:
 
    ```bash
-   git diff -- AGENTS.md src/app/services/death.service.ts docs/item-rows-handover.md
+   git diff --stat -- . ':!.storybook/CHANGELOG.md'
    ```
 
-   It should only show the death screen notes and this page as missing. **If it shows edits of your own, stop and keep them.**
+   It should only list the files in step 3. **If it lists others, or `git diff` shows edits of your own in these, stop and keep them.**
 
 3. Bring those in:
 
    ```bash
-   git restore -- AGENTS.md src/app/services/death.service.ts docs/item-rows-handover.md
+   git restore -- AGENTS.md README.md angular.json docs/item-rows-handover.md eslint.config.mjs package.json package-lock.json src/zone-flags.ts src/app/components/item-sheet src/app/components/split-stack src/app/directives src/app/pages/battle/battle.page.html src/app/pages/home/character-modal/character-modal.component.html src/app/pages/home/home.page.html src/app/pages/home/location-modal/npc-modal/npc-modal.component.html src/app/pages/main-menu/main-menu-page.component.ts src/app/pages/settings/settings.page.html src/app/services/death.service.ts
    ```
 
-4. Check with `git status`. Only `src/app/components/item-row/` and your line in `.storybook/CHANGELOG.md` should be left. If there is more, either you changed it or main has moved again since this was written. Look at the diff before you restore anything.
+4. In `.storybook/CHANGELOG.md`, keep your line about Item Row and add main's line that starts with "**Renamed** two outputs". `git diff .storybook/CHANGELOG.md` should then show only your own line.
+
+5. Delete the old linter config, which main no longer has. It shows up as a new file, and nothing reads it:
+
+   ```bash
+   rm .eslintrc.json
+   ```
+
+6. Check with `git status`. Only `src/app/components/item-row/` and your line in `.storybook/CHANGELOG.md` should be left. If there is more, either you changed it or main has moved again since this was written. Look at the diff before you restore anything.
+
+7. Install the new packages, with Node 22. Then restart the servers on 8100 and 6006 if they run from this folder:
+
+   ```bash
+   nvm use 22 && npm install
+   ```
+
+8. Run `npm run lint`. Your item row files passed when Claude tried these steps in a copy of the folder on 2026-12-28.
 
 **If it prints commits,** don't run the commands above. Merge main into the branch instead. Git refuses while the copies of the merged files are in the way: for each file it names, compare it with main (`git diff main -- <file>`) and only remove or restore it if it has nothing of yours in it. Expect a conflict in `.storybook/CHANGELOG.md`, and keep the lines of both sides.
 

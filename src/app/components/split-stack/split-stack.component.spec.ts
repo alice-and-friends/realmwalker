@@ -40,7 +40,7 @@ describe('SplitStackComponent', () => {
     const {fixture, press} = show(5);
     let amount: number | undefined, cancelled = false;
     fixture.componentInstance.split.subscribe((value: number) => amount = value);
-    fixture.componentInstance.cancel.subscribe(() => cancelled = true);
+    fixture.componentInstance.cancelSplit.subscribe(() => cancelled = true);
     press('One more');
     press('confirm');
     press('dismiss');

@@ -6,9 +6,9 @@ import {SoundDirective} from './sound.directive';
 @Component({
   template: `
     <ion-button id="default"></ion-button>
-    <ion-button id="trade" [app-sound]="trade"></ion-button>
+    <ion-button id="trade" [appSound]="trade"></ion-button>
     <app-button id="shared"></app-button>
-    <ion-button id="silent" [app-sound]="false"></ion-button>
+    <ion-button id="silent" [appSound]="false"></ion-button>
   `,
   standalone: false,
 })
