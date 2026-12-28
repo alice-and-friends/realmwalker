@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, sibling folder); read its `AGENTS.md` and `docs/` too.
+Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, `~/code/realmwalker/api`); read its `AGENTS.md` and `docs/` too. The repos sit together in `~/code/realmwalker/`: `client/` (`realmwalker`), `api/` (`realmwalker-api`), `assets/` (`realmwalker-assets`) and `tools/` (local scripts for all of them, not in git).
 
 More detail:
 - [docs/architecture.md](docs/architecture.md): app structure, boot, auth, how the client talks to the API, map and geolocation.
@@ -34,7 +34,7 @@ More detail:
 | Build | `ng build` (production config swaps in `environment.prod.ts`) |
 | Tests | `ng test` |
 | Tests, once and without a window | `ng test --watch=false --browsers=ChromeHeadless` |
-| Merge a finished branch | `bin/merge-feature <branch>` in `realmwalker-api`, for both repos. See Merging in its `AGENTS.md` |
+| Merge a finished branch | `~/code/realmwalker/tools/merge-feature <branch>`, for both repos. See Merging in `realmwalker-api`'s `AGENTS.md` |
 | Lint | `ng lint` |
 
 The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
@@ -45,7 +45,7 @@ The API must be running at `https://localhost:3001/api` (see `src/environments/e
   1. Unit tests and the Codex code review pass.
   2. Try the change yourself in Chrome with a phone viewport on wonderland (client at https://localhost:8100, API at https://localhost:3001), or in an emulator. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
   3. Hand it back to Alice.
-- Unit tests stub `ApiService`, `UserService` and `AuthService`, and never call a real API. One spec that doesn't compile stops the whole `ng test` run. `bin/merge-feature` in `realmwalker-api` runs all of them before a merge.
+- Unit tests stub `ApiService`, `UserService` and `AuthService`, and never call a real API. One spec that doesn't compile stops the whole `ng test` run. `~/code/realmwalker/tools/merge-feature` runs all of them before a merge.
 - Use API calls and automated tests for logic as well. Where a change has nothing to see in the app yet, say so and say how it was tested instead.
 
 ## Local development
@@ -59,7 +59,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 | API, HTTPS | https://localhost:3001 (Puma `ssl_bind` in `realmwalker-api/config/puma.rb`). The client uses this one |
 
 - **HTTPS certificates are local mkcert files, one pair per repo, gitignored (`**/*.pem`).**
-  - Client: `angular.json` (`serve.options`) expects `./localhost+3.pem` and `./localhost+3-key.pem` in this repo's root. To regenerate, run this in `~/code/realmwalker`: `mkcert localhost 127.0.0.1 ::1 <lan-ip>`. Four names make mkcert write exactly the `+3` file names.
+  - Client: `angular.json` (`serve.options`) expects `./localhost+3.pem` and `./localhost+3-key.pem` in this repo's root. To regenerate, run this in `~/code/realmwalker/client`: `mkcert localhost 127.0.0.1 ::1 <lan-ip>`. Four names make mkcert write exactly the `+3` file names.
   - API: `config/puma.rb` expects `localhost+4.pem` and `localhost+4-key.pem` in the API repo root. Regenerate there with five names, for example `mkcert localhost 127.0.0.1 ::1 <your-LAN-IP> <another-LAN-IP>`.
   - mkcert names files `<first-name>+<number of extra names>`. Changing the number of names changes the file names, and then the config no longer finds them. Run the command in the right repo: running it in the wrong one can overwrite or orphan that repo's certs.
   - mkcert certificates expire after about 2 years and 3 months. The API cert expired on 2026-06-26, and Chrome then showed "Privacy error" on :3001. The client looked fine but never got a response. The current API cert is valid until 2029-03-13. To check: `openssl x509 -in localhost+4.pem -noout -dates`.
@@ -121,7 +121,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - "Connected to game server" on the main menu means "`/users/me` succeeded", not that the server is reachable.
   - `features/callback/` is an empty component, and web login redirects to the site origin, not to it.
   - Old attempts live on the branches `login2`, `login4` and `main_login`.
-  - Server-side notes are in `realmwalker-api/AGENTS.md` under Future work.
+  - Server-side notes are in `~/code/realmwalker/api/AGENTS.md` under Future work.
 - **Finish the Mapbox overhaul** (Alice, 2026-12-13). Most of it is built: see the table in [docs/mapbox.md](docs/mapbox.md). Left:
   - The refresh policy. Production reloads the map every 6 seconds, and nothing refreshes when the player moves.
   - The zoom levels: `minZoom` 10 and start zoom 15.5 in development show much less than the 10 km the server sends.

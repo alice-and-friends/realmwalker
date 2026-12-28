@@ -91,7 +91,7 @@ Each step is its own small branch, needs Alice's OK, and is tested in Chrome wit
 ## Working around the WIP
 
 Steps 2 and 3 change `map.service.ts`, which has Alice's uncommitted edit. A new branch in the same folder would carry her uncommitted files along. Options:
-- **(Recommended) a separate git worktree**, such as `~/code/realmwalker-mapbox`, on its own branch from `main`. Her working tree stays untouched. The worktree needs its own `npm install`.
+- **(Recommended) a separate git worktree**, such as `~/code/realmwalker/client/.claude/worktrees/mapbox`, on its own branch from `main`. Her working tree stays untouched. The worktree needs its own `npm install`.
 - Alice commits or stashes her WIP first.
 
 ## Open questions for Alice
