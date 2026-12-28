@@ -139,4 +139,14 @@ describe('HomePage', () => {
     await open('Npc');
     expect(modalService.openFullScreen).toHaveBeenCalledOnceWith(jasmine.objectContaining({component: NpcModalComponent}));
   });
+
+  it('closes the monster before Character opens, also when the player is quicker than the sheet', async () => {
+    const calls: string[] = [];
+    modalService.openSheet.and.returnValue(new Promise(() => {})); // Still sliding up
+    modalService.dismiss = async () => calls.push('closed');
+    modalService.openFullScreen.and.callFake(async () => calls.push('Character'));
+    void page.openLocationModal({id: '1', type: 'Dungeon', status: 'active'} as any);
+    await modalService.openSheet.calls.mostRecent().args[0].componentProps.changeEquipment();
+    expect(calls).toEqual(['closed', 'Character']);
+  });
 });

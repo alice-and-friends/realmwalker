@@ -11,7 +11,7 @@ export class ModalService {
 
   constructor(private modalCtrl: ModalController) { }
 
-  // For a component with <app-sheet> in it
+  // Slides up over part of the screen. For a component with <app-sheet> in it, or a header of its own
   async openSheet(options: ModalOptions): Promise<HTMLIonModalElement> {
     return this.open({...SHEET_OPTIONS, ...options});
   }

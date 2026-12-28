@@ -17,8 +17,8 @@ Both have a bar with a title and `<app-close-button>`, the X with its screen rea
 
 Open and close modals through `ModalService` (`src/app/services/modal.service.ts`). It keeps a list of the modals that were opened, so that any screen can close them:
 
-- `openSheet(options)` opens a component that has `<app-sheet>` in it. `<app-sheet>` doesn't make itself a sheet. Ionic does, from the breakpoints that this function adds. Without them it would open full screen, and no error would say so.
-- `openFullScreen(options)` opens a component that has `<app-full-screen-modal>` in it.
+- `openSheet(options)` opens a component as a sheet. It should have `<app-sheet>` in it, but the ley line still has a header of its own. `<app-sheet>` doesn't make itself a sheet. Ionic does, from the breakpoints that this function adds. Without them it would open full screen, and no error would say so.
+- `openFullScreen(options)` opens a component as a full-screen modal. The battle log and the compendium's monster have `<app-full-screen-modal>` in it, the others still a header of their own.
 - `new(options)` is for anything else, such as the settings drawer. Call `present()` on it yourself.
 - `dismiss()` closes the latest one. It takes a function to run afterwards, such as going to the battle.
 - `dismissAll()` closes all of them.

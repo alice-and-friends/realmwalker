@@ -10,7 +10,7 @@ const meta: Meta<SheetComponent> = {
   parameters: {
     layout: 'fullscreen',
     docs: {description: {component: `
-A modal that slides up over part of the map: \`<app-sheet heading="Encounter" (closed)="returnToMap()">\`, from \`ModalsModule\`. Monster, battle site and ley line.
+A modal that slides up over part of the map: \`<app-sheet heading="Encounter" (closed)="returnToMap()">\`, from \`ModalsModule\`. Monster and battle site. The ley line is a sheet too, with the same X in a header of its own so far.
 
 - It opens over 60% of the screen and can be dragged to 85%. Open it with \`openSheet()\` of \`ModalService\`, so that every sheet does the same.
 - Ways out: the X, swipe down, tap the map, or Back on Android.

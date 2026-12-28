@@ -312,9 +312,7 @@ export class HomePage implements OnInit, OnDestroy {
         refreshMap: () => this.loadRealmData(),
         locationId: location.id,
         changeEquipment: async () => {
-          if (this.modal) {
-            await this.modalService.dismiss();
-          }
+          await this.modalService.dismiss();
           await this.openCharacterModal(() => {
             this.openLocationModal(location)
           })
