@@ -36,7 +36,8 @@
         <p *ngFor="let line of story.earlier; trackBy: byLine"><app-typed-text [text]="line.text" [parts]="line.parts"></app-typed-text></p>
       </div>
       <div class="story" role="status">
-        <!-- A new element for each event, so that it arrives again -->
+        <!-- A new element for each event, so that it arrives again. Not the first event if eventIndex is already 0 while
+          waiting, as in the first turn after opening a battle. Known, and left like that (Alice, 2026-12-28). -->
         <ng-container *ngIf="story.text">
           <div class="newest" *ngFor="let event of [story.eventIndex]">
             <p class="text"><app-typed-text [text]="story.text" [parts]="story.parts"></app-typed-text></p>
