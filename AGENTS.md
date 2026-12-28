@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, `~/code/realmwalker/api`); read its `AGENTS.md` and `docs/` too. The repos sit together in `~/code/realmwalker/`: `client/` (`realmwalker`), `api/` (`realmwalker-api`), `assets/` (`realmwalker-assets`) and `tools/` (local scripts for all of them, not in git).
+Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, `~/code/realmwalker/api`); read its `AGENTS.md` and `docs/` too. The repos sit together in `~/code/realmwalker/`: `client/` (`realmwalker`), `api/` (`realmwalker-api`), `assets/` (`realmwalker-assets`) and `.agent-tools/` (local scripts for all of them, not in git).
 
 More detail:
 - [docs/architecture.md](docs/architecture.md): app structure, boot, auth, how the client talks to the API, map and geolocation.
@@ -34,7 +34,7 @@ More detail:
 | Build | `ng build` (production config swaps in `environment.prod.ts`) |
 | Tests | `ng test` |
 | Tests, once and without a window | `ng test --watch=false --browsers=ChromeHeadless` |
-| Merge a finished branch | `~/code/realmwalker/tools/merge-feature <branch>`, for both repos. See Merging in `realmwalker-api`'s `AGENTS.md` |
+| Merge a finished branch | `~/code/realmwalker/.agent-tools/merge-feature <branch>`, for both repos. See Merging in `realmwalker-api`'s `AGENTS.md` |
 | Lint | `ng lint` |
 
 The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
@@ -45,7 +45,7 @@ The API must be running at `https://localhost:3001/api` (see `src/environments/e
   1. Unit tests and the Codex code review pass.
   2. Try the change yourself in Chrome with a phone viewport on wonderland (client at https://localhost:8100, API at https://localhost:3001), or in an emulator. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
   3. Hand it back to Alice.
-- Unit tests stub `ApiService`, `UserService` and `AuthService`, and never call a real API. One spec that doesn't compile stops the whole `ng test` run. `~/code/realmwalker/tools/merge-feature` runs all of them before a merge.
+- Unit tests stub `ApiService`, `UserService` and `AuthService`, and never call a real API. One spec that doesn't compile stops the whole `ng test` run. `~/code/realmwalker/.agent-tools/merge-feature` runs all of them before a merge.
 - Use API calls and automated tests for logic as well. Where a change has nothing to see in the app yet, say so and say how it was tested instead.
 
 ## Local development
