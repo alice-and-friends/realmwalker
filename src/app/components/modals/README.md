@@ -29,10 +29,11 @@ Good to know:
 - **A modal comes off the list however it closes:** also when it is swiped away, or closed by a tap on the map or Back on Android.
 - **The death dialog isn't in it,** on purpose: whoever closes the latest modal must not close that one.
 
+**A full-width button may close a modal too,** when closing is the primary action there, such as "Journey onwards" at a runestone (Alice, 2026-12-28).
+
 ## Doesn't follow the rules yet
 
 To be revisited later (Alice, 2026-12-28). Until then, leave these as they are and don't copy them:
 
 - **The item sheet** in the inventory has no X.
 - **The event popup,** such as "Night time", has a full-width "Close" button and no X.
-- **The empty gathering place** has a full-width "Close" button as well as its X.
