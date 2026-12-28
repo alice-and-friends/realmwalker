@@ -1,8 +1,9 @@
 import {Component, ViewEncapsulation} from "@angular/core";
 import {TestBed} from "@angular/core/testing";
 import mapboxgl from "mapbox-gl";
-import {Subject} from "rxjs";
+import {of, Subject} from "rxjs";
 import {HomePage} from './home.page';
+import {BaseModalComponent} from './location-modal/base-modal/base-modal.component';
 import {BattleSiteModalComponent} from './location-modal/battle-site-modal/battle-site-modal.component';
 import {DungeonModalComponent} from './location-modal/dungeon-modal/dungeon-modal.component';
 import {LeyLineModalComponent} from './location-modal/ley-line-modal/ley-line-modal.component';
@@ -32,6 +33,7 @@ describe('HomePage styles', () => {
 
 describe('HomePage', () => {
   let page: HomePage;
+  let api: any;
   let requests: Subject<any>[];
   let mapService: any;
   let instance: any;
@@ -39,7 +41,7 @@ describe('HomePage', () => {
 
   beforeEach(() => {
     requests = [];
-    const api = {
+    api = {
       home: () => {
         const request = new Subject<any>();
         requests.push(request);
@@ -124,6 +126,23 @@ describe('HomePage', () => {
     answer(1, 'defeated');
     answer(0, 'active');
     expect(page.locations[0].status as string).toBe('defeated');
+  });
+
+  it('shows a base on the map as soon as it is built', async () => {
+    modalService.new = jasmine.createSpy().and.resolveTo({present: () => {}, dismiss: () => {}});
+    await page.openConstructionModal();
+    await modalService.new.calls.mostRecent().args[0].componentProps.openBaseModal();
+
+    // As Ionic does: what the window gets becomes part of the component, which calls it as its own
+    const baseWindow = Object.assign(Object.create(BaseModalComponent.prototype), {
+      api: {...api, createBase: () => of({}), getInventory: () => of({})},
+      userService: {refresh: () => {}},
+    }, modalService.openFullScreen.calls.mostRecent().args[0].componentProps);
+    await baseWindow.loadData();
+    expect(requests.length).toBe(1);
+    requests[0].next({events: {active: []}, locations: [{id: 'base-1', type: 'Base', status: 'active', coordinates: {latitude: 0, longitude: 0}}]});
+
+    expect([...page.markerEntries.keys()]).toEqual(['base-1']);
   });
 
   it('opens monsters, battle sites and ley lines as a sheet, and the other places as a full-screen modal', async () => {

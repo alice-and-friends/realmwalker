@@ -360,7 +360,7 @@ export class HomePage implements OnInit, OnDestroy {
           const modalOpts: ModalOptions = {
             component: BaseModalComponent,
             componentProps: {
-              refreshMap: this.loadRealmData,
+              refreshMap: () => this.loadRealmData(),
               createLocation: true, // This tells the modal controller that it needs to create a new base
             },
           }
