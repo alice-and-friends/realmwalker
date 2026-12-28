@@ -79,7 +79,7 @@ export const SCREENS: Screen[] = [
   {id: 'split-stack', name: 'Split a stack', kind: 'question', leadsTo: [], out: 'Split, Cancel, tap beside it, or Back on Android. All go to Character, not to the item.'},
   {id: 'are-you-sure', name: 'Are you sure?', kind: 'question', leadsTo: []},
 
-  {id: 'battle-ending', name: 'How the battle ended', kind: 'takeover', leadsTo: [toMap('Journey onwards'), {to: 'death', by: 'by itself, if you died'}], out: 'Journey onwards, or Back. If you died there is no button: Death comes over it.'},
+  {id: 'battle-ending', name: 'How the battle ended', kind: 'takeover', leadsTo: [toMap('Journey onwards'), {to: 'death', by: 'by itself, if you died'}], out: 'Journey onwards, or Back. If you died, Death comes over it, and the button only shows if the server is slow to answer.'},
   {id: 'abandon-battle', name: 'Abandon battle?', kind: 'takeover',
     leadsTo: [{to: 'battle', by: 'Keep fighting, if you came from there'}, {to: 'ongoing-battle', by: 'Keep fighting, if you came from there'}, toMap('Abandon battle')],
     out: 'Its buttons. Back is the same as Keep fighting.'},
