@@ -9,6 +9,7 @@
   "include": [
     ".storybook/**/*.ts",
     "src/**/*.stories.ts",
+    "src/design/screens.ts",
     "src/**/*.d.ts"
   ]
 }

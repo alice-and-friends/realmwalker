@@ -4,6 +4,7 @@ What changes in the components, their stories and the design rules. The newest f
 
 ## 2026-12-28
 
+- **Added** Screen Map: every screen of the game, what kind it is, and the ways in, out and between them.
 - **Changed** the game: its screens use Button now, full, compact and icon ones. Only the menu bar and the round buttons on the map, the moves, the top row and "Tap to skip ahead" in a battle, and the text "Close" in some headers are still something else.
 - **Added** one space between full buttons below one another: 8px, set by Button itself. It was anything from 4 to 14px, depending on the screen.
 - **Added** a light gray secondary button for phones in light mode, where it looked like the main one. Screens that are always dark keep the white and dark gray buttons.

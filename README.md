@@ -44,6 +44,6 @@ TBD
 
 Run `nvm use 22`, then `npm run storybook` to explore UI components at <http://localhost:6006>. Run `npm run build-storybook` to check the static workshop build. The required Node version is also in `.nvmrc`.
 
-Stories live beside their components as `*.stories.ts`. Browse **Design System** (the design rules and the shared button), **Components** (HP bar and no answer), and **Items** (icons, loot lists, sheets, and stack splitting). Add new states with fixed sample data and document their behavior in the story description. The workshop uses the app's Ionic styles, theme, fonts, and local assets; it does not start the game or call its API.
+Stories live beside their components as `*.stories.ts`. Browse **Design System** (the design rules, the map of all screens and the shared button), **Components** (HP bar and no answer), and **Items** (icons, loot lists, sheets, and stack splitting). Add new states with fixed sample data and document their behavior in the story description. The workshop uses the app's Ionic styles, theme, fonts, and local assets; it does not start the game or call its API.
 
 Before handing off UI story changes, open the affected stories in a browser and inspect screenshots of both the story canvas and its Docs page. A successful build alone does not show whether Ionic components have initialized or the theme looks right.

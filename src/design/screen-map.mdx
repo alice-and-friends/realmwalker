@@ -1,0 +1,151 @@
+import {Meta} from '@storybook/addon-docs/blocks';
+import {KINDS, SCREENS} from './screens';
+
+<Meta title="Design System/Screen Map" />
+
+export const kindOf = id => KINDS.find(kind => kind.id === id);
+export const nameOf = id => SCREENS.find(screen => screen.id === id).name;
+export const text = {color: '#c9cccf'};
+export const small = {...text, fontSize: 13, lineHeight: 1.45, margin: '4px 0 0'};
+
+export const Box = ({id, x, y, h = 30}) => {
+  const {name, kind, byItself} = SCREENS.find(screen => screen.id === id);
+  const {color} = kindOf(kind);
+  return (
+    <g>
+      <rect x={x} y={y} width="180" height={h} rx="6" fill="#1e1e1e" stroke={color} strokeWidth="1.5" strokeDasharray={byItself && id !== 'login' ? '5 4' : undefined} />
+      <text x={x + 90} y={y + h / 2 + 4.5} textAnchor="middle" fill={color} fontSize="13">{name}</text>
+    </g>
+  );
+};
+export const Way = ({d, both}) => <path d={d} fill="none" stroke="#9aa0a6" strokeWidth="1.3" markerEnd="url(#tip)" markerStart={both ? 'url(#tip)' : undefined} />;
+export const Note = ({x, y, end, children}) => <text x={x} y={y} fill="#bdc1c6" fontSize="11.5" textAnchor={end}>{children}</text>;
+export const Group = ({y, h, children}) => (
+  <g>
+    <rect x="500" y={y} width="200" height={h} rx="8" fill="#171717" stroke="#3c4043" />
+    <text x="510" y={y + 16} fill="#bdc1c6" fontSize="11.5">{children}</text>
+  </g>
+);
+
+export const Diagram = () => (
+  <svg viewBox="0 0 1000 716" role="img" aria-label="How the player moves between the screens. The same is in words under each picture below." style={{width: '100%', background: '#121212', borderRadius: 8, fontFamily: 'sans-serif'}}>
+    <defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#9aa0a6" /></marker></defs>
+
+    <Group y={8} h={136}>Buttons at the top of the map</Group>
+    <Group y={160} h={280}>Things you tap on the map</Group>
+    <Group y={456} h={100}>Round buttons on the map</Group>
+
+    <Way d="M190 275H250" /><Note x={220} y={266} end="middle">Play now</Note>
+    <Way d="M430 260C470 250 460 90 498 76" />
+    <Way d="M430 275C465 275 465 300 498 300" />
+    <Way d="M430 290C470 300 460 490 498 506" />
+
+    <Way d="M690 45H800" /><Way d="M690 50C745 52 745 87 800 87" />
+    <Way d="M890 60V71" />
+    <Way d="M690 125H800" />
+    <Way both d="M692 198C730 190 730 62 692 56" /><Note x={726} y={176}>Change equipment</Note>
+    <Way d="M690 206C780 230 780 560 692 594" /><Note x={766} y={400}>Battle!</Note>
+    <Way d="M690 497C726 490 726 330 692 310" /><Note x={722} y={450}>Establish</Note>
+
+    <Way d="M690 598C740 598 750 575 800 575" /><Way d="M690 602H800" transform="translate(0 9)" /><Way d="M690 616C740 618 750 647 800 647" />
+    <Way d="M890 662V692H350V312" /><Note x={360} y={684}>Journey onwards</Note>
+    <Way d="M190 606H508" /><Note x={260} y={598}>Continue</Note>
+    <Way d="M190 415C290 415 310 380 310 312" /><Note x={206} y={407}>Respawn</Note>
+
+    <Box id="login" x={10} y={260} /><Note x={10} y={306}>Also from Settings: menu, log out</Note>
+    <Box id="map" x={250} y={240} h={70} />
+    <Box id="character" x={510} y={32} /><Box id="journal" x={510} y={70} /><Box id="settings" x={510} y={108} />
+    <Box id="monster" x={510} y={184} /><Box id="site" x={510} y={220} /><Box id="leyline" x={510} y={256} />
+    <Box id="base" x={510} y={292} /><Box id="npc" x={510} y={328} /><Box id="renewable" x={510} y={364} /><Box id="runestone" x={510} y={400} />
+    <Box id="construction" x={510} y={480} /><Box id="event" x={510} y={516} />
+    <Box id="battle" x={510} y={586} h={40} />
+    <Box id="item-sheet" x={800} y={30} /><Box id="split-stack" x={800} y={72} /><Box id="credits" x={800} y={114} />
+    <Note x={890} y={22} end="middle">Equip can also ask "Are you sure?"</Note>
+    <Box id="battle-log" x={800} y={560} /><Box id="abandon-battle" x={800} y={596} /><Box id="battle-ending" x={800} y={632} />
+
+    <Note x={10} y={392}>Dashed: comes by itself</Note>
+    <Box id="death" x={10} y={400} />
+    <Box id="no-answer" x={10} y={480} /><Note x={10} y={526}>Try again: on to where you were going</Note>
+    <Box id="ongoing-battle" x={10} y={591} /><Note x={10} y={637}>Can also be abandoned</Note>
+  </svg>
+);
+
+export const Ways = ({title, ways}) => ways.length > 0 && (
+  <div style={small}><b>{title}</b>{ways.map(way => <div key={way} style={{...small, margin: 0, paddingLeft: 10, textIndent: -10}}>· {way}</div>)}</div>
+);
+
+export const Card = ({screen}) => {
+  const from = SCREENS.flatMap(({name, leadsTo}) => leadsTo.filter(({to}) => to === screen.id).map(({by}) => `${name}: ${by}`));
+  return (
+    <figure style={{width: 200, margin: 0}}>
+      {screen.noPicture
+        ? <div style={{...small, height: 356, display: 'grid', placeItems: 'center', border: '1px solid #444', borderRadius: 6, margin: 0}}>Callback</div>
+        : <img src={`screens/${screen.id}.webp`} alt={screen.name} loading="lazy" style={{width: 200, height: 356, display: 'block', borderRadius: 6, border: '1px solid #444', boxSizing: 'border-box'}} />}
+      <figcaption>
+        <p style={{margin: '8px 0 0', fontWeight: 700, fontSize: 15, color: '#fff'}}>{screen.name}</p>
+        {screen.address && <p style={{...small, opacity: .7}}>{screen.address}</p>}
+        {screen.byItself && <p style={small}><b>Comes by itself:</b> {screen.byItself}</p>}
+        <Ways title="Comes from" ways={from} />
+        <Ways title="Leads to" ways={screen.leadsTo.map(({to, by}) => `${nameOf(to)}: ${by}`)} />
+        <p style={small}><b>Out:</b> {screen.out ?? kindOf(screen.kind).out}</p>
+      </figcaption>
+    </figure>
+  );
+};
+
+# Screen map
+
+Every screen in the game, what kind it is, and how the player gets in, out and between them. This is how the game works on 2026-12-28, not how it should work.
+
+<Diagram />
+
+<div style={{display: 'flex', flexWrap: 'wrap', gap: '4px 16px', margin: '8px 0 0'}}>
+  {KINDS.map(({id, name, color}) => <span key={id} style={{...text, fontSize: 13}}><span style={{color}}>■</span> {name}</span>)}
+</div>
+
+Everything without a line back closes to where you came from.
+
+## The kinds of screens
+
+<table>
+  <thead><tr><th>Kind</th><th>What it is</th><th>How you leave it</th></tr></thead>
+  <tbody>{KINDS.map(({id, name, what, out, color}) => <tr key={id}><td><span style={{color}}>■</span> <b>{name}</b></td><td>{what}</td><td>{out}</td></tr>)}</tbody>
+</table>
+
+There are also messages at the bottom that go away after 2 to 3 seconds, and small lists for choosing a setting or filtering the bag.
+
+## What stands out
+
+Findings, not decisions. Alice decides what should change.
+
+**Ways out that don't work**
+
+- **Build a base and Event:** Back on Android doesn't close them. The page behind goes to the login screen instead, with the popup still on top.
+- **Back in a web browser** does the same with a window over the map: the window stays, and the login screen comes behind it. Tried with Character.
+- **An address that doesn't exist** gives an empty page, with no way on.
+- **Settings by its address** (`/settings`): the X does nothing. No link in the game goes there.
+
+**The same thing works in different ways**
+
+- **Things on the map:** a monster, battle site and ley line open as a sheet. A base, NPC, runestone and things to gather open as a full window.
+- **Closing:** most screens have an X. Monster, battle site, battle log and the compendium's monster say "Close". The item sheet has neither.
+- **Change equipment, from a monster:** X goes back to the monster, but Back on Android goes to the map.
+- **Credits** opens from Settings, but closes to the map.
+- **Back on the map** goes to the login screen, and so does a swipe from the left edge on iPhone. That is easy to do by accident while moving the map.
+
+## Every screen
+
+{KINDS.map(kind => (
+  <section key={kind.id} style={{marginBottom: 40}}>
+    <h3><span style={{color: kind.color}}>■</span> {kind.name}</h3>
+    <div style={{display: 'flex', flexWrap: 'wrap', gap: '24px 20px'}}>
+      {SCREENS.filter(screen => screen.kind === kind.id).map(screen => <Card key={screen.id} screen={screen} />)}
+    </div>
+  </section>
+))}
+
+## How this was checked
+
+Back, swiping and tapping beside a window were tried in the running game, in Chrome at phone size, with made-up data. Back on Android and the iPhone swipe were imitated there, not tried on a phone. What the buttons lead to is mostly from the code, and so is everything about logging in and out.
+
+The screens are listed in `src/design/screens.ts`. Add new ones there. A test fails when the game has an address that the map lacks. It can't see new windows without an address.
