@@ -198,7 +198,7 @@ describe('ButtonComponent', () => {
     }
 
     ['display: block', 'display: flex', 'display: grid'].forEach(styles => {
-      it(`keeps 12px in a screen with ${styles}`, async () => expect(await gap(styles)).toBe(12));
+      it(`keeps 8px in a screen with ${styles}`, async () => expect(await gap(styles)).toBe(8));
     });
 
     it('adds nothing where a screen puts them side by side', async () => {

@@ -32,7 +32,7 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. The game's 
 
 - Full buttons are 36px tall, also when there is only one.
 - Compact and icon buttons look small and take taps in 48px, so keep their centers at least 48px apart.
-- Full buttons below one another have 12px between them. The button does that itself, so put them right after each other and don't add a space in a screen. Side by side, the screen sets \`--button-gap: 0\` and its own \`gap\`.
+- Full buttons below one another have 8px between them. The button does that itself, so put them right after each other and don't add a space in a screen. Side by side, the screen sets \`--button-gap: 0\` and its own \`gap\`.
 - A full button has no margin of its own: it is as wide as what is above it. The screen's padding decides how wide that is.
 - Compact and icon buttons have a margin of 4px above and below, and 2px beside them. A screen that sets its own spaces takes it away with \`--margin: 0\`.
 - On a picture, add \`seeThrough\`: the background lets 20% through, the text stays sharp.
@@ -104,7 +104,7 @@ export const EveryState: Story = {
       <ng-container *ngFor="let kind of kinds">
         <app-button [kind]="kind">${swords}{{kind}}</app-button>
       </ng-container>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; --button-gap: 0; margin: 12px 0">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; --button-gap: 0; margin: 8px 0">
         <app-button class="pressed" kind="realmwalker-brand">${swords}Pressed</app-button>
         <app-button kind="realmwalker-brand" disabled>${swords}Disabled</app-button>
         <app-button kind="realmwalker-brand" busy busyLabel="Busy">${swords}Battle!</app-button>

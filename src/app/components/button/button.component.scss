@@ -10,7 +10,7 @@
 
 // The space between full buttons below one another, for the whole game. Where a screen puts them side by side, it sets --button-gap: 0
 ::ng-deep app-button.full + app-button.full {
-  margin-top: var(--button-gap, 12px);
+  margin-top: var(--button-gap, 8px);
 }
 
 // Only the button itself takes presses: not the space around it, and not while it is off
