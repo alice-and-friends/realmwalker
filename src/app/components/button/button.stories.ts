@@ -6,7 +6,7 @@ import {ButtonModule} from './button.module';
 import {StoryScreen, StoryScreensModule} from './story-screens';
 
 const meta: Meta<ButtonComponent> = {
-  title: 'Design System/Button',
+  title: 'Components/Button',
   component: ButtonComponent,
   tags: ['autodocs'],
   decorators: [
