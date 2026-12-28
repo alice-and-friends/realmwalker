@@ -10,6 +10,7 @@ More detail:
 ## Working agreement
 
 - How Alice likes to work is in `~/code/realmwalker/AGENTS.md`, under Working with Alice. Read it before you change anything.
+- The rules for branches, tests, review, merging, dev servers and clean-up are in `~/code/realmwalker/api/AGENTS.md`, under Rules for all repos.
 - Don't commit `.DS_Store`, `.idea/`, `*.pem` (local mkcert certificates sit in the repo root) or `www/`. `.gitignore` already covers them.
 
 ## Stack
@@ -42,7 +43,7 @@ The API must be running at `https://localhost:3001/api` (see `src/environments/e
 
 - **Always test client changes in a browser or emulator before handing them back (Alice, 2026-12-24).** The order is:
   1. Unit tests and the Codex code review pass.
-  2. Try the change yourself in Chrome with a phone viewport on wonderland (client at https://localhost:8100, API at https://localhost:3001), or in an emulator. The iPhone and Android emulators are for native-specific work such as the Mapbox overhaul.
+  2. Try the change yourself in Chrome with a phone viewport on wonderland (client at https://localhost:8100, API at https://localhost:3001), or in an emulator. Use the iPhone and Android emulators only for the Mapbox overhaul.
   3. Hand it back to Alice.
 - Unit tests stub `ApiService`, `UserService` and `AuthService`, and never call a real API. One spec that doesn't compile stops the whole `ng test` run. `~/code/realmwalker/.agent-tools/merge-feature` runs all of them before a merge.
 - Use API calls and automated tests for logic as well. Where a change has nothing to see in the app yet, say so and say how it was tested instead.
@@ -95,7 +96,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
 ## Gotchas
 
-- **The battle screen needs the battle API, which isn't merged yet (2026-12-25).** See [docs/combat.md](docs/combat.md).
+- The battle screen needs the battle API, which is in `main` in `realmwalker-api` since 2026-12-26. See [docs/combat.md](docs/combat.md).
 - **Angular 21 defaults to zoneless change detection, but this app still relies on Zone.js.** `main.ts` passes `provideZoneChangeDetection()` and `src/test.ts` does the same for the unit tests. Any other bootstrap, such as a local test entry point with stubbed login, must pass it too: `bootstrapModule(Module, {applicationProviders: [provideZoneChangeDetection()]})`. Without it, modals open empty, views stop updating and the console fills with NG0100 errors (seen on 2026-12-26).
 - `environment.ts` sets `mapRefreshRate: 0`, so in development the map never refreshes on a timer. Markers reload only when the map comes to the front (start, or back from another page such as a battle) and when a modal calls `refreshMap()`. Production refreshes every 6 seconds.
 - Two independent location sources run at once: `LocationService` (Capacitor, sent to the server) and Mapbox's `GeolocateControl` (browser API, draws the blue dot). They can disagree.

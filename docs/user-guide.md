@@ -35,7 +35,7 @@ What a player sees, from a click-through in desktop Chrome on 2026-12-13 (API on
 
 ## Battle (`/battle/:id`)
 
-Needs the battle API, which isn't merged yet (2026-12-25). See [combat.md](combat.md).
+See [combat.md](combat.md) for how it works.
 
 - The monster is at the top with its level, HP and conditions, and you are at the bottom with yours. Below are your moves, each with a line about what it does. One tap plays a move.
 - **Colors** tell what kind of damage a number or condition is about: red for wounds and bleeding, green for poison, dark red for necrotic, mint for healing. The same colors are in the log and on the map.

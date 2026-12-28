@@ -4,7 +4,7 @@ Status as of 2026-12-26 (branch `wip/battle-results`). Read together with `realm
 
 ## Summary
 
-The client has a turn-based battle screen, `/battle/:id`. It talks to the battle API below, which is built at the same time in `realmwalker-api`. Until that is merged, the screen has only been tested against a mock.
+The client has a turn-based battle screen, `/battle/:id`. It talks to the battle API below, which is in `main` in `realmwalker-api` since 2026-12-26.
 
 ## Old system (removed from the client)
 
