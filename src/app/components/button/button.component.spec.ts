@@ -71,14 +71,14 @@ describe('ButtonComponent', () => {
     return document.elementFromPoint(box.left + box.width / 2 + x, box.top + box.height / 2 + y);
   }
 
-  // The game's buttons before this one, as on Android
-  const today: [string, ButtonKind, ButtonSize, object][] = [
+  // Ionic's own buttons, as on Android, whose measures this one keeps
+  const plainButtons: [string, ButtonKind, ButtonSize, object][] = [
     ['Battle', 'realmwalker-brand', 'full', {expand: 'block', color: 'danger'}],
     ['Change equipment', 'secondary', 'full', {expand: 'block', color: 'dark', fill: 'outline'}],
     ['Buy', 'primary', 'compact', {size: 'small', color: 'dark'}],
     ['Unequip', 'secondary', 'compact', {size: 'small', color: 'dark', fill: 'outline'}],
   ];
-  today.forEach(([name, kind, size, settings]) => ['md', 'ios'].forEach(mode => {
+  plainButtons.forEach(([name, kind, size, settings]) => ['md', 'ios'].forEach(mode => {
     it(`has the size, margins and letters of ${name} on Android when shown in ${mode}`, async () => {
       const icon = '<ion-icon slot="start"></ion-icon>';
       const button = await show({kind, size, label: name}, mode);
