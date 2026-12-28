@@ -14,6 +14,7 @@ const OVERLAY_OPENED = ['ionModalDidPresent', 'ionAlertDidPresent', 'ionPopoverD
 
 // Shows the death dialog while the active user is dead, on any page and instead of whatever is open there. The only
 // way out of it is to respawn.
+// TODO: Maybe make it a screen with its own route, and reset the map after respawning. See Future work in AGENTS.md.
 @Injectable({
   providedIn: 'root'
 })
