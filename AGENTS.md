@@ -9,8 +9,7 @@ More detail:
 
 ## Working agreement
 
-- **Nothing gets written without Alice's explicit agreement.** That covers code, config, docs, commits, branches, PRs, installs and anything else that changes state. Propose first, then wait.
-- The working tree usually has uncommitted work in progress. Don't stage, stash, reset or reformat it.
+- How Alice likes to work is in `~/code/realmwalker/AGENTS.md`, under Working with Alice. Read it before you change anything.
 - Don't commit `.DS_Store`, `.idea/`, `*.pem` (local mkcert certificates sit in the repo root) or `www/`. `.gitignore` already covers them.
 
 ## Stack
