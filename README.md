@@ -23,6 +23,10 @@ ionic capacitor run android -l --ssl --external --host=192.168.x.x
 chrome://inspect/#devices
 ```
 
+## Lint
+
+Run `nvm use 22`, then `npm run lint` to check the code with ESLint (not TSLint, its discontinued predecessor). The rules are in `.eslintrc.json`.
+
 ## Build
 
 TBD
