@@ -40,7 +40,7 @@ The one button of the game: \`<app-button>\`, from \`ButtonModule\`. The game's 
 - In light mode the main button is dark and the secondary one light gray. A screen that is dark in light mode too includes \`dark-buttons\` (\`src/theme/dark-buttons.scss\`). The stories show dark mode.
 - Don't set colors, heights or corners in a screen.
 
-**Build from this table.** A few buttons in the game are something else on purpose: the menu bar and the round buttons on the map, the moves, the top row and "Tap to skip ahead" in a battle, and the text "Close" in some headers.
+**Build from this table.** A few buttons in the game are something else on purpose: the menu bar and the round buttons on the map, the moves, and the top row and "Tap to skip ahead" in a battle.
     `}},
   },
 };

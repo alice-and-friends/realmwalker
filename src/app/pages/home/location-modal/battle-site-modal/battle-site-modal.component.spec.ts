@@ -4,6 +4,7 @@ import {HttpErrorResponse} from "@angular/common/http";
 import {of, Subject, throwError} from "rxjs";
 import {LootContainer} from "../../../../models/loot-container";
 import {ButtonModule} from "../../../../components/button/button.module";
+import {ModalsModule} from "../../../../components/modals/modals.module";
 import {ItemListModule} from "../../../../components/item-list/item-list.module";
 import {AnalyticsService} from "../../../../services/analytics.service";
 import {ApiService} from "../../../../services/api.service";
@@ -95,7 +96,7 @@ describe('BattleSiteModalComponent', () => {
     function show(alreadySearched = false, values: object = {}) {
       api.getDungeon = jasmine.createSpy().and.returnValue(of({searchable: !alreadySearched, alreadySearched, ...values}));
       TestBed.configureTestingModule({
-        imports: [ButtonModule, ItemListModule],
+        imports: [ButtonModule, ItemListModule, ModalsModule],
         declarations: [BattleSiteModalComponent],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
         providers: [
@@ -117,6 +118,14 @@ describe('BattleSiteModalComponent', () => {
     }
 
     const found = (loot: object) => of({loot: new LootContainer(loot), dungeon: {searchable: false, alreadySearched: true}});
+
+    it('is a sheet with its own heading that closes with the X', () => {
+      const {fixture} = show();
+      expect(fixture.nativeElement.querySelector('app-sheet ion-toolbar h1').textContent).toBe('Battle site');
+      expect(fixture.nativeElement.querySelector('ion-title')).toBeNull();
+      fixture.nativeElement.querySelector('app-close-button ion-button').click();
+      expect(modalService.dismiss).toHaveBeenCalledTimes(1);
+    });
 
     it('tells what the first search gave, and not that it was searched before', () => {
       [{loot: {empty: false, gold: 12}, result: '12 gold coins'}, {loot: {empty: true}, result: 'You found nothing.'}].forEach(({loot, result}) => {
@@ -159,7 +168,7 @@ describe('BattleSiteModalComponent', () => {
       api.searchDungeon.and.returnValue(new Subject());
       search();
       text();
-      const button = fixture.nativeElement.querySelector('app-button');
+      const button = fixture.nativeElement.querySelector('ion-content app-button');
       expect(button.querySelector('ion-spinner')).not.toBeNull();
       expect(button.querySelector('ion-button').disabled).toBeTrue();
     });

@@ -3,6 +3,10 @@ import {TestBed} from "@angular/core/testing";
 import mapboxgl from "mapbox-gl";
 import {Subject} from "rxjs";
 import {HomePage} from './home.page';
+import {BattleSiteModalComponent} from './location-modal/battle-site-modal/battle-site-modal.component';
+import {DungeonModalComponent} from './location-modal/dungeon-modal/dungeon-modal.component';
+import {LeyLineModalComponent} from './location-modal/ley-line-modal/ley-line-modal.component';
+import {NpcModalComponent} from './location-modal/npc-modal/npc-modal.component';
 
 // Only the page's styles, around the elements and classes Mapbox makes while the camera is locked (dragPan off)
 @Component({
@@ -31,6 +35,7 @@ describe('HomePage', () => {
   let requests: Subject<any>[];
   let mapService: any;
   let instance: any;
+  let modalService: any;
 
   beforeEach(() => {
     requests = [];
@@ -56,9 +61,10 @@ describe('HomePage', () => {
         destroy: () => {},
       }),
     };
+    modalService = {openSheet: jasmine.createSpy().and.resolveTo({}), openFullScreen: jasmine.createSpy().and.resolveTo({})};
     const hpRefresh = {start: () => () => {}};
     page = new HomePage(api as any, {} as any, {latitude: 0, longitude: 0} as any, mapService, {loggedIn: true} as any, {} as any,
-      {} as any, {} as any, {} as any, viewContainerRef as any, hpRefresh as any, {} as any);
+      {events: {viewLocation: () => {}}} as any, {} as any, modalService, viewContainerRef as any, hpRefresh as any, {} as any);
     page.map = Object.create(mapboxgl.Map.prototype);
   });
 
@@ -118,5 +124,19 @@ describe('HomePage', () => {
     answer(1, 'defeated');
     answer(0, 'active');
     expect(page.locations[0].status as string).toBe('defeated');
+  });
+
+  it('opens monsters, battle sites and ley lines as a sheet, and the other places as a full-screen modal', async () => {
+    const open = (type: string, status = 'active') => page.openLocationModal({id: '1', type, status} as any);
+    await open('Dungeon');
+    await open('Dungeon', 'defeated');
+    await open('LeyLine');
+    expect(modalService.openSheet.calls.allArgs().map(([options]: any) => options.component))
+      .toEqual([DungeonModalComponent, BattleSiteModalComponent, LeyLineModalComponent]);
+    expect(modalService.openSheet.calls.allArgs().map(([options]: any) => options.expandToScroll)).toEqual([undefined, false, undefined]);
+    expect(modalService.openFullScreen).not.toHaveBeenCalled();
+
+    await open('Npc');
+    expect(modalService.openFullScreen).toHaveBeenCalledOnceWith(jasmine.objectContaining({component: NpcModalComponent}));
   });
 });

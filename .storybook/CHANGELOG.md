@@ -6,6 +6,7 @@ What changes in the components, their stories and the design rules. The newest f
 
 - **Added** a Modals folder with an overview: Sheet and Full-screen Modal, which share the bar with the title and the X, Close Button with its label for screen readers built in, and Modal Header, which was in the game already.
 - **Added** what a modal, sheet, full-screen modal and drawer are to the design rules, and that they close with an X and not the word "Close". The screen map uses the same words.
+- **Changed** the game: monster, battle site, battle log and the compendium's monster use Sheet and Full-screen Modal, and close with the X. The stories and the screen map show that.
 - **Moved** Button from Design System to Components.
 - **Added** Screen Map: every screen of the game, what kind it is, and the ways in, out and between them.
 - **Changed** the game: its screens use Button now, full, compact and icon ones. Only the menu bar and the round buttons on the map, the moves, the top row and "Tap to skip ahead" in a battle, and the text "Close" in some headers are still something else.

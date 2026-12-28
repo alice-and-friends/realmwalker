@@ -35,6 +35,7 @@ import {EndingModule} from '../ending/ending.module';
 import {ItemListModule} from '../item-list/item-list.module';
 import {ItemSheetComponent} from '../item-sheet/item-sheet.component';
 import {ModalHeaderComponent} from '../modal-header/modal-header.component';
+import {ModalsModule} from '../modals/modals.module';
 import {SplitStackComponent} from '../split-stack/split-stack.component';
 import {TypedTextModule} from '../typed-text/typed-text.module';
 import {UnfinishedBattleComponent} from '../unfinished-battle/unfinished-battle.component';
@@ -194,7 +195,7 @@ export class StoryScreenComponent implements OnInit {
 }
 
 @NgModule({
-  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule, ButtonModule, EndingModule, TypedTextModule],
+  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule, ButtonModule, EndingModule, ModalsModule, TypedTextModule],
   declarations: [
     StoryScreenComponent, DungeonModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
     CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe, UnfinishedBattleComponent,

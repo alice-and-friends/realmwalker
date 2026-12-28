@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/angular';
 import {SHEET_OPTIONS, SheetComponent} from './sheet.component';
-import {inModals, inside, phones, siteHeading, styles} from './story-modals';
+import {inModals, inside, phones} from './story-modals';
 
 const meta: Meta<SheetComponent> = {
   title: 'Components/Modals/Sheet',
@@ -12,7 +12,7 @@ const meta: Meta<SheetComponent> = {
     docs: {description: {component: `
 A modal that slides up over part of the map: \`<app-sheet heading="Encounter" (closed)="returnToMap()">\`, from \`ModalsModule\`. Monster, battle site and ley line.
 
-- It opens over 60% of the screen and can be dragged to 85%. Open it with \`SHEET_OPTIONS\`, so that every sheet does the same.
+- It opens over 60% of the screen and can be dragged to 85%. Open it with \`openSheet()\` of \`ModalService\`, so that every sheet does the same.
 - Ways out: the X, swipe down, tap the map, or Back on Android.
 - Put an \`<ion-content>\` inside, and an \`<ion-footer>\` if it needs one. A heading with more than text goes in an element with \`modalHeading\`.
 - If it should cover everything, use [Full-screen Modal](?path=/docs/components-modals-full-screen-modal--docs).
@@ -33,9 +33,9 @@ const onTheMap = (sheet: string) => `
 
 export const OnTheMap: Story = {
   name: 'On the map',
-  render: () => ({styles, template: phones([
-    ['Monster', onTheMap(`<app-sheet heading="Encounter">${inside('dungeon')}</app-sheet>`)],
-    ['Battle site', onTheMap(`<app-sheet>${siteHeading}${inside('site')}</app-sheet>`)],
+  render: () => ({template: phones([
+    ['Monster', onTheMap(inside('dungeon'))],
+    ['Battle site', onTheMap(inside('site'))],
   ])}),
 };
 

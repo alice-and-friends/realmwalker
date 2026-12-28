@@ -24,12 +24,11 @@ export class MonstersPage implements OnInit {
   }
 
   async open(monster: Monster) {
-    const modal = await this.modalService.new({
+    await this.modalService.openFullScreen({
       component: MonsterModalComponent,
       cssClass: 'fullscreen-modal',
       componentProps: {monster},
     });
-    await modal.present();
   }
 
   getMonsters(level: number, classification: string): Monster[] {

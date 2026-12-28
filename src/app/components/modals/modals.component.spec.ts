@@ -12,6 +12,9 @@ class SheetHostComponent { closed = 0; }
 @Component({selector: 'app-full-screen-host', template: inside('app-full-screen-modal'), standalone: false})
 class FullScreenHostComponent { closed = 0; }
 
+@Component({selector: 'app-bar-host', template: '', standalone: false})
+class BarHostComponent {}
+
 [{name: 'SheetComponent', host: SheetHostComponent}, {name: 'FullScreenModalComponent', host: FullScreenHostComponent}].forEach(({name, host}) => describe(name, () => {
   function show() {
     TestBed.configureTestingModule({imports: [ModalsModule], declarations: [SheetHostComponent, FullScreenHostComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA]});
@@ -41,3 +44,18 @@ class FullScreenHostComponent { closed = 0; }
     expect(second.querySelector('[modalHeading]')!.slot).toBe(''); // Or the toolbar has no place for it
   });
 }));
+
+// Ionic does this itself for content it can find, but not this deep in a modal
+describe('FullScreenModalComponent above the home bar of an iPhone', () => {
+  const room = (tag: string, footer: string) => {
+    TestBed.configureTestingModule({imports: [ModalsModule], declarations: [BarHostComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA]});
+    TestBed.overrideTemplate(BarHostComponent, `<${tag}><ion-content></ion-content>${footer}</${tag}>`);
+    const element: HTMLElement = TestBed.createComponent(BarHostComponent).nativeElement;
+    element.style.setProperty('--ion-safe-area-bottom', '34px');
+    return getComputedStyle(element.querySelector('ion-content')!).getPropertyValue('--internal-content-safe-area-padding-bottom').trim();
+  };
+
+  it('leaves room below the content', () => expect(room('app-full-screen-modal', '')).toBe('34px'));
+  it('leaves that to the footer if there is one', () => expect(room('app-full-screen-modal', '<ion-footer></ion-footer>')).not.toBe('34px'));
+  it('is not for sheets, as in Ionic', () => expect(room('app-sheet', '')).not.toBe('34px'));
+});

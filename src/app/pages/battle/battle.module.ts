@@ -14,12 +14,14 @@ import { ItemListModule } from '../../components/item-list/item-list.module';
 import { TypedTextModule } from '../../components/typed-text/typed-text.module';
 import { BattleStatsComponent } from './battle-stats/battle-stats.component';
 import {ButtonModule} from "../../components/button/button.module";
+import {ModalsModule} from "../../components/modals/modals.module";
 
 @NgModule({
   imports: [
     CommonModule,
     IonicModule,
     ButtonModule,
+    ModalsModule,
     BattlePageRoutingModule,
     EndingModule,
     ItemListModule,

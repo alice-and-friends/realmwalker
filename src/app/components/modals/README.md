@@ -13,22 +13,26 @@ Both have a bar with a title and `<app-close-button>`, the X with its screen rea
 
 **One or two differences are fine here.** That means an `if`, a flag or a class for only one of them. At the third, it's probably time to split (the rule of three): move the bar into a small component of its own, and give each modal its own template around it. This is a rule of thumb, not an absolute.
 
-## Opening a sheet
-
-`<app-sheet>` doesn't make itself a sheet. Ionic does, from the options the modal is opened with, so pass `SHEET_OPTIONS` (in `sheet.component.ts`) every time. Without them it opens full screen, and no error says so.
-
-Planned, not built: `ModalService` gets one function that opens a sheet and one that opens a full-screen modal, so that the options can't be forgotten.
-
-## ModalService
+## Opening and closing
 
 Open and close modals through `ModalService` (`src/app/services/modal.service.ts`). It keeps a list of the modals that were opened, so that any screen can close them:
 
-- `new(options)` creates a modal and adds it to the list. Call `present()` on it yourself.
+- `openSheet(options)` opens a component that has `<app-sheet>` in it. `<app-sheet>` doesn't make itself a sheet. Ionic does, from the breakpoints that this function adds. Without them it would open full screen, and no error would say so.
+- `openFullScreen(options)` opens a component that has `<app-full-screen-modal>` in it.
+- `new(options)` is for anything else, such as the settings drawer. Call `present()` on it yourself.
 - `dismiss()` closes the latest one. It takes a function to run afterwards, such as going to the battle.
 - `dismissAll()` closes all of them.
 
 Good to know:
 
 - **It doesn't remember the way back.** "Change equipment" closes the monster and opens Character with a `dismissCallback`, which opens the monster again. `home.page.ts` does that, and only the X in Character runs it.
-- **The list can hold modals that are already closed.** One that is swiped away, or closed by a tap on the map or Back on Android, stays on it.
+- **A modal comes off the list however it closes:** also when it is swiped away, or closed by a tap on the map or Back on Android.
 - **The death dialog isn't in it,** on purpose: whoever closes the latest modal must not close that one.
+
+## Doesn't follow the rules yet
+
+To be revisited later (Alice, 2026-12-28). Until then, leave these as they are and don't copy them:
+
+- **The item sheet** in the inventory has no X.
+- **The event popup,** such as "Night time", has a full-width "Close" button and no X.
+- **The empty gathering place** has a full-width "Close" button as well as its X.

@@ -3,6 +3,7 @@ import {CommonModule} from '@angular/common';
 import {IonicModule} from '@ionic/angular/lazy';
 import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import {ItemListModule} from "../../components/item-list/item-list.module";
+import {ModalsModule} from "../../components/modals/modals.module";
 import {TypedTextModule} from "../../components/typed-text/typed-text.module";
 import {Monster} from "../../models/monster";
 import {ModalService} from "../../services/modal.service";
@@ -35,7 +36,7 @@ describe('MonsterModalComponent', () => {
     TestBed.resetTestingModule();
     modalService = jasmine.createSpyObj('ModalService', ['dismiss']);
     TestBed.configureTestingModule({
-      imports: [CommonModule, IonicModule, ItemListModule, TypedTextModule],
+      imports: [CommonModule, IonicModule, ItemListModule, ModalsModule, TypedTextModule],
       declarations: [MonsterModalComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA], // app-modal-header
       providers: [{provide: ModalService, useValue: modalService}, {provide: UserService, useValue: {}}],
@@ -101,9 +102,9 @@ describe('MonsterModalComponent', () => {
     expect(texts('.spawning')).toEqual(["#7 · doesn't spawn automatically · no gold"]);
   });
 
-  it('closes', () => {
+  it('closes with the X', () => {
     show();
-    element().querySelector<HTMLElement>('ion-button')!.click();
+    element().querySelector<HTMLElement>('app-full-screen-modal app-close-button ion-button')!.click();
     expect(modalService.dismiss).toHaveBeenCalled();
   });
 });

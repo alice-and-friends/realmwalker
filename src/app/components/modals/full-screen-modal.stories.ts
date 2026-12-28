@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/angular';
 import {FullScreenModalComponent} from './full-screen-modal.component';
-import {inModals, inside, phones, styles} from './story-modals';
+import {inModals, inside, phones} from './story-modals';
 
 const meta: Meta<FullScreenModalComponent> = {
   title: 'Components/Modals/Full-screen Modal',
@@ -10,8 +10,9 @@ const meta: Meta<FullScreenModalComponent> = {
   parameters: {
     layout: 'fullscreen',
     docs: {description: {component: `
-A modal that covers everything: \`<app-full-screen-modal heading="NPC" (closed)="returnToMap()">\`, from \`ModalsModule\`. Base, NPC, landmark, runestone, character, journal and battle log.
+A modal that covers everything: \`<app-full-screen-modal heading="NPC" (closed)="returnToMap()">\`, from \`ModalsModule\`. Base, NPC, landmark, runestone, character, journal and battle log. Only the battle log and the compendium's monster use the component so far: the others have the same X in a header of their own.
 
+- Open it with \`openFullScreen()\` of \`ModalService\`.
 - Ways out: the X, or Back on Android. It can't be dragged.
 - Put an \`<ion-content>\` inside, and an \`<ion-footer>\` if it needs one. A heading with more than text goes in an element with \`modalHeading\`.
 - If the map should stay in sight, use [Sheet](?path=/docs/components-modals-sheet--docs).
@@ -22,12 +23,10 @@ A modal that covers everything: \`<app-full-screen-modal heading="NPC" (closed)=
 export default meta;
 type Story = StoryObj<FullScreenModalComponent>;
 
-const modal = (heading: string, screen: Parameters<typeof inside>[0]) => `<app-full-screen-modal heading="${heading}">${inside(screen)}</app-full-screen-modal>`;
-
 export const InTheGame: Story = {
   name: 'In the game',
-  render: () => ({styles, template: phones([
-    ['NPC', modal('NPC', 'buy')], ['Battle log', modal('Battle log', 'log')], ['Monster in the compendium', modal('Compendium', 'compendiumMonster')],
+  render: () => ({template: phones([
+    ['Battle log', inside('log')], ['Monster in the compendium', inside('compendiumMonster')],
   ])}),
 };
 

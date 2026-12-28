@@ -11,8 +11,7 @@ import {MonstersPage} from "./monsters.page";
 describe('MonstersPage', () => {
   it('opens the monster that is tapped', async () => {
     const monsters = ['Snake', 'Cobra'].map((name, id) => new Monster({id, name, level: 5, classification: 'beast'}));
-    const modal = {present: jasmine.createSpy('present')};
-    const modalService = {new: jasmine.createSpy('new').and.resolveTo(modal)};
+    const modalService = {openFullScreen: jasmine.createSpy('openFullScreen').and.resolveTo({})};
     TestBed.configureTestingModule({
       imports: [CommonModule, IonicModule],
       declarations: [MonstersPage],
@@ -22,7 +21,6 @@ describe('MonstersPage', () => {
     fixture.detectChanges();
     fixture.nativeElement.querySelector('button[title="Cobra"]').click();
     await fixture.whenStable();
-    expect(modalService.new).toHaveBeenCalledOnceWith(jasmine.objectContaining({component: MonsterModalComponent, componentProps: {monster: monsters[1]}}));
-    expect(modal.present).toHaveBeenCalledTimes(1);
+    expect(modalService.openFullScreen).toHaveBeenCalledOnceWith(jasmine.objectContaining({component: MonsterModalComponent, componentProps: {monster: monsters[1]}}));
   });
 });

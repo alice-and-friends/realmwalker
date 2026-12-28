@@ -14,6 +14,7 @@ import {EquipmentPage} from "./equipment.page";
 import {PortraitPage} from "./portrait.page";
 import {HomePageModule} from "../home/home.module";
 import {ItemListModule} from "../../components/item-list/item-list.module";
+import {ModalsModule} from "../../components/modals/modals.module";
 import {TypedTextModule} from "../../components/typed-text/typed-text.module";
 import {WeaponsPage} from "./weapons.page";
 
@@ -25,6 +26,7 @@ import {WeaponsPage} from "./weapons.page";
     CompendiumRoutingModule,
     HomePageModule,
     ItemListModule,
+    ModalsModule,
     TypedTextModule,
   ],
   declarations: [MonstersPage, MonsterModalComponent, ItemsPage, LootPage, EquipmentPage, WeaponsPage, PortraitPage]

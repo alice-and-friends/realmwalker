@@ -4,6 +4,7 @@ import {Router} from "@angular/router";
 import {HttpErrorResponse} from "@angular/common/http";
 import {of, Subject, throwError} from "rxjs";
 import {ButtonModule} from "../../../../components/button/button.module";
+import {ModalsModule} from "../../../../components/modals/modals.module";
 import {AnalyticsService} from "../../../../services/analytics.service";
 import {ApiService} from "../../../../services/api.service";
 import {ModalService} from "../../../../services/modal.service";
@@ -150,18 +151,32 @@ describe('DungeonModalComponent', () => {
     api.getDungeon = () => of({status: 'active', monster: {name: 'Scorpion', level: 3}});
     api.startBattle.and.returnValue(new Subject());
     TestBed.configureTestingModule({
-      imports: [ButtonModule], declarations: [DungeonModalComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      imports: [ButtonModule, ModalsModule], declarations: [DungeonModalComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{provide: ApiService, useValue: api}, {provide: ModalService, useValue: modalService}, {provide: Router, useValue: router},
         ...[AnalyticsService, NotificationService, UserService].map(provide => ({provide, useValue: {}}))],
     });
     const fixture = TestBed.createComponent(DungeonModalComponent);
     fixture.detectChanges();
-    const [change, battle]: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('app-button')];
+    const [change, battle]: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('ion-content app-button')];
     expect([change, battle].map(button => button.textContent!.trim())).toEqual(['Change equipment', 'Battle!']);
     expect((battle as any).querySelector('ion-button').color).toBe('danger');
     battle.click();
     fixture.changeDetectorRef.detectChanges();
     expect([change, battle].map(button => button.textContent!.trim())).toEqual(['Change equipment', 'Starting']);
     expect([change, battle].map(button => (button.querySelector('ion-button') as any).disabled)).toEqual([true, true]);
+  });
+
+  it('is a sheet that closes with the X', () => {
+    modalService.dismiss = jasmine.createSpy();
+    TestBed.configureTestingModule({
+      imports: [ModalsModule], declarations: [DungeonModalComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [{provide: ApiService, useValue: {getDungeon: () => new Subject()}}, {provide: ModalService, useValue: modalService},
+        ...[AnalyticsService, NotificationService, Router, UserService].map(provide => ({provide, useValue: {}}))],
+    });
+    const fixture = TestBed.createComponent(DungeonModalComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-sheet ion-title').textContent).toBe('Encounter');
+    fixture.nativeElement.querySelector('app-close-button ion-button').click();
+    expect(modalService.dismiss).toHaveBeenCalledTimes(1);
   });
 });

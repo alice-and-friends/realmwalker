@@ -1,15 +1,9 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title slot="start">Battle log</ion-title>
-    <ion-buttons slot="end">
-      <ion-button color="medium" (click)="close()">Close</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-<ion-content class="ion-padding">
-  <p *ngIf="!log.length">Nothing has happened yet.</p>
-  <section *ngFor="let entry of log">
-    <h2>Turn {{entry.turn}}</h2>
-    <p *ngFor="let line of entry.lines"><app-typed-text [text]="line.text" [parts]="line.parts"></app-typed-text></p>
-  </section>
-</ion-content>
+<app-full-screen-modal heading="Battle log" (closed)="close()">
+  <ion-content class="ion-padding">
+    <p *ngIf="!log.length">Nothing has happened yet.</p>
+    <section *ngFor="let entry of log">
+      <h2>Turn {{entry.turn}}</h2>
+      <p *ngFor="let line of entry.lines"><app-typed-text [text]="line.text" [parts]="line.parts"></app-typed-text></p>
+    </section>
+  </ion-content>
+</app-full-screen-modal>

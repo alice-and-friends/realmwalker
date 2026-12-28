@@ -1,38 +1,33 @@
-<ion-header>
-  <ion-toolbar>
-    <div class="heading">
-      <ion-icon color="primary" src="/assets/icon/location/battle-site.svg" aria-hidden="true"></ion-icon>
-      <div>
-        <h1>Battle site</h1>
-        <p *ngIf="goneIn as time">Gone in {{time}}</p>
-      </div>
+<app-sheet (closed)="returnToMap()">
+  <div modalHeading class="heading">
+    <ion-icon color="primary" src="/assets/icon/location/battle-site.svg" aria-hidden="true"></ion-icon>
+    <div>
+      <h1>Battle site</h1>
+      <p *ngIf="goneIn as time">Gone in {{time}}</p>
     </div>
-    <ion-buttons slot="end">
-      <ion-button color="medium" (click)="returnToMap()">Close</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-<ion-content *ngIf="locationObject">
-  <div class="site rw-flex-stack">
-    <p *ngIf="locationObject._description" class="quote-box">{{locationObject._description}}</p>
-
-    <div class="result" [class.finds]="loot && !loot.empty" [class.before]="locationObject.searchable" role="status">
-      <ng-container *ngIf="loot; else notFound">
-        <ng-container *ngIf="!loot.empty; else nothing">
-          <p>You found</p>
-          <app-item-list [items]="loot.items" [gold]="loot.gold"></app-item-list>
-        </ng-container>
-        <ng-template #nothing><p>You found nothing.</p></ng-template>
-      </ng-container>
-      <ng-template #notFound>
-        <p *ngIf="locationObject.alreadySearched">You have already searched this battle site.</p>
-        <p *ngIf="locationObject.searchable && !loading" class="hint">You can search a battle site once.</p>
-        <p *ngIf="locationObject.searchable && loading">You search the area<span aria-hidden="true"> . . .</span></p>
-      </ng-template>
-    </div>
-    <app-button *ngIf="locationObject.searchable" (click)="searchDungeon()" [busy]="loading" busyLabel="Searching">Search the area</app-button>
   </div>
-</ion-content>
-<ion-footer *ngIf="locationObject && !locationObject.searchable" class="ion-no-border">
-  <app-button (click)="returnToMap()">Journey onwards</app-button>
-</ion-footer>
+  <ion-content *ngIf="locationObject">
+    <div class="site rw-flex-stack">
+      <p *ngIf="locationObject._description" class="quote-box">{{locationObject._description}}</p>
+
+      <div class="result" [class.finds]="loot && !loot.empty" [class.before]="locationObject.searchable" role="status">
+        <ng-container *ngIf="loot; else notFound">
+          <ng-container *ngIf="!loot.empty; else nothing">
+            <p>You found</p>
+            <app-item-list [items]="loot.items" [gold]="loot.gold"></app-item-list>
+          </ng-container>
+          <ng-template #nothing><p>You found nothing.</p></ng-template>
+        </ng-container>
+        <ng-template #notFound>
+          <p *ngIf="locationObject.alreadySearched">You have already searched this battle site.</p>
+          <p *ngIf="locationObject.searchable && !loading" class="hint">You can search a battle site once.</p>
+          <p *ngIf="locationObject.searchable && loading">You search the area<span aria-hidden="true"> . . .</span></p>
+        </ng-template>
+      </div>
+      <app-button *ngIf="locationObject.searchable" (click)="searchDungeon()" [busy]="loading" busyLabel="Searching">Search the area</app-button>
+    </div>
+  </ion-content>
+  <ion-footer *ngIf="locationObject && !locationObject.searchable" class="ion-no-border">
+    <app-button (click)="returnToMap()">Journey onwards</app-button>
+  </ion-footer>
+</app-sheet>
