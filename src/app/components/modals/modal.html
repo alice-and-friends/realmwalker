@@ -1,0 +1,8 @@
+<!-- The same for a sheet and a full-screen modal. What goes inside brings its own ion-content, and an ion-footer if it needs one -->
+<ion-header>
+  <ion-toolbar>
+    <ng-content select="[modalHeading]"><ion-title slot="start">{{heading}}</ion-title></ng-content>
+    <ion-buttons slot="end"><app-close-button (click)="closed.emit()"></app-close-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ng-content></ng-content>

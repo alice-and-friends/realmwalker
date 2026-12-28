@@ -9,8 +9,11 @@ import {CountdownPipe} from '../../countdown.pipe';
 import {DirectivesModule} from '../../directives/directives.module';
 import {Dungeon} from '../../models/dungeon';
 import {Inventory} from '../../models/inventory';
+import {Monster} from '../../models/monster';
 import {Npc} from '../../models/npc';
 import {Renewable} from '../../models/renewable';
+import {BattleLogModalComponent} from '../../pages/battle/battle-log-modal/battle-log-modal.component';
+import {MonsterModalComponent} from '../../pages/compendium/monster-modal.component';
 import {CharacterModalComponent} from '../../pages/home/character-modal/character-modal.component';
 import {BattleSiteModalComponent} from '../../pages/home/location-modal/battle-site-modal/battle-site-modal.component';
 import {DungeonModalComponent} from '../../pages/home/location-modal/dungeon-modal/dungeon-modal.component';
@@ -33,6 +36,7 @@ import {ItemListModule} from '../item-list/item-list.module';
 import {ItemSheetComponent} from '../item-sheet/item-sheet.component';
 import {ModalHeaderComponent} from '../modal-header/modal-header.component';
 import {SplitStackComponent} from '../split-stack/split-stack.component';
+import {TypedTextModule} from '../typed-text/typed-text.module';
 import {UnfinishedBattleComponent} from '../unfinished-battle/unfinished-battle.component';
 
 // The game's own screens for the stories, so that they always show what the game does. Local sample data, no API.
@@ -106,6 +110,14 @@ const screens: Record<string, Screen> = {
     component: ItemSheetComponent, height: 0, box: true, props: {item: inventory().items[1], worn: [inventory().items[0]], busy: true},
     ready: (screen: ItemSheetComponent) => screen.pressed = screen.item,
   },
+  log: {component: BattleLogModalComponent, height: 667, props: {log: [
+    {turn: 1, lines: [{text: 'You hit the Scorpion for 12 damage.'}, {text: 'The Scorpion hits you for 7 damage.'}]},
+    {turn: 2, lines: [{text: 'You miss the Scorpion.'}, {text: 'The Scorpion hits you for 5 damage.'}]},
+  ]}},
+  compendiumMonster: {component: MonsterModalComponent, height: 667, props: {monster: new Monster({
+    ...monster, id: 7, hp: 70, defense: 2, minDamage: 5, maxDamage: 14, autoSpawn: true, dropsGold: false, items: [], resistances: ['poison'],
+    attacks: [{key: 'basic_attack', name: 'Sting', description: {text: 'Deals 5-14 damage', parts: [{text: 'Deals 5-14 damage'}]}}],
+  })}},
   split: {component: SplitStackComponent, height: 0, box: true, props: {item: inventory().items[2]}},
 };
 
@@ -182,12 +194,13 @@ export class StoryScreenComponent implements OnInit {
 }
 
 @NgModule({
-  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule, ButtonModule, EndingModule],
+  imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule, ButtonModule, EndingModule, TypedTextModule],
   declarations: [
     StoryScreenComponent, DungeonModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
     CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe, UnfinishedBattleComponent,
+    BattleLogModalComponent, MonsterModalComponent,
   ],
-  exports: [StoryScreenComponent],
+  exports: [StoryScreenComponent, ModalHeaderComponent],
   providers: [
     {provide: ApiService, useValue: api},
     {provide: UserService, useValue: {activeUser: user, refresh: () => {}, unfinishedBattle: battle, hpAnchoredAt: Date.now(), activeUserReceivedAt: Date.now()}},

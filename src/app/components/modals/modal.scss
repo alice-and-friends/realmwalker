@@ -1,0 +1,7 @@
+// Fills what it opens in, so that ion-content gets the space between the header and the footer
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}

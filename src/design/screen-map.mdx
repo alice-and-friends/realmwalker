@@ -103,7 +103,7 @@ Every screen in the game, what kind it is, and how the player gets in, out and b
   {KINDS.map(({id, name, color}) => <span key={id} style={{...text, fontSize: 13}}><span style={{color}}>■</span> {name}</span>)}
 </div>
 
-Everything without a line back closes to where you came from.
+Everything without a line back closes to where you came from. What a modal, sheet and drawer are is in the [design rules](?path=/docs/design-system-design-rules--docs).
 
 ## The kinds of screens
 
@@ -121,13 +121,13 @@ Findings, not decisions. Alice decides what should change.
 **Ways out that don't work**
 
 - **Build a base and Event:** Back on Android doesn't close them. The page behind goes to the login screen instead, with the popup still on top.
-- **Back in a web browser** does the same with a window over the map: the window stays, and the login screen comes behind it. Tried with Character.
+- **Back in a web browser** does the same with a modal over the map: the modal stays, and the login screen comes behind it. Tried with Character.
 - **An address that doesn't exist** gives an empty page, with no way on.
 - **Settings by its address** (`/settings`): the X does nothing. No link in the game goes there.
 
 **The same thing works in different ways**
 
-- **Things on the map:** a monster, battle site and ley line open as a sheet. A base, NPC, runestone and things to gather open as a full window.
+- **Things on the map:** a monster, battle site and ley line open as a sheet. A base, NPC, runestone and things to gather open as a full-screen modal.
 - **Closing:** most screens have an X. Monster, battle site, battle log and the compendium's monster say "Close". The item sheet has neither.
 - **Change equipment, from a monster:** X goes back to the monster, but Back on Android goes to the map.
 - **Credits** opens from Settings, but closes to the map.
@@ -146,6 +146,6 @@ Findings, not decisions. Alice decides what should change.
 
 ## How this was checked
 
-Back, swiping and tapping beside a window were tried in the running game, in Chrome at phone size, with made-up data. Back on Android and the iPhone swipe were imitated there, not tried on a phone. What the buttons lead to is mostly from the code, and so is everything about logging in and out.
+Back, swiping and tapping beside a modal were tried in the running game, in Chrome at phone size, with made-up data. Back on Android and the iPhone swipe were imitated there, not tried on a phone. What the buttons lead to is mostly from the code, and so is everything about logging in and out.
 
-**Every change to navigation or modals updates this page too.** The screens are listed in `src/design/screens.ts`, and the diagram and findings are in `src/design/screen-map.mdx`. A test fails when the game has an address that the map lacks. It can't see new windows without an address.
+**Every change to navigation or modals updates this page too.** The screens are listed in `src/design/screens.ts`, and the diagram and findings are in `src/design/screen-map.mdx`. A test fails when the game has an address that the map lacks. It can't see new modals without an address.

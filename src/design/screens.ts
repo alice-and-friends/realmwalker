@@ -4,11 +4,11 @@
 
 export const KINDS = [
   {id: 'page', name: 'Page', color: '#8ab4f8', what: 'Has its own address and fills the screen.', out: 'Differs: see each page.'},
-  {id: 'full', name: 'Full window', color: '#c58af9', what: 'Opens over the page you are on and covers all of it. On a wide screen it is a box in the middle, except the battle log and the monster in the compendium.',
+  {id: 'full', name: 'Full-screen modal', color: '#c58af9', what: 'Opens over the page you are on and covers all of it. On a wide screen it is a box in the middle, except the battle log and the monster in the compendium.',
     out: 'X or Close, and Back on Android. Where it is a box, also a tap beside it.'},
-  {id: 'sheet', name: 'Sheet', color: '#81c995', what: 'Comes up from the bottom, with a handle. What you came from stays in sight above it.',
+  {id: 'sheet', name: 'Sheet', color: '#81c995', what: 'A modal that slides up over part of the screen and can be dragged. What you came from stays in sight above it.',
     out: 'Swipe down, tap above it, or Back on Android. Those from the map also have an X or Close.'},
-  {id: 'drawer', name: 'Drawer', color: '#fdd663', what: 'Comes in from the right, 80% wide.', out: 'X, tap beside it, or Back on Android.'},
+  {id: 'drawer', name: 'Drawer', color: '#fdd663', what: 'A modal that slides in from the right, 80% wide.', out: 'X, tap beside it, or Back on Android.'},
   {id: 'popup', name: 'Popup', color: '#ff8bcb', what: 'A box at the bottom, over a darkened map.', out: 'Only its own buttons.'},
   {id: 'question', name: 'Question', color: '#fcad70', what: 'A small box in the middle that wants an answer.', out: 'Its buttons, tap beside it, or Back on Android.'},
   {id: 'takeover', name: 'Takeover', color: '#f28b82', what: 'Takes the place of everything, often without you asking for it.', out: 'Only its own buttons.'},
