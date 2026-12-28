@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, `~/code/realmwalker/api`); read its `AGENTS.md` and `docs/` too. The repos sit together in `~/code/realmwalker/`: `client/` (`realmwalker`), `api/` (`realmwalker-api`), `assets/` (`realmwalker-assets`) and `.agent-tools/` (local scripts for all of them, not in git).
+Orientation for AI assistants (and humans) working in `realmwalker`, the mobile client of RealmWalker, a location-based fantasy game. The backend is `realmwalker-api` (Rails, `~/code/realmwalker/api`); read its `AGENTS.md` and `docs/` too. For how the repos fit together, read `~/code/realmwalker/AGENTS.md` (a local file, not in git).
 
 More detail:
 - [docs/architecture.md](docs/architecture.md): app structure, boot, auth, how the client talks to the API, map and geolocation.
