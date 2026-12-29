@@ -6,14 +6,14 @@ import {CloseButtonComponent} from './close-button.component';
 import {ModalsModule} from './modals.module';
 
 const meta: Meta<CloseButtonComponent> = {
-  title: 'Components/Modals/Close Button',
+  title: 'Screens and Navigation/Modals/Close Button',
   component: CloseButtonComponent,
   tags: ['autodocs'],
   decorators: [moduleMetadata({imports: [ModalsModule, IonicModule, StoryScreensModule]})],
   parameters: {
     layout: 'fullscreen',
     docs: {description: {component: `
-The X that closes something: \`<app-close-button (click)="close()">\`, from \`ModalsModule\`. [Sheet](?path=/docs/components-modals-sheet--docs) and [Full-screen Modal](?path=/docs/components-modals-full-screen-modal--docs) already have it. Use it by itself only in other headers, such as the settings drawer's.
+The X that closes something: \`<app-close-button (click)="close()">\`, from \`ModalsModule\`. [Sheet](?path=/docs/screens-and-navigation-modals-sheet--docs) and [Full-screen Modal](?path=/docs/screens-and-navigation-modals-full-screen-modal--docs) already have it. Use it by itself only in other headers, such as the settings drawer's.
 
 - Screen readers say "Close, button". The label is built in, so a screen doesn't set one.
 - It looks small and takes taps in 48px.

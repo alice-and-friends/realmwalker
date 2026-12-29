@@ -3,7 +3,7 @@ import {FullScreenModalComponent} from './full-screen-modal.component';
 import {inModals, inside, phones} from './story-modals';
 
 const meta: Meta<FullScreenModalComponent> = {
-  title: 'Components/Modals/Full-screen Modal',
+  title: 'Screens and Navigation/Modals/Full-screen Modal',
   component: FullScreenModalComponent,
   tags: ['autodocs'],
   decorators: [inModals],
@@ -15,7 +15,7 @@ A modal that covers everything: \`<app-full-screen-modal heading="NPC" (closed)=
 - Open it with \`openFullScreen()\` of \`ModalService\`.
 - Ways out: the X, or Back on Android. It can't be dragged. On a wide screen most of them are a box in the middle, and a tap beside it closes them too.
 - Put an \`<ion-content>\` inside, and an \`<ion-footer>\` if it needs one. A heading with more than text goes in an element with \`modalHeading\`.
-- If the map should stay in sight, use [Sheet](?path=/docs/components-modals-sheet--docs).
+- If the map should stay in sight, use [Sheet](?path=/docs/screens-and-navigation-modals-sheet--docs).
     `}},
   },
 };

@@ -5,7 +5,7 @@ import {StoryScreensModule} from '../button/story-screens';
 import {ModalHeaderComponent} from './modal-header.component';
 
 const meta: Meta<ModalHeaderComponent> = {
-  title: 'Components/Modals/Modal Header',
+  title: 'Screens and Navigation/Modals/Modal Header',
   component: ModalHeaderComponent,
   tags: ['autodocs'],
   decorators: [
@@ -16,7 +16,7 @@ const meta: Meta<ModalHeaderComponent> = {
     docs: {description: {component: `
 Who or what the player meets: a picture, a name, a line about it and what it says. \`<app-modal-header>\`, from \`HomePageModule\`.
 
-It is the first thing in the content and scrolls with it. The bar above it, with the title and the X, belongs to [Sheet](?path=/docs/components-modals-sheet--docs) and [Full-screen Modal](?path=/docs/components-modals-full-screen-modal--docs).
+It is the first thing in the content and scrolls with it. The bar above it, with the title and the X, belongs to [Sheet](?path=/docs/screens-and-navigation-modals-sheet--docs) and [Full-screen Modal](?path=/docs/screens-and-navigation-modals-full-screen-modal--docs).
 
 - What is put inside comes beside the description, such as the player's gold at a shop.
 - \`%user_name%\` in the quote becomes the player's name.

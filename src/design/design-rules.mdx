@@ -14,11 +14,11 @@ Storybook documents components, not every use of them. A new screen doesn't need
 - **Space between buttons.** Full buttons below one another have 8px between them, everywhere. `<app-button>` does that itself, so don't set it in a screen. A full button is as wide as what is above it.
 - **Touch size.** Anything to tap takes taps in at least 48 × 48px, even if it looks smaller. Full-width buttons are the exception: they are 36px tall.
 - **Color.** Green is for taking something. Say what a color means in words too, never with color alone.
-- **Modals.** A modal is anything that opens on top of the screen you are on and has to be closed to get back. We don't call them windows or pages. [How they fit together](?path=/docs/components-modals-overview--docs).
-  - **[Sheet](?path=/docs/components-modals-sheet--docs):** slides up over part of the map and can be dragged. Monster, battle site, ley line.
-  - **[Full-screen modal](?path=/docs/components-modals-full-screen-modal--docs):** covers everything. Base, NPC, landmark, runestone, character, journal, battle log.
+- **Modals.** A modal is anything that opens on top of the screen you are on and has to be closed to get back. We don't call them windows or pages. [How they fit together](?path=/docs/screens-and-navigation-modals-overview--docs).
+  - **[Sheet](?path=/docs/screens-and-navigation-modals-sheet--docs):** slides up over part of the map and can be dragged. Monster, battle site, ley line.
+  - **[Full-screen modal](?path=/docs/screens-and-navigation-modals-full-screen-modal--docs):** covers everything. Base, NPC, landmark, runestone, character, journal, battle log.
   - **Drawer:** slides in from the side. Settings.
-- **Closing.** These have an X in the top right corner, not the word "Close": [Close Button](?path=/docs/components-modals-close-button--docs). Its label for screen readers is built in.
+- **Closing.** These have an X in the top right corner, not the word "Close": [Close Button](?path=/docs/screens-and-navigation-modals-close-button--docs). Its label for screen readers is built in.
 - **Red buttons (TENTATIVE).** Solid red for play and fight, red outline for destructive actions, with a confirmation step for anything permanent like deleting an account. Red is also the brand color: play and fight are `kind="realmwalker-brand"`, and destructive actions `kind="destructive"`. The two look the same for now, so `destructive` has no outline yet.
 - **Text.** Buttons say what they do, in one to three words: "Take all", not "OK". A price may come after them. An icon alone gets an `aria-label`.
 - **One exception.** In the inventory list the button shows a state: a filled "✔ Equipped" for what you wear, and "Equip" for the rest. That mixes a button with an indicator, on purpose, because you see at a glance what you wear. Don't do it elsewhere without asking Alice.

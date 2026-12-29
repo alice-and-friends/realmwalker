@@ -18,6 +18,7 @@ const preview: Preview = {
   ],
   parameters: {
     layout: 'centered',
+    options: {storySort: {order: ['Design System', 'Screens and Navigation', ['Screen Map', 'Modals'], 'Components', 'Items']}},
     backgrounds: {
       options: {
         game: {name: 'Game', value: '#121212'},

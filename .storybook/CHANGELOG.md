@@ -2,6 +2,10 @@
 
 What changes in the components, their stories and the design rules. The newest first. The game itself is not in here.
 
+## 2026-12-29
+
+- **Moved** Screen Map and the Modals folder into the new Screens and Navigation category in Storybook, with Screen Map first.
+
 ## 2026-12-28
 
 - **Renamed** two outputs that had the names of DOM events, which the linter doesn't allow: Item Sheet's `toggle` is now `toggleEquipped`, and Split Stack's `cancel` is `cancelSplit`. They look and work the same.

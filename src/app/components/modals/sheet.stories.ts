@@ -3,7 +3,7 @@ import {SHEET_OPTIONS, SheetComponent} from './sheet.component';
 import {inModals, inside, phones} from './story-modals';
 
 const meta: Meta<SheetComponent> = {
-  title: 'Components/Modals/Sheet',
+  title: 'Screens and Navigation/Modals/Sheet',
   component: SheetComponent,
   tags: ['autodocs'],
   decorators: [inModals],
@@ -15,7 +15,7 @@ A modal that slides up over part of the map: \`<app-sheet heading="Encounter" (c
 - It opens over 60% of the screen and can be dragged to 85%. Open it with \`openSheet()\` of \`ModalService\`, so that every sheet does the same.
 - Ways out: the X, swipe down, tap the map, or Back on Android.
 - Put an \`<ion-content>\` inside, and an \`<ion-footer>\` if it needs one. A heading with more than text goes in an element with \`modalHeading\`.
-- If it should cover everything, use [Full-screen Modal](?path=/docs/components-modals-full-screen-modal--docs).
+- If it should cover everything, use [Full-screen Modal](?path=/docs/screens-and-navigation-modals-full-screen-modal--docs).
     `}},
   },
 };
