@@ -5,7 +5,7 @@
 | Platform      | Instruction                                                                                                                                |
 |---------------|--------------------------------------------------------------------------------------------------------------------------------------------|
 | Browser       | Run `ionic serve` for a dev server. Navigate to `http://localhost:8100/`.                                                                  |
-| iOS simulator | Run `ionic capacitor run ios -l --external` for a dev server. [Ionic iOS documentation](https://ionicframework.com/docs/v6/developing/ios) |
+| iOS simulator | Run `ionic serve --ssl --external`, then `npx cap run ios --url https://<lan-ip>:8100`. [Ionic iOS documentation](https://ionicframework.com/docs/v6/developing/ios) |
 
 ## Debugging against device
 
@@ -17,7 +17,7 @@ mkcert localhost 127.0.0.1 ::1 192.168.x.x
 ionic serve --ssl --external
 
 # Run app
-ionic capacitor run android -l --ssl --external --host=192.168.x.x
+npx cap run android --url https://192.168.x.x:8100
 
 # DevTools
 chrome://inspect/#devices
