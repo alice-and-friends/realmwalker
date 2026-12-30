@@ -51,6 +51,7 @@ export class HomePage implements OnInit, OnDestroy {
   markerEntries = new Map<string, { marker: Marker, componentRef: ComponentRef<MapMarkerComponent>, location: RealmLocation }>()
   // loadRealmData: any
   timer: any
+  private expiryTimer: ReturnType<typeof setTimeout> | undefined
   positionSubscription: Subscription | undefined
   private stopHpRefresh: (() => void) | undefined
   // Requests for the map data can overlap: the number of the last one sent, and of the newest one shown
@@ -91,7 +92,8 @@ export class HomePage implements OnInit, OnDestroy {
 
     // Update markers in place: add new locations, drop missing ones, refresh the rest
     const seen = new Set<string>();
-    this.locations.forEach((location: RealmLocation) => {
+    const current = this.locations.filter(location => !this.isExpired(location));
+    current.forEach((location: RealmLocation) => {
       seen.add(location.id);
       const entry = this.markerEntries.get(location.id);
       if (entry) {
@@ -103,7 +105,26 @@ export class HomePage implements OnInit, OnDestroy {
     this.markerEntries.forEach((entry, id) => {
       if (!seen.has(id)) this.removeMarker(id);
     });
+    this.scheduleNextExpiry(current);
     console.debug('Load markers completed.')
+  }
+
+  // At the same moment as the countdown on the marker. The server can list a location for some seconds longer
+  private isExpired(location: RealmLocation): boolean {
+    return !!location.expiresAt && location.expiresAt.getTime() <= Date.now();
+  }
+
+  // Takes a location off the map when its countdown reaches 0, also if the map data isn't loaded again. Looks at the
+  // clock every second instead of waiting the whole time, because timers stand still while the phone sleeps
+  private scheduleNextExpiry(shown: RealmLocation[]) {
+    clearTimeout(this.expiryTimer);
+    const times = shown.flatMap(location => location.expiresAt ? [location.expiresAt.getTime()] : []);
+    if (!times.length) return;
+
+    this.expiryTimer = setTimeout(() => {
+      if (shown.some(location => this.isExpired(location))) this.applyMarkers();
+      else this.scheduleNextExpiry(shown);
+    }, Math.min(Math.min(...times) - Date.now(), 1_000));
   }
 
   loadRealmData() {
@@ -165,6 +186,7 @@ export class HomePage implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.stopHpRefresh?.();
     clearInterval(this.timer);
+    clearTimeout(this.expiryTimer);
     this.positionSubscription?.unsubscribe();
     this.clearMarkers();
     this.mapService.destroyMap();

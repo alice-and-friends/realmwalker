@@ -1,5 +1,5 @@
 import {Component, ViewEncapsulation} from "@angular/core";
-import {TestBed} from "@angular/core/testing";
+import {fakeAsync, TestBed, tick} from "@angular/core/testing";
 import mapboxgl from "mapbox-gl";
 import {of, Subject} from "rxjs";
 import {HomePage} from './home.page';
@@ -126,6 +126,64 @@ describe('HomePage', () => {
     answer(1, 'defeated');
     answer(0, 'active');
     expect(page.locations[0].status as string).toBe('defeated');
+  });
+
+  describe('when a countdown reaches 0', () => {
+    // The seconds until each location expires, or null without a countdown
+    function show(expiries: Record<string, number | null>) {
+      page.loadRealmData();
+      requests[requests.length - 1].next({events: {active: []}, locations: Object.entries(expiries).map(([id, seconds]) => ({
+        id, type: 'MonsterSpawn', status: 'active', coordinates: {latitude: 0, longitude: 0},
+        expiresAt: seconds === null ? undefined : new Date(Date.now() + seconds * 1_000),
+      }))});
+    }
+    const shown = () => [...page.markerEntries.keys()];
+
+    it('takes each monster off the map at its own time, without asking the server', fakeAsync(() => {
+      show({later: 60, first: 10, stays: null});
+      tick(9_000);
+      expect(shown()).toEqual(['later', 'first', 'stays']);
+      tick(2_000);
+      expect(shown()).toEqual(['later', 'stays']);
+      tick(50_000);
+      expect(shown()).toEqual(['stays']);
+      expect(mapService.removeMarker).toHaveBeenCalledTimes(2);
+      expect(requests.length).toBe(1);
+    }));
+
+    // The server's job can run some seconds after the countdown
+    it('keeps a monster away that the server still lists', fakeAsync(() => {
+      show({monster: 10});
+      tick(11_000);
+      show({monster: -1});
+      expect(shown()).toEqual([]);
+      expect(mapService.addMarker).toHaveBeenCalledTimes(1);
+    }));
+
+    it('follows a countdown that changed or was cancelled', fakeAsync(() => {
+      show({longer: 10, beaten: 10});
+      show({longer: 30, beaten: null});
+      tick(11_000);
+      expect(shown()).toEqual(['longer', 'beaten']);
+      tick(20_000);
+      expect(shown()).toEqual(['beaten']);
+    }));
+
+    // Timers stand still while the phone sleeps, and the clock doesn't
+    it('catches up within a second after the phone slept', fakeAsync(() => {
+      show({monster: 480});
+      const wakesAt = Date.now() + 600_000;
+      spyOn(Date, 'now').and.returnValue(wakesAt);
+      tick(1_000);
+      expect(shown()).toEqual([]);
+    }));
+
+    it('stops with the page', fakeAsync(() => {
+      mapService.clearAllMarkers = mapService.destroyMap = () => {};
+      show({monster: 10});
+      page.ngOnDestroy(); // fakeAsync fails if a timer is left
+      expect(shown()).toEqual([]);
+    }));
   });
 
   it('shows a base on the map as soon as it is built', async () => {

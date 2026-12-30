@@ -49,7 +49,7 @@ export class RealmLocation {
         break;
     }
     if (data.expiresAt) {
-      this.expiresAt = new Date(data.expiresAt)
+      this.expiresAt = new Date(new Date(data.expiresAt).getTime() + timeDiff)
     }
   }
 }
