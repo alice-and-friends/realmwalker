@@ -82,4 +82,29 @@ describe('LocationService', () => {
     expect(watches.length).toBe(1);
     expect(service.tracking).toBeFalse();
   });
+
+  it('ignores a late error from a watch that was stopped', async () => {
+    fakeDevice('granted', 'fix');
+    await service.trackUserLocation();
+    await settle();
+
+    await service.stopTracking();
+    watches[0].error(timedOut);
+    await settle();
+
+    expect(watches.length).toBe(1);
+    expect(service.tracking).toBeFalse();
+  });
+
+  it('does not start watching when stopped while the first fix is pending', async () => {
+    fakeDevice('granted', 'fix');
+    const starting = service.trackUserLocation();
+
+    await service.stopTracking();
+    await starting;
+    await settle();
+
+    expect(watches.length).toBe(0);
+    expect(service.tracking).toBeFalse();
+  });
 });

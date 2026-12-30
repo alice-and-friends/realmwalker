@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Live reload reaches the dev server over the local network, which Android 17 asks permission for.
-         Grant it in the app's settings on the phone (Nearby devices). -->
+         How to grant it is in AGENTS.md, under Commands. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 </manifest>

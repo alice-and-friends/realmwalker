@@ -30,7 +30,7 @@ More detail:
 |---|---|
 | Dev server (browser) | `ionic serve` (or `npm start`), then https://localhost:8100 (HTTPS, see Local development). In desktop Chrome, emulate a phone viewport |
 | Dev server against a phone | `mkcert localhost 127.0.0.1 ::1 <lan-ip>`, then `ionic serve --ssl --external` |
-| Run on device with live reload | With the dev server running for a phone, and `ng build` run once: `npx cap run android --url https://<lan-ip>:8100` (or `ios`). On Android 17, allow Nearby devices in the app settings |
+| Run on device with live reload | With the dev server running for a phone, and `ng build` run once: `npx cap run android --url https://<lan-ip>:8100` (or `ios`). On Android 17, first run `adb shell pm grant app.realmwalker android.permission.ACCESS_LOCAL_NETWORK` |
 | Debug on Android | `chrome://inspect/#devices` |
 | Build | `ng build` (production config swaps in `environment.prod.ts`) |
 | Tests | `ng test` |

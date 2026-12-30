@@ -34,6 +34,7 @@ export class LocationService {
   private lifecycleListenersAdded = false
   private retry: ReturnType<typeof setTimeout> | undefined
   public retryDelayMs = 5_000
+  private stops = 0 // Tells work begun before a stop that it is out of date
   public permissionsOK: boolean | undefined
   public permissionError: string | undefined
   public tracking: boolean = false;
@@ -166,6 +167,7 @@ export class LocationService {
   }
 
   public async trackUserLocation() {
+    const stops = this.stops
     await this.testPermissions()
     if (!this.permissionsOK) {
       console.error('Abort trackUserLocation, permissions do not check out')
@@ -173,13 +175,14 @@ export class LocationService {
     }
 
     this.addLifecycleListeners();
-    if (this.tracking) return;
+    if (this.tracking || stops !== this.stops) return;
 
     console.debug('Location service starting to track')
     try {
       this.watcher = Geolocation.watchPosition(
         this.positionOptions,
         (position, err) => {
+          if (stops !== this.stops) return // A stopped watch can still report
           if (err) {
             console.error(err)
             this.restartTracking()
@@ -211,6 +214,7 @@ export class LocationService {
   }
 
   public async stopTracking() {
+    this.stops++;
     clearTimeout(this.retry);
     const watcher = this.watcher;
     this.watcher = undefined;
