@@ -4,7 +4,7 @@ What changes in the components, their stories and the design rules. The newest f
 
 ## 2026-12-30
 
-- **Added** Battle Log: its new wording, in the style of the old narrator, in a fight against one snake, with two players against two snakes from three points of view, and against two different monsters. The game still has the old wording.
+- **Added** Battle Log: its new wording, in the style of the old narrator, in a fight against one snake, with two players against two snakes from three points of view, against two different monsters, and when you die. The game still has the old wording.
 - **Changed** the templates of the components and of Button's story to Angular's new `@if` and `@for`. They look and work the same.
 - **Renamed** in the code only: the monster's modal is `MonsterSpawnModalComponent` now, and the stories follow. Nothing looks different.
 

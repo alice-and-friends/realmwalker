@@ -117,6 +117,35 @@ const twoSnakes: [jane: string, john: string, onlooker: string][][] = [
 ];
 const seenBy = (viewer: 0 | 1 | 2) => battle(...twoSnakes.map(turn => turn.map(views => views[viewer])));
 
+// Both start after a while, with 20 HP left
+const killedByABlow = battle(
+  [
+    'You miss the cave troll.',
+    'You lose [14|bludgeoning] hitpoints due to an attack by the cave troll.',
+  ],
+  [
+    'The cave troll loses [12|piercing] hitpoints due to your attack.',
+    'You lose [15|bludgeoning] hitpoints due to an attack by the cave troll. {(9 overkill)}',
+    'The cave troll defeats you.',
+    'You are dead.',
+  ],
+);
+
+const killedByPoison = battle(
+  [
+    'The snake loses [12|piercing] hitpoints due to your attack.',
+    'You lose [13|piercing] hitpoints due to an attack by the snake. You are [poisoned|poison].',
+    'You lose [5|poison] hitpoints due to the snake\'s [poison|poison].',
+  ],
+  [
+    'You miss the snake.',
+    'The snake misses you.',
+    'You lose [5|poison] hitpoints due to the snake\'s [poison|poison]. {(3 overkill)}',
+    'The snake defeats you.',
+    'You are dead.',
+  ],
+);
+
 // Seen by Jane, who doesn't make it
 const snakeAndTroll = battle(
   [
@@ -200,10 +229,19 @@ The same battle as Jane, John and someone watching read it. Both monsters are sn
   }),
 };
 
+export const YouDie: Story = {
+  name: 'You die',
+  parameters: {docs: {description: {story: 'From a blow, and from poison after the snake has missed. "You are dead." is always the last line.'}}},
+  render: () => ({
+    props: {killedByABlow, killedByPoison},
+    template: phones(400, [['Killed by a blow', 'killedByABlow'], ['Killed by poison', 'killedByPoison']]),
+  }),
+};
+
 export const DifferentMonsters: Story = {
-  name: 'Two different monsters, and a defeat',
+  name: 'Two different monsters',
   parameters: {docs: {description: {story: 'Jane\'s side of a battle that she and John lose. There is one of each monster, so it is "the snake" and "the cave troll".'}}},
-  render: () => ({props: {snakeAndTroll}, template: phones(560, [['Jane', 'snakeAndTroll']])}),
+  render: () => ({props: {snakeAndTroll}, template: phones(480, [['Jane', 'snakeAndTroll']])}),
 };
 
 export const OtherLines: Story = {
