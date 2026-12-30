@@ -17,7 +17,7 @@ More detail:
 ## Stack
 
 - Angular 21 (NgModules, lazy-loaded page modules, Zone.js change detection via `provideZoneChangeDetection()` in `main.ts`, `strict` + `strictTemplates`), TypeScript 5.9, RxJS 7.5. Still the webpack `browser` builder, not the esbuild `application` builder
-- Ionic 9 for UI. NgModule apps import from `@ionic/angular/lazy`, not `@ionic/angular`. Capacitor 6 for native iOS (`ios/`) and Android (`android/`). App id `app.realmwalker`
+- Ionic 9 for UI. NgModule apps import from `@ionic/angular/lazy`, not `@ionic/angular`. Capacitor 9 for native iOS (`ios/`, CocoaPods, iOS 16+) and Android (`android/`, Android 8+). App id `app.realmwalker`
 - `@auth0/auth0-angular` for login (PKCE, refresh tokens, localStorage cache; native redirect via `@capacitor/browser`)
 - `mapbox-gl` 3.x for the map (custom style from Mapbox Studio), imported as `import mapboxgl from 'mapbox-gl'`. Its bundled types need `geojson` in `tsconfig.app.json` `types`
 - `@capacitor/geolocation`, haptics, native-audio, status-bar, keyboard
@@ -36,7 +36,7 @@ More detail:
 | Tests | `ng test` |
 | Tests, once and without a window | `ng test --watch=false --browsers=ChromeHeadless` |
 | Merge a finished branch | `~/code/realmwalker/.agent-tools/merge-feature <branch>`, for both repos. See Merging in `realmwalker-api`'s `AGENTS.md` |
-| Lint, must pass before a merge (see Working agreement) | `npm run lint`, with Node 22 |
+| Lint, must pass before a merge (see Working agreement) | `npm run lint`, with Node 24 |
 
 The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
 
@@ -67,7 +67,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
   - A broken or missing client cert makes `ionic serve` fail with `error:0480006C:PEM routines::no start line`.
 - **The app makes no API calls until you log in with Auth0.** `UserService.autoLogin()` stops with "Auto-login halted: Auth0 not authenticated" in the console. The main menu then shows "Not logged in" and "Not connected to game server". That's expected before login, not a connection fault. The first API call after login is `GET /v1/users/me`.
 - Quick checks from the app's devtools console: `fetch('http://localhost:3000/api/v1/users/me')` should return 401 (the server is up, no token). If `https://localhost:3001/...` fails with "Failed to fetch", open it in a tab to see whether the certificate is the problem.
-- **Node:** use Node 22 LTS (`.nvmrc`; run `nvm use` in the repo). Node 19.4 stays the nvm default on wonderland for other projects. Angular 22 will need Node 22.22+ and TypeScript 6.
+- **Node:** use Node 24 LTS (`.nvmrc`; run `nvm use` in the repo). The Capacitor CLI needs it. Node 19.4 stays the nvm default on wonderland for other projects. Angular 22 will need Node 22.22+ and TypeScript 6.
 - **Browser:** Alice runs the services on her Mac "wonderland" and tests in Chrome there. She has more than one machine with a similar name, so an assistant driving Chrome should confirm which browser is on the machine running the services before opening localhost URLs.
 
 ## Map of the code (`src/app/`)
@@ -109,10 +109,11 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 ## Future work
 
 - **Angular/Ionic upgrade follow-ups** (upgrade to Angular 21, 2026-12-13):
-  - Ionic 9 officially supports Capacitor 7+ and iOS 16+. The app is still on Capacitor 6 with an iOS 15 deployment target. Codex found no concrete break, but it is outside Ionic's support matrix. Dropping iOS 15 is Alice's call.
+  - iOS uses CocoaPods, whose public repository stopped taking new versions in December 2026. Moving to Swift Package Manager (`npx cap spm-migration-assistant`) is the way to get later versions of native libraries.
+  - `pod install` needs `LANG=en_US.UTF-8` and the CocoaPods version named at the end of `ios/App/Podfile.lock`.
   - `IonicModule` is deprecated in Ionic 9 (console warning). Move to `provideIonicAngular()`.
   - Optional modernisation, deliberately skipped to keep the upgrade small: standalone components, `inject()`, the esbuild `application` builder. The matching angular-eslint rules are turned off in `eslint.config.mjs`.
-  - Mapbox GL JS v3 needs WebGL2. iOS 15+ Safari and Chromium 89+ WebViews have it.
+  - Mapbox GL JS v3 needs WebGL2. iOS 16+ Safari and Chromium 89+ WebViews have it.
 
 - **Overhaul the auth flow** (Alice, 2026-12-13). Things noticed so far, all unchanged:
   - Login runs from three places: `UserService.init()` (an `APP_INITIALIZER`), the native deep-link handler in `app.component.ts`, and `MainMenuPage.nativeLogin()`. Nothing re-runs it from a single auth-state subscription.
