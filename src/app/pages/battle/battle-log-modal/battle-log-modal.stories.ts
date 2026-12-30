@@ -24,10 +24,10 @@ const battle = (...turns: string[][]): BattleLogTurn[] => turns.map((lines, inde
 const oneSnake = battle(
   [
     'The snake loses [12|piercing] hitpoints due to your attack.',
-    'The snake misses you.',
+    'The snake\'s attack missed.',
   ],
   [
-    'You miss the snake.',
+    'Your attack missed.',
     'You lose [3|piercing] hitpoints due to an attack by the snake. You are [poisoned|poison].',
     'You lose [3|poison] hitpoints due to the snake\'s [poison|poison].',
   ],
@@ -50,7 +50,7 @@ const twoSnakes: [jane: string, john: string, onlooker: string][][] = [
       'A snake loses [12|piercing] hitpoints due to an attack by Jane.',
       'A snake loses [12|piercing] hitpoints due to an attack by Jane.',
     ],
-    ['John misses a snake.', 'You miss a snake.', 'John misses a snake.'],
+    ['John\'s attack missed.', 'Your attack missed.', 'John\'s attack missed.'],
     [
       'You lose [3|piercing] hitpoints due to an attack by a snake. You are [poisoned|poison].',
       'Jane loses [3|piercing] hitpoints due to an attack by a snake. Jane is [poisoned|poison].',
@@ -79,7 +79,7 @@ const twoSnakes: [jane: string, john: string, onlooker: string][][] = [
       'You are healed for [25|healing] hitpoints. {(18 overheal)}',
       'John is healed for [25|healing] hitpoints. {(18 overheal)}',
     ],
-    ['A snake misses you.', 'A snake misses Jane.', 'A snake misses Jane.'],
+    ['A snake\'s attack missed.', 'A snake\'s attack missed.', 'A snake\'s attack missed.'],
     [
       'You lose [3|poison] hitpoints due to a snake\'s [poison|poison].',
       'Jane loses [3|poison] hitpoints due to a snake\'s [poison|poison].',
@@ -97,7 +97,7 @@ const twoSnakes: [jane: string, john: string, onlooker: string][][] = [
       'A snake loses [13|piercing] hitpoints due to your attack.',
       'A snake loses [13|piercing] hitpoints due to an attack by John.',
     ],
-    ['A snake misses John.', 'A snake misses you.', 'A snake misses John.'],
+    ['A snake\'s attack missed.', 'A snake\'s attack missed.', 'A snake\'s attack missed.'],
     [
       'You lose [3|poison] hitpoints due to a snake\'s [poison|poison].',
       'Jane loses [3|poison] hitpoints due to a snake\'s [poison|poison].',
@@ -106,7 +106,7 @@ const twoSnakes: [jane: string, john: string, onlooker: string][][] = [
     ['The [poison|poison] on you wears off.', 'The [poison|poison] on Jane wears off.', 'The [poison|poison] on Jane wears off.'],
   ],
   [
-    ['You miss a snake.', 'Jane misses a snake.', 'Jane misses a snake.'],
+    ['Your attack missed.', 'Jane\'s attack missed.', 'Jane\'s attack missed.'],
     [
       'A snake loses [12|piercing] hitpoints due to an attack by John. {(7 overkill)}',
       'A snake loses [12|piercing] hitpoints due to your attack. {(7 overkill)}',
@@ -120,7 +120,7 @@ const seenBy = (viewer: 0 | 1 | 2) => battle(...twoSnakes.map(turn => turn.map(v
 // Both start after a while, with 20 HP left
 const killedByABlow = battle(
   [
-    'You miss the cave troll.',
+    'Your attack missed.',
     'You lose [14|bludgeoning] hitpoints due to an attack by the cave troll.',
   ],
   [
@@ -138,8 +138,8 @@ const killedByPoison = battle(
     'You lose [3|poison] hitpoints due to the snake\'s [poison|poison].',
   ],
   [
-    'You miss the snake.',
-    'The snake misses you.',
+    'Your attack missed.',
+    'The snake\'s attack missed.',
     'You lose [3|poison] hitpoints due to the snake\'s [poison|poison]. {(1 overkill)}',
     'The snake defeats you.',
     'You are dead.',
@@ -151,12 +151,12 @@ const snakeAndTroll = battle(
   [
     'The snake loses [12|piercing] hitpoints due to your attack.',
     'The cave troll loses [14|bludgeoning] hitpoints due to an attack by John.',
-    'The snake misses you.',
+    'The snake\'s attack missed.',
     'John loses [22|bludgeoning] hitpoints due to an attack by the cave troll. {(4 overkill)}',
     'The cave troll defeats John.',
   ],
   [
-    'You miss the cave troll.',
+    'Your attack missed.',
     'You lose [4|piercing] hitpoints due to an attack by the snake.',
     'Critical hit! You lose [40|bludgeoning] hitpoints due to an attack by the cave troll. {(9 overkill)}',
     'The cave troll defeats you.',
@@ -203,6 +203,7 @@ What happened in a battle, in the style of the old narrator, which borrows from 
 
 - **Who loses what, and why:** "The snake loses 12 hitpoints due to your attack." A line never names the move.
 - **From the reader's side:** you are "you", and everyone else has a name. The same battle reads differently for each of them.
+- **Misses:** "Your attack missed.", "The snake's attack missed." They don't say who the target was.
 - **Monsters:** "the snake" if it is the only one of its kind in the battle, "a snake" if there were more from the start, also when only one is left.
 - **Numbers are the whole blow.** What was more than needed comes after it in grey: "(3 overkill)", "(15 overheal)".
 - **Colors:** numbers and conditions have the color of their damage type.
@@ -215,7 +216,7 @@ type Story = StoryObj<BattleLogModalComponent>;
 
 export const OneMonster: Story = {
   name: 'One monster',
-  parameters: {docs: {description: {story: 'You against a snake, with a miss from each side, poison, a healing potion and a critical hit.'}}},
+  parameters: {docs: {description: {story: 'You against a snake, with a missed attack from each side, poison, a healing potion and a critical hit.'}}},
   render: () => ({props: {oneSnake}, template: phones(560, [['You', 'oneSnake']])}),
 };
 

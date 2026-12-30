@@ -113,7 +113,7 @@ const screens: Record<string, Screen> = {
   },
   log: {component: BattleLogModalComponent, height: 667, props: {log: [
     {turn: 1, lines: [{text: 'The scorpion loses 12 hitpoints due to your attack.'}, {text: 'You lose 7 hitpoints due to an attack by the scorpion.'}]},
-    {turn: 2, lines: [{text: 'You miss the scorpion.'}, {text: 'You lose 5 hitpoints due to an attack by the scorpion.'}]},
+    {turn: 2, lines: [{text: 'Your attack missed.'}, {text: 'You lose 5 hitpoints due to an attack by the scorpion.'}]},
   ]}},
   compendiumMonster: {component: MonsterModalComponent, height: 667, props: {monster: new Monster({
     ...monster, id: 7, hp: 70, defense: 2, minDamage: 5, maxDamage: 14, autoSpawn: true, dropsGold: false, items: [], resistances: ['poison'],
