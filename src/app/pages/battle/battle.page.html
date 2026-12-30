@@ -65,9 +65,7 @@
           <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
         }
         @case ('waiting') {
-          @if (story.tellingMove) {
-            <ng-container [ngTemplateOutlet]="progress"></ng-container>
-          } @else {
+          @if (!story.tellingMove) {
             <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
           }
         }
@@ -93,10 +91,21 @@
             <app-button kind="secondary" (click)="abandon($event)">Abandon battle</app-button>
           }
         }
-
-        @case ('telling') {
-          <ng-container [ngTemplateOutlet]="progress"></ng-container>
-        }
+      }
+      <!-- One for the move and the events, so that its button keeps the focus -->
+      @if (story.tellingMove || story.state === 'telling') {
+        <div class="progress">
+          <div class="hints">
+            <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>
+          </div>
+          @if (!story.reducedMotion) {
+            <div class="track">
+              @for (run of story.timerRuns; track run) {
+                <div class="fill"></div>
+              }
+            </div>
+          }
+        </div>
       }
     </div>
   </div>
@@ -147,21 +156,6 @@
     </ng-container>
   </app-ending>
 }
-
-<ng-template #progress>
-  <div class="progress">
-    <div class="hints">
-      <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>
-    </div>
-    @if (!story.reducedMotion) {
-      <div class="track">
-        @for (run of story.timerRuns; track run) {
-          <div class="fill"></div>
-        }
-      </div>
-    }
-  </div>
-</ng-template>
 
 <ng-template #hp>
   @if (status) {

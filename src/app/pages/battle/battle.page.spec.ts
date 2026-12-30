@@ -201,10 +201,15 @@ describe('BattlePage', () => {
     open();
     click('Unarmed Strike');
     settle();
+    const tellingMove = fromBottom();
+    tick(EVENT_MS);
+    fixture.detectChanges();
+    expect(all('.dots').length).toBe(1);
     const waiting = fromBottom();
-    answerAndTell();
+    answer.next(new BattleTurnResult(turnData()));
+    fixture.detectChanges();
     settle();
-    expect(waiting).toBe(fromBottom());
+    expect([tellingMove, waiting]).toEqual([fromBottom(), fromBottom()]);
     page.ngOnDestroy();
     flush();
   }));
@@ -215,6 +220,7 @@ describe('BattlePage', () => {
     for (let turn = 0; turn < 2; turn++) {
       click('Unarmed Strike');
       const newest = element().querySelector('.newest');
+      button('Tap to skip ahead').focus();
       answer.next(new BattleTurnResult(turnData()));
       fixture.detectChanges();
       expect(element().querySelector('.newest')).toBe(newest); // A fast answer doesn't interrupt its arrival
@@ -223,6 +229,7 @@ describe('BattlePage', () => {
       expect(text('.story .text .spoken')).toBe('One.');
       expect(element().querySelector('.newest')).not.toBe(newest); // Arrives
       expect(text('.older p:last-child')).toBe('You use Unarmed Strike');
+      expect(document.activeElement).toBe(button('Tap to skip ahead')); // Keeps the focus
       tick(3 * EVENT_MS + TAP_GUARD_MS);
       fixture.detectChanges();
     }
