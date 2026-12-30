@@ -3,7 +3,6 @@ import angular from 'angular-eslint';
 import {defineConfig, globalIgnores} from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-
 // Flags a plain <ion-button> in a template. Use <app-button> instead, so every button shares one look
 const noPlainIonButton = {
   meta: {
