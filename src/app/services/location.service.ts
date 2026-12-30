@@ -32,6 +32,8 @@ export class LocationService {
   private initialized = false
   private watcher: Promise<string> | undefined
   private lifecycleListenersAdded = false
+  private retry: ReturnType<typeof setTimeout> | undefined
+  public retryDelayMs = 5_000
   public permissionsOK: boolean | undefined
   public permissionError: string | undefined
   public tracking: boolean = false;
@@ -111,8 +113,9 @@ export class LocationService {
       console.debug('Location permissions OK ✅')
     }
     catch(err: any) {
-      this.permissionsOK = false;
-      this.permissionError = err.message;
+      // A slow first fix also ends up here, and says nothing about permissions
+      this.permissionsOK = await this.permissionsGranted().catch(() => false);
+      if (!this.permissionsOK) this.permissionError = err.message;
       console.error(err)
     }
   }
@@ -179,6 +182,7 @@ export class LocationService {
         (position, err) => {
           if (err) {
             console.error(err)
+            this.restartTracking()
             return
           }
           if (!position?.coords) {
@@ -200,12 +204,20 @@ export class LocationService {
     }
   }
 
+  // The plugin drops a watch that fails, so it takes a new one to keep following the player
+  private restartTracking() {
+    void this.stopTracking(); // Not awaited, so that a stop arriving meanwhile cancels the retry below
+    this.retry = setTimeout(() => void this.trackUserLocation(), this.retryDelayMs);
+  }
+
   public async stopTracking() {
+    clearTimeout(this.retry);
     const watcher = this.watcher;
     this.watcher = undefined;
     this.tracking = false;
     if (watcher) {
-      await Geolocation.clearWatch({ id: await watcher });
+      // A watch that failed is already gone on native, and clearing it again is refused
+      await Geolocation.clearWatch({ id: await watcher }).catch(err => console.debug(err));
     }
   }
 

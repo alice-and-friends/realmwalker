@@ -5,7 +5,7 @@
 | Platform      | Instruction                                                                                                                                |
 |---------------|--------------------------------------------------------------------------------------------------------------------------------------------|
 | Browser       | Run `ionic serve` for a dev server. Navigate to `http://localhost:8100/`.                                                                  |
-| iOS simulator | Run `ionic serve --ssl --external`, then `npx cap run ios --url https://<lan-ip>:8100`. [Ionic iOS documentation](https://ionicframework.com/docs/v6/developing/ios) |
+| iOS simulator | Run `ng build` once, then `ionic serve --ssl --external`, then `npx cap run ios --url https://<lan-ip>:8100`. [Ionic iOS documentation](https://ionicframework.com/docs/v6/developing/ios) |
 
 ## Debugging against device
 
