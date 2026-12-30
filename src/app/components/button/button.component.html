@@ -1,6 +1,12 @@
 <ion-button mode="md" [expand]="size === 'full' ? 'block' : undefined" [size]="size === 'compact' ? 'small' : undefined"
-            [color]="color" [fill]="fill" [disabled]="off" [attr.aria-label]="name || null">
-  <ion-spinner *ngIf="busy" [attr.slot]="size === 'icon' ? null : 'start'" aria-hidden="true"></ion-spinner>
-  <ng-container *ngIf="busy && busyLabel && size !== 'icon'">{{busyLabel}}</ng-container>
-  <ng-container *ngIf="!hidesLabel"><ng-content></ng-content></ng-container>
+  [color]="color" [fill]="fill" [disabled]="off" [attr.aria-label]="name || null">
+  @if (busy) {
+    <ion-spinner [attr.slot]="size === 'icon' ? null : 'start'" aria-hidden="true"></ion-spinner>
+  }
+  @if (busy && busyLabel && size !== 'icon') {
+    <ng-container>{{busyLabel}}</ng-container>
+  }
+  @if (!hidesLabel) {
+    <ng-content></ng-content>
+  }
 </ion-button>

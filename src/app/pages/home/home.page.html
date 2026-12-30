@@ -1,24 +1,28 @@
 <ion-header class="map-toolbar">
   <ion-grid>
     <ion-row class="ion-align-items-center">
-      <ion-col *ngIf="userService.activeUser">
-        <ion-button size="small" fill="clear" (click)="openInventoryModal()">
-          <div class="button-column">
-            <ion-icon slot="icon-only" src="/assets/icon/menu-icon-inventory.svg" class="menu-icon-inventory" color="medium"></ion-icon>
-            <ion-label>Inventory</ion-label>
-          </div>
-        </ion-button>
-        <ion-button size="small" fill="clear" (click)="openJournalModal()">
-          <div class="button-column">
-            <ion-icon slot="icon-only" src="/assets/icon/menu-icon-journal.svg" class="menu-icon-journal" color="medium"></ion-icon>
-            <ion-label>Journal</ion-label>
-          </div>
-        </ion-button>
-      </ion-col>
-      <ion-col *ngIf="userService.activeUser" (click)="openCharacterModal()" [appSound]="SoundAsset.Click" class="ion-text-center">
-        <h1 class="player-title">{{userService.activeUser.name}}</h1>
-        <p>Level {{userService.activeUser.xpLevelReport.level}}</p>
-      </ion-col>
+      @if (userService.activeUser) {
+        <ion-col>
+          <ion-button size="small" fill="clear" (click)="openInventoryModal()">
+            <div class="button-column">
+              <ion-icon slot="icon-only" src="/assets/icon/menu-icon-inventory.svg" class="menu-icon-inventory" color="medium"></ion-icon>
+              <ion-label>Inventory</ion-label>
+            </div>
+          </ion-button>
+          <ion-button size="small" fill="clear" (click)="openJournalModal()">
+            <div class="button-column">
+              <ion-icon slot="icon-only" src="/assets/icon/menu-icon-journal.svg" class="menu-icon-journal" color="medium"></ion-icon>
+              <ion-label>Journal</ion-label>
+            </div>
+          </ion-button>
+        </ion-col>
+      }
+      @if (userService.activeUser) {
+        <ion-col (click)="openCharacterModal()" [appSound]="SoundAsset.Click" class="ion-text-center">
+          <h1 class="player-title">{{userService.activeUser.name}}</h1>
+          <p>Level {{userService.activeUser.xpLevelReport.level}}</p>
+        </ion-col>
+      }
       <ion-col class="ion-text-end">
         <ion-button size="small" fill="clear" (click)="openSettings()">
           <div class="button-column">
@@ -29,23 +33,29 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-  <app-hp-bar
-    *ngIf="userService.activeUser"
-    [hp]="userService.activeUser.hp"
-    [anchoredAt]="userService.hpAnchoredAt"
-    [conditions]="userService.activeUser.conditions"
-    [conditionsReceivedAt]="userService.activeUserReceivedAt"
-    [conditionDisplay]="deviceSettings.conditionDisplay"
-    [paused]="!!userService.battle"
-    [style.--conditions-right]="activeEvents.length ? '44px' : null">
-  </app-hp-bar>
-  <ion-progress-bar
-    *ngIf="userService.activeUser"
-    color="secondary"
-    [value]="userService.activeUser.xpLevelReport.nextLevelProgress/100">
-  </ion-progress-bar>
-  <app-battle-strip *ngIf="userService.battle as battle" [battle]="battle"></app-battle-strip>
-  <app-events-toolbar *ngIf="activeEvents.length" [active]="activeEvents"></app-events-toolbar>
+  @if (userService.activeUser) {
+    <app-hp-bar
+      [hp]="userService.activeUser.hp"
+      [anchoredAt]="userService.hpAnchoredAt"
+      [conditions]="userService.activeUser.conditions"
+      [conditionsReceivedAt]="userService.activeUserReceivedAt"
+      [conditionDisplay]="deviceSettings.conditionDisplay"
+      [paused]="!!userService.battle"
+      [style.--conditions-right]="activeEvents.length ? '44px' : null">
+    </app-hp-bar>
+  }
+  @if (userService.activeUser) {
+    <ion-progress-bar
+      color="secondary"
+      [value]="userService.activeUser.xpLevelReport.nextLevelProgress/100">
+    </ion-progress-bar>
+  }
+  @if (userService.battle; as battle) {
+    <app-battle-strip [battle]="battle"></app-battle-strip>
+  }
+  @if (activeEvents.length) {
+    <app-events-toolbar [active]="activeEvents"></app-events-toolbar>
+  }
 </ion-header>
 
 <div class="map" id="mapContainer"></div>
@@ -59,8 +69,10 @@
   </ion-fab-button>
 </ion-fab>
 
-<ion-fab *ngIf="userService.activeUser?.base === null" slot="fixed" vertical="center" horizontal="start">
-  <ion-fab-button (click)="openConstructionModal()" size="small">
-    <ion-icon name="construct-sharp"></ion-icon>
-  </ion-fab-button>
-</ion-fab>
+@if (userService.activeUser?.base === null) {
+  <ion-fab slot="fixed" vertical="center" horizontal="start">
+    <ion-fab-button (click)="openConstructionModal()" size="small">
+      <ion-icon name="construct-sharp"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+}

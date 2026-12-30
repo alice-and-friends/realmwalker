@@ -2,14 +2,24 @@
 <div class="scroll">
   <div class="content" [ngClass]="size" [class.asking]="opponentIcon">
     <h1 #heading tabindex="-1">{{ending.title}}</h1>
-    <ion-icon *ngIf="ending.icon === 'tombstone'" class="tombstone" src="/assets/icon/tombstone.svg" aria-hidden="true"></ion-icon>
-    <ion-icon *ngIf="opponentIcon" class="opponent" [class.faded]="kind === 'abandon'" [src]="opponentIcon" aria-hidden="true"></ion-icon>
+    @if (ending.icon === 'tombstone') {
+      <ion-icon class="tombstone" src="/assets/icon/tombstone.svg" aria-hidden="true"></ion-icon>
+    }
+    @if (opponentIcon) {
+      <ion-icon class="opponent" [class.faded]="kind === 'abandon'" [src]="opponentIcon" aria-hidden="true"></ion-icon>
+    }
     <ng-content select="[lead]"></ng-content>
-    <p *ngIf="ending.text" class="text">{{ending.text}}</p>
-    <p *ngIf="ending.quote && size !== 'small'" class="quote-box">{{ending.quote}}</p>
-    <div *ngIf="ending.icon === 'banner' || ending.icon === 'run'" class="picture" [ngClass]="ending.icon">
-      <ion-icon [src]="'/assets/icon/' + ending.icon + '.svg'" aria-hidden="true"></ion-icon>
-    </div>
+    @if (ending.text) {
+      <p class="text">{{ending.text}}</p>
+    }
+    @if (ending.quote && size !== 'small') {
+      <p class="quote-box">{{ending.quote}}</p>
+    }
+    @if (ending.icon === 'banner' || ending.icon === 'run') {
+      <div class="picture" [ngClass]="ending.icon">
+        <ion-icon [src]="'/assets/icon/' + ending.icon + '.svg'" aria-hidden="true"></ion-icon>
+      </div>
+    }
     <div class="details"><ng-content></ng-content></div>
   </div>
 </div>

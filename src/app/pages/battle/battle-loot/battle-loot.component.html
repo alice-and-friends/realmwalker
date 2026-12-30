@@ -1,6 +1,8 @@
 <div class="heading">
   <h2>Loot from the {{from}}</h2>
-  <span *ngIf="compact && loot.items.length as count">{{count}} {{count === 1 ? 'item' : 'items'}}</span>
+  @if (compact && loot.items.length; as count) {
+    <span>{{count}} {{count === 1 ? 'item' : 'items'}}</span>
+  }
 </div>
 <!-- Can be focused, so the arrow keys can scroll it -->
 <div class="list" [class.fading]="compact" tabindex="0" role="region" aria-label="Loot">

@@ -10,7 +10,7 @@ import {ButtonModule} from './button.module';
   template: `
     <div [style.display]="display" style="flex-direction: column; box-sizing: content-box; padding: 40px; width: 300px">
       <app-button [kind]="kind" [size]="size" [disabled]="disabled" [busy]="busy" [busyLabel]="busyLabel" [seeThrough]="seeThrough"
-                  aria-label="Name" (click)="presses = presses + 1"><i *ngIf="icon" slot="start">x</i>{{label}}</app-button>
+                  aria-label="Name" (click)="presses = presses + 1">@if (icon) {<i slot="start">x</i>}{{label}}</app-button>
     </div>`,
   standalone: false,
 })

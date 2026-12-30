@@ -1,4 +1,4 @@
-<h2>You<span *ngIf="paused" class="time-left"> · paused</span></h2>
+<h2>You@if (paused) {<span class="time-left"> · paused</span>}</h2>
 <div class="hp">
   <div
     class="track"
@@ -12,13 +12,23 @@
   </div>
   <span aria-hidden="true">{{hp.current}} / {{hp.max}}</span>
 </div>
-<ul *ngIf="conditions.length" aria-label="Conditions">
-  <li *ngFor="let condition of conditions; trackBy: byKey" class="damage-type" [attr.data-damage-type]="condition.damageType">
-    <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
-    <span>{{condition.name}}</span>
-    <span *ngIf="condition.stacks">{{condition.stacks}}</span>
-    <span *ngIf="condition.timeLeft" class="time-left">{{condition.timeLeft}}</span>
-  </li>
-</ul>
-<p *ngIf="warning" class="warning" aria-hidden="true"><app-typed-text [text]="warning.text" [parts]="warning.parts"></app-typed-text></p>
+@if (conditions.length) {
+  <ul aria-label="Conditions">
+    @for (condition of conditions; track condition.key) {
+      <li class="damage-type" [attr.data-damage-type]="condition.damageType">
+        <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
+        <span>{{condition.name}}</span>
+        @if (condition.stacks) {
+          <span>{{condition.stacks}}</span>
+        }
+        @if (condition.timeLeft) {
+          <span class="time-left">{{condition.timeLeft}}</span>
+        }
+      </li>
+    }
+  </ul>
+}
+@if (warning) {
+  <p class="warning" aria-hidden="true"><app-typed-text [text]="warning.text" [parts]="warning.parts"></app-typed-text></p>
+}
 <div class="announcement" role="status">{{announcement}}</div>

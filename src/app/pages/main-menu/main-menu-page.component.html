@@ -20,36 +20,48 @@
   </ion-text>
 
   <div class="status-lights">
-    <p *ngIf="location.permissionsOK; else locationPermissionError">🟢 Device permissions OK</p>
-    <ng-template #locationPermissionError>
+    @if (location.permissionsOK) {
+      <p>🟢 Device permissions OK</p>
+    } @else {
       <p>🔴 Missing location permissions</p>
-    </ng-template>
+    }
 
-    <p *ngIf="location.tracking; else locationNotTracking">🟢 Location service active</p>
-    <ng-template #locationNotTracking>
+    @if (location.tracking) {
+      <p>🟢 Location service active</p>
+    } @else {
       <p>🔴 Location service not working</p>
-    </ng-template>
+    }
 
-    <p *ngIf="auth.isAuthenticated$ | async; else notAuthenticated">
-      🟢 Logged in as {{ (auth.user$ | async)?.email || '' | obfuscateEmail }}
-    </p>
-    <ng-template #notAuthenticated>
+    @if (auth.isAuthenticated$ | async) {
+      <p>
+        🟢 Logged in as {{ (auth.user$ | async)?.email || '' | obfuscateEmail }}
+      </p>
+    } @else {
       <p>🔴 Not logged in</p>
-    </ng-template>
+    }
 
-    <p *ngIf="userService.loggedIn; else notConnected">
-      🟢 Connected to game server
-    </p>
-    <ng-template #notConnected>
+    @if (userService.loggedIn) {
+      <p>
+        🟢 Connected to game server
+      </p>
+    } @else {
       <p>🔴 Not connected to game server</p>
-    </ng-template>
+    }
   </div>
 
   <div class="controls">
-    <app-button *ngIf="(auth.isAuthenticated$ | async) && userService.loggedIn && location.tracking" kind="realmwalker-brand" seeThrough (click)="launchGame()" class="play-button">Play now</app-button>
-    <app-button *ngIf="!location.permissionsOK" seeThrough (click)="location.setup()">Grant permissions</app-button>
-    <app-button *ngIf="(auth.isAuthenticated$ | async) === false" seeThrough (click)="userLoginAction()" class="login-button">Log in</app-button>
-    <app-button *ngIf="(auth.isAuthenticated$ | async)" kind="secondary" seeThrough (click)="userLogoutAction()" class="logout-button">Log out</app-button>
+    @if ((auth.isAuthenticated$ | async) && userService.loggedIn && location.tracking) {
+      <app-button kind="realmwalker-brand" seeThrough (click)="launchGame()" class="play-button">Play now</app-button>
+    }
+    @if (!location.permissionsOK) {
+      <app-button seeThrough (click)="location.setup()">Grant permissions</app-button>
+    }
+    @if ((auth.isAuthenticated$ | async) === false) {
+      <app-button seeThrough (click)="userLoginAction()" class="login-button">Log in</app-button>
+    }
+    @if ((auth.isAuthenticated$ | async)) {
+      <app-button kind="secondary" seeThrough (click)="userLogoutAction()" class="logout-button">Log out</app-button>
+    }
   </div>
 
 </ion-content>

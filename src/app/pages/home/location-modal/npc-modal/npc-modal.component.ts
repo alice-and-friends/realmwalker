@@ -39,8 +39,8 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
 
   setOfferInventoryCount(sold?: SellRow) {
     // What was picked on the other rows stays picked
-    const picked = new Map(this.sellRows.map(row => [this.byStack(0, row), row.amount]))
-    if (sold) picked.delete(this.byStack(0, sold))
+    const picked = new Map(this.sellRows.map(row => [this.byStack(row), row.amount]))
+    if (sold) picked.delete(this.byStack(sold))
     const held = (name: string) => this.inventory!.items.filter(item => item.name === name)
     const count = (items: InventoryItem[]) => items.reduce((sum, item) => sum + item.quantity, 0)
 
@@ -49,7 +49,7 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
       if (!items.length) return []
       if (!items[0].stackable) return [{offer, held: count(items), amount: 1}]
       return items.map(stack => ({offer, stack, held: stack.quantity, amount: 1}))
-    }).map((row: SellRow) => ({...row, amount: Math.min(picked.get(this.byStack(0, row)) ?? 1, row.held)}))
+    }).map((row: SellRow) => ({...row, amount: Math.min(picked.get(this.byStack(row)) ?? 1, row.held)}))
     this.locationObject.sellOffers.forEach((offer: any) => {
       offer._userHas = count(held(offer.name))
     })
@@ -59,7 +59,7 @@ export class NpcModalComponent extends AbstractLocationModalComponent implements
     row.amount = Math.min(Math.max(row.amount + by, 1), row.held)
   }
 
-  byStack(_: number, {offer, stack}: SellRow) {
+  byStack({offer, stack}: SellRow) {
     return `${offer.id}-${stack?.id}`
   }
 

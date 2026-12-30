@@ -1,7 +1,9 @@
 <app-ending kind="abandon" [opponentIcon]="icon">
   <p lead class="consequences">
     This counts as fleeing. You keep your current HP and conditions, and get no xp or loot.
-    <ng-container *ngIf="battle.opponentType === 'dungeon' && battle.opponentName as name">The {{name}} stays on the map.</ng-container>
+    @if (battle.opponentType === 'dungeon' && battle.opponentName; as name) {
+      The {{name}} stays on the map.
+    }
   </p>
   <p class="failed" role="alert">{{failed ? 'That didn\'t work. Try again.' : ''}}</p>
   <ng-container ngProjectAs="[footer]">

@@ -8,85 +8,103 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content *ngIf="user">
-  <div class="padding-10">
-    <div class="ornate-frame-top"></div>
-    <div class="character-summary ion-padding">
-      <h1 class="player-title">{{user.name}}</h1>
-      <p>Level {{user.xpLevelReport.level | number}} • {{user.xpLevelReport.xp | number}} XP</p>
-      <app-hp-bar [hp]="user.hp" [anchoredAt]="userService.hpAnchoredAt" [detailed]="true"></app-hp-bar>
-      <p>You have {{100-user.xpLevelReport.nextLevelProgress}}% to go</p>
-      <ion-progress-bar color="secondary" [value]="user.xpLevelReport.nextLevelProgress/100"></ion-progress-bar>
-      <p>{{user.xpLevelReport.toNextLevel | number}} XP for next level</p>
+@if (user) {
+  <ion-content>
+    <div class="padding-10">
+      <div class="ornate-frame-top"></div>
+      <div class="character-summary ion-padding">
+        <h1 class="player-title">{{user.name}}</h1>
+        <p>Level {{user.xpLevelReport.level | number}} • {{user.xpLevelReport.xp | number}} XP</p>
+        <app-hp-bar [hp]="user.hp" [anchoredAt]="userService.hpAnchoredAt" [detailed]="true"></app-hp-bar>
+        <p>You have {{100-user.xpLevelReport.nextLevelProgress}}% to go</p>
+        <ion-progress-bar color="secondary" [value]="user.xpLevelReport.nextLevelProgress/100"></ion-progress-bar>
+        <p>{{user.xpLevelReport.toNextLevel | number}} XP for next level</p>
+      </div>
+      <div class="ornate-frame-bottom"></div>
     </div>
-    <div class="ornate-frame-bottom"></div>
-  </div>
-  <ion-grid *ngIf="inventoryItems?.length" class="rw-list inventory-list">
-    <ion-row class="ion-align-items-center">
-      <ion-col>
-        <h1>Wearing</h1>
-      </ion-col>
-      <ion-col class="ion-text-end">
-        <ion-chip *ngIf="gold !== undefined" class="coin-icon">
-          <ion-icon src="/assets/icon/two-coins.svg"></ion-icon>
-          <ion-label>{{gold | number}}</ion-label>
-        </ion-chip>
-      </ion-col>
-    </ion-row>
-    <div class="totals">
-      <div><strong><ion-icon src="/assets/icon/inventory/slot-sword.svg" aria-hidden="true"></ion-icon> {{totals.attack}}</strong> <span>Attack</span></div>
-      <div><strong><ion-icon src="/assets/icon/inventory/slot-shield.svg" aria-hidden="true"></ion-icon> {{totals.defense}}</strong> <span>Defense</span></div>
-    </div>
-    <ng-container *ngTemplateOutlet="rows; context: {items: groups.worn}"></ng-container>
+    @if (inventoryItems?.length) {
+      <ion-grid class="rw-list inventory-list">
+        <ion-row class="ion-align-items-center">
+          <ion-col>
+            <h1>Wearing</h1>
+          </ion-col>
+          <ion-col class="ion-text-end">
+            @if (gold !== undefined) {
+              <ion-chip class="coin-icon">
+                <ion-icon src="/assets/icon/two-coins.svg"></ion-icon>
+                <ion-label>{{gold | number}}</ion-label>
+              </ion-chip>
+            }
+          </ion-col>
+        </ion-row>
+        <div class="totals">
+          <div><strong><ion-icon src="/assets/icon/inventory/slot-sword.svg" aria-hidden="true"></ion-icon> {{totals.attack}}</strong> <span>Attack</span></div>
+          <div><strong><ion-icon src="/assets/icon/inventory/slot-shield.svg" aria-hidden="true"></ion-icon> {{totals.defense}}</strong> <span>Defense</span></div>
+        </div>
+        <ng-container *ngTemplateOutlet="rows; context: {items: groups.worn}"></ng-container>
 
-    <ng-container *ngIf="groups.bag.length">
-      <ion-row class="bag-filter ion-align-items-center">
-        <ion-col><h2>In your bag</h2></ion-col>
-        <ion-col size="auto">Filter by type:</ion-col>
-        <ion-col size="auto">
-          <ion-select aria-label="Filter by type" interface="popover" placeholder="all"
-                      [value]="filter" (ionChange)="filter = $event.detail.value">
-            <ion-select-option value="">all</ion-select-option>
-            <ion-select-option *ngFor="let type of bagTypes" [value]="type">{{typeLabel(type)}}</ion-select-option>
-          </ion-select>
-        </ion-col>
-      </ion-row>
-      <ng-container *ngTemplateOutlet="rows; context: {items: shownBag}"></ng-container>
-    </ng-container>
-  </ion-grid>
+        @if (groups.bag.length) {
+          <ion-row class="bag-filter ion-align-items-center">
+            <ion-col><h2>In your bag</h2></ion-col>
+            <ion-col size="auto">Filter by type:</ion-col>
+            <ion-col size="auto">
+              <ion-select aria-label="Filter by type" interface="popover" placeholder="all"
+                [value]="filter" (ionChange)="filter = $event.detail.value">
+                <ion-select-option value="">all</ion-select-option>
+                @for (type of bagTypes; track type) {
+                  <ion-select-option [value]="type">{{typeLabel(type)}}</ion-select-option>
+                }
+              </ion-select>
+            </ion-col>
+          </ion-row>
+          <ng-container *ngTemplateOutlet="rows; context: {items: shownBag}"></ng-container>
+        }
+      </ion-grid>
+    }
 
-  <ng-template #rows let-items="items">
-    <ion-row *ngFor="let item of items; trackBy: trackById" class="rw-list-item" (click)="inspect(item)">
-      <ion-col size="auto">
-        <app-item-icon [item]="item"></app-item-icon>
-      </ion-col>
-      <ion-col role="button" tabindex="0" (keydown.enter)="inspect(item)">
-        <ion-label>{{item.name}}</ion-label>
-        <p class="detail-line compact">{{statLine(item)}}</p>
-        <ion-text color="success">
-          <p *ngFor="let bonus of item.bonuses" class="detail-line compact">{{bonus}}</p>
-        </ion-text>
-      </ion-col>
-      <ion-col *ngIf="item.equipable" size="auto">
-        <!-- Shows what is worn, which no other button does: see the design rules in Storybook -->
-        <app-button size="compact" [kind]="item.equipped ? 'primary' : 'secondary'" [disabled]="changing" (click)="$event.stopPropagation(); toggleEquipped(item)">
-          {{item.equipped ? '✔ Equipped' : 'Equip'}}
-        </app-button>
-      </ion-col>
-    </ion-row>
-  </ng-template>
-
-  <ion-modal class="item-sheet-modal" [isOpen]="!!inspected" [initialBreakpoint]="1" [breakpoints]="[0, 1]"
-             (didDismiss)="inspect(undefined)">
-    <ng-template>
-      <app-item-sheet *ngIf="inspected as item" [item]="item" [worn]="groups.worn" [otherStacks]="otherStacks" [busy]="changing"
-                      (toggleEquipped)="toggleEquipped($event)" (split)="askSplit($event)" (combine)="combine($event)"></app-item-sheet>
+    <ng-template #rows let-items="items">
+      @for (item of items; track item.id) {
+        <ion-row class="rw-list-item" (click)="inspect(item)">
+          <ion-col size="auto">
+            <app-item-icon [item]="item"></app-item-icon>
+          </ion-col>
+          <ion-col role="button" tabindex="0" (keydown.enter)="inspect(item)">
+            <ion-label>{{item.name}}</ion-label>
+            <p class="detail-line compact">{{statLine(item)}}</p>
+            <ion-text color="success">
+              @for (bonus of item.bonuses; track bonus) {
+                <p class="detail-line compact">{{bonus}}</p>
+              }
+            </ion-text>
+          </ion-col>
+          @if (item.equipable) {
+            <ion-col size="auto">
+              <!-- Shows what is worn, which no other button does: see the design rules in Storybook -->
+              <app-button size="compact" [kind]="item.equipped ? 'primary' : 'secondary'" [disabled]="changing" (click)="$event.stopPropagation(); toggleEquipped(item)">
+                {{item.equipped ? '✔ Equipped' : 'Equip'}}
+              </app-button>
+            </ion-col>
+          }
+        </ion-row>
+      }
     </ng-template>
-  </ion-modal>
 
-  <ion-modal class="split-stack-modal" [isOpen]="!!splitting" (didDismiss)="splitting = undefined">
-    <ng-template>
-      <app-split-stack *ngIf="splitting as item" [item]="item" (split)="split($event)" (cancelSplit)="splitting = undefined"></app-split-stack>
-    </ng-template>
-  </ion-modal>
-</ion-content>
+    <ion-modal class="item-sheet-modal" [isOpen]="!!inspected" [initialBreakpoint]="1" [breakpoints]="[0, 1]"
+      (didDismiss)="inspect(undefined)">
+      <ng-template>
+        @if (inspected; as item) {
+          <app-item-sheet [item]="item" [worn]="groups.worn" [otherStacks]="otherStacks" [busy]="changing"
+          (toggleEquipped)="toggleEquipped($event)" (split)="askSplit($event)" (combine)="combine($event)"></app-item-sheet>
+        }
+      </ng-template>
+    </ion-modal>
+
+    <ion-modal class="split-stack-modal" [isOpen]="!!splitting" (didDismiss)="splitting = undefined">
+      <ng-template>
+        @if (splitting; as item) {
+          <app-split-stack [item]="item" (split)="split($event)" (cancelSplit)="splitting = undefined"></app-split-stack>
+        }
+      </ng-template>
+    </ion-modal>
+  </ion-content>
+}

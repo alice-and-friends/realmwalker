@@ -13,9 +13,13 @@
   [attr.aria-valuetext]="fighter.hp + ' / ' + fighter.maxHp">
   <div class="fill" [style.width.%]="percent"></div>
 </div>
-<ul *ngIf="fighter.conditions.length" [attr.aria-label]="'Conditions of ' + fighter.name">
-  <li *ngFor="let condition of fighter.conditions; trackBy: byKey" class="damage-type" [attr.data-damage-type]="condition.damageType">
-    <ion-icon [src]="conditionIcon(condition.key)" aria-hidden="true"></ion-icon>
-    <span>{{condition.name}} {{formatStacks(condition.stacks)}}</span>
-  </li>
-</ul>
+@if (fighter.conditions.length) {
+  <ul [attr.aria-label]="'Conditions of ' + fighter.name">
+    @for (condition of fighter.conditions; track condition.key) {
+      <li class="damage-type" [attr.data-damage-type]="condition.damageType">
+        <ion-icon [src]="conditionIcon(condition.key)" aria-hidden="true"></ion-icon>
+        <span>{{condition.name}} {{formatStacks(condition.stacks)}}</span>
+      </li>
+    }
+  </ul>
+}

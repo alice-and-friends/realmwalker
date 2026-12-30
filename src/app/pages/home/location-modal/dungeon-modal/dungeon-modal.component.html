@@ -1,22 +1,25 @@
 <app-sheet heading="Encounter" (closed)="returnToMap()">
-  <ion-content *ngIf="locationObject">
-    <div class="padding-10">
-      <app-modal-header
-        [icon]="locationObject.monster.icon"
-        [title]="locationObject.monster.name"
-        [description]="'Level '+locationObject.monster.level+' '+locationObject.monster.classification"
-        [quote]="locationObject.monster.description"
-      ></app-modal-header>
-      <p *ngIf="defeated; else fight" class="ion-text-center">This monster has already been defeated.</p>
-      <ng-template #fight>
-        <app-button kind="secondary" (click)="changeEquipment()" [disabled]="loading || loadingBattle">
-          <ion-icon slot="start" src="/assets/icon/switch-weapon.svg"></ion-icon> Change equipment
-        </app-button>
+  @if (locationObject) {
+    <ion-content>
+      <div class="padding-10">
+        <app-modal-header
+          [icon]="locationObject.monster.icon"
+          [title]="locationObject.monster.name"
+          [description]="'Level '+locationObject.monster.level+' '+locationObject.monster.classification"
+          [quote]="locationObject.monster.description"
+        ></app-modal-header>
+        @if (defeated) {
+          <p class="ion-text-center">This monster has already been defeated.</p>
+        } @else {
+          <app-button kind="secondary" (click)="changeEquipment()" [disabled]="loading || loadingBattle">
+            <ion-icon slot="start" src="/assets/icon/switch-weapon.svg"></ion-icon> Change equipment
+          </app-button>
 
-        <app-button kind="realmwalker-brand" (click)="battle()" [disabled]="loading" [busy]="loadingBattle" busyLabel="Starting">
-          <ion-icon slot="start" src="/assets/icon/light-sabers.svg"></ion-icon> Battle!
-        </app-button>
-      </ng-template>
-    </div>
-  </ion-content>
+          <app-button kind="realmwalker-brand" (click)="battle()" [disabled]="loading" [busy]="loadingBattle" busyLabel="Starting">
+            <ion-icon slot="start" src="/assets/icon/light-sabers.svg"></ion-icon> Battle!
+          </app-button>
+        }
+      </div>
+    </ion-content>
+  }
 </app-sheet>

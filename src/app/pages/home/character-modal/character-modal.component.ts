@@ -137,10 +137,6 @@ export class CharacterModalComponent  implements OnInit {
     return type.replace(/_/g, ' ')
   }
 
-  trackById(_: number, item: InventoryItem) {
-    return item.id
-  }
-
   setInventory(inventory: Inventory) {
     this.gold = inventory.gold
     this.inventoryItems = inventory.items

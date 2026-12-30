@@ -60,10 +60,6 @@ export class HpBarComponent implements OnInit, OnChanges, OnDestroy {
     return !this.detailed && this.conditionDisplay === 'inside';
   }
 
-  byKey(_index: number, condition: VisibleCondition): string {
-    return condition.key;
-  }
-
   private update() {
     this.updateHp();
     this.updateConditions();

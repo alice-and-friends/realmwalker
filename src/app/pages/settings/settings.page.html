@@ -9,65 +9,71 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <ion-list *ngIf="activeUser">
-    <ion-item>
-      <ion-checkbox
-        [(ngModel)]="activeUser!.preferences.sound"
-        (ionChange)="onCheckboxChange('sound', $event)"
-        [appSound]="false"
-      >
-        Sound
-      </ion-checkbox>
-    </ion-item>
-    <ion-item>
-      <ion-select
-        [(ngModel)]="activeUser!.preferences.itemFrames"
-        (ionChange)="onSelectChange('itemFrames', $event)"
-        label="Item frames"
-        interface="popover"
-      >
-        <ion-select-option value="None">None</ion-select-option>
-        <ion-select-option value="Plain">Plain</ion-select-option>
-        <ion-select-option value="Rarity">Rarity</ion-select-option>
-      </ion-select>
-    </ion-item>
-    <ion-item>
-      <ion-select
-        [(ngModel)]="mapTilt"
-        (ionChange)="onMapTiltChange($event)"
-        label="Map tilt"
-        interface="popover"
-      >
-        <ion-select-option *ngFor="let option of mapTiltOptions" [value]="option.value">{{ option.label }}</ion-select-option>
-      </ion-select>
-    </ion-item>
-    <ion-item>
-      <ion-select
-        [(ngModel)]="conditionDisplay"
-        (ionChange)="onConditionDisplayChange($event)"
-        label="Conditions on map"
-        interface="popover"
-      >
-        <ion-select-option *ngFor="let option of conditionDisplayOptions" [value]="option.value">{{ option.label }}</ion-select-option>
-      </ion-select>
-    </ion-item>
-    <ion-item>
-      <ion-checkbox
-        [(ngModel)]="activeUser!.preferences.dungeonLevels"
-        (ionChange)="onCheckboxChange('dungeonLevels', $event)"
-      >
-        Levels on map
-      </ion-checkbox>
-    </ion-item>
-    <ion-item>
-      <ion-checkbox
-        [(ngModel)]="activeUser!.preferences.developer"
-        (ionChange)="onCheckboxChange('developer', $event)"
-      >
-        Developer mode
-      </ion-checkbox>
-    </ion-item>
-  </ion-list>
+  @if (activeUser) {
+    <ion-list>
+      <ion-item>
+        <ion-checkbox
+          [(ngModel)]="activeUser!.preferences.sound"
+          (ionChange)="onCheckboxChange('sound', $event)"
+          [appSound]="false"
+          >
+          Sound
+        </ion-checkbox>
+      </ion-item>
+      <ion-item>
+        <ion-select
+          [(ngModel)]="activeUser!.preferences.itemFrames"
+          (ionChange)="onSelectChange('itemFrames', $event)"
+          label="Item frames"
+          interface="popover"
+          >
+          <ion-select-option value="None">None</ion-select-option>
+          <ion-select-option value="Plain">Plain</ion-select-option>
+          <ion-select-option value="Rarity">Rarity</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select
+          [(ngModel)]="mapTilt"
+          (ionChange)="onMapTiltChange($event)"
+          label="Map tilt"
+          interface="popover"
+          >
+          @for (option of mapTiltOptions; track option) {
+            <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select
+          [(ngModel)]="conditionDisplay"
+          (ionChange)="onConditionDisplayChange($event)"
+          label="Conditions on map"
+          interface="popover"
+          >
+          @for (option of conditionDisplayOptions; track option) {
+            <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-checkbox
+          [(ngModel)]="activeUser!.preferences.dungeonLevels"
+          (ionChange)="onCheckboxChange('dungeonLevels', $event)"
+          >
+          Levels on map
+        </ion-checkbox>
+      </ion-item>
+      <ion-item>
+        <ion-checkbox
+          [(ngModel)]="activeUser!.preferences.developer"
+          (ionChange)="onCheckboxChange('developer', $event)"
+          >
+          Developer mode
+        </ion-checkbox>
+      </ion-item>
+    </ion-list>
+  }
 </ion-content>
 <ion-footer>
   <p><a (click)="goToCredits()">Credits</a></p>

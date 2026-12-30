@@ -1,7 +1,9 @@
 <app-ending kind="died">
   <app-death-losses [death]="death"></app-death-losses>
   <ng-container ngProjectAs="[footer]">
-    <p *ngIf="error" role="alert">{{error}}</p>
+    @if (error) {
+      <p role="alert">{{error}}</p>
+    }
     <app-button [busy]="respawning" busyLabel="Respawning" (click)="respawn()">Respawn</app-button>
   </ng-container>
 </app-ending>

@@ -8,21 +8,25 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content *ngIf="journal">
-  <div class="padding-10 ion-text-center">
-    <p>
-      You have discovered {{journal.runestones.discoveredCount}}/{{journal.runestones.undiscoveredCount + journal.runestones.discoveredCount}} runestones.
-    </p>
-  </div>
-  <ion-grid class="rw-list">
-    <ion-row *ngFor="let runestone of journal.runestones.discoveredRunestones" class="rw-list-item">
-      <ion-col size="auto">
-        <ion-icon src="assets/icon/location/runestone.svg" class="rw-list-item-icon"></ion-icon>
-      </ion-col>
-      <ion-col>
-        <ion-label>{{runestone.name}}</ion-label>
-        <p class="detail-line runestone-quote"><i>{{runestone.text}}</i></p>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
-</ion-content>
+@if (journal) {
+  <ion-content>
+    <div class="padding-10 ion-text-center">
+      <p>
+        You have discovered {{journal.runestones.discoveredCount}}/{{journal.runestones.undiscoveredCount + journal.runestones.discoveredCount}} runestones.
+      </p>
+    </div>
+    <ion-grid class="rw-list">
+      @for (runestone of journal.runestones.discoveredRunestones; track runestone) {
+        <ion-row class="rw-list-item">
+          <ion-col size="auto">
+            <ion-icon src="assets/icon/location/runestone.svg" class="rw-list-item-icon"></ion-icon>
+          </ion-col>
+          <ion-col>
+            <ion-label>{{runestone.name}}</ion-label>
+            <p class="detail-line runestone-quote"><i>{{runestone.text}}</i></p>
+          </ion-col>
+        </ion-row>
+      }
+    </ion-grid>
+  </ion-content>
+}

@@ -1,8 +1,14 @@
 <div (click)="handleClick()" class="{{getMarkerClass()}}">
-  <div *ngIf="getDigit()" class="marker-digit">{{getDigit()}}</div>
-  <div *ngIf="location.expiresAt" class="marker-timer">{{location.expiresAt | countdown}}</div>
+  @if (getDigit()) {
+    <div class="marker-digit">{{getDigit()}}</div>
+  }
+  @if (location.expiresAt) {
+    <div class="marker-timer">{{location.expiresAt | countdown}}</div>
+  }
   <div class="marker-graphics" [ngStyle]="{'width.px': iconSize, 'height.px': iconSize}">
     <div class="marker-icon" [innerHTML]="dynamicSvg"></div>
-    <ion-icon *ngIf="location.spooked" src="/assets/icon/location/spooked-npc.svg" color="dark" slot="start" class="marker-icon addon-icon"></ion-icon>
+    @if (location.spooked) {
+      <ion-icon src="/assets/icon/location/spooked-npc.svg" color="dark" slot="start" class="marker-icon addon-icon"></ion-icon>
+    }
   </div>
 </div>

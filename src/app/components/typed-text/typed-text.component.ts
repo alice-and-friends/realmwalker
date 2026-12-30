@@ -17,8 +17,4 @@ export class TypedTextComponent {
   get colored(): boolean {
     return !!this.parts?.some(({damageType}) => damageType);
   }
-
-  byIndex(index: number): number {
-    return index;
-  }
 }

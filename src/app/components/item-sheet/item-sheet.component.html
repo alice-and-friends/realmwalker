@@ -3,44 +3,68 @@
     <app-item-icon [item]="item"></app-item-icon>
     <div>
       <h1>{{item.name}}</h1>
-      <p>{{item.rarity}} {{typeName(item)}}<span *ngIf="item.type === 'weapon'"> · {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span></p>
+      <p>{{item.rarity}} {{typeName(item)}}@if (item.type === 'weapon') {<span> · {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span>}</p>
     </div>
   </div>
 
-  <div class="stats" *ngIf="item.equipable">
-    <div><strong><ion-icon src="/assets/icon/inventory/slot-sword.svg" aria-hidden="true"></ion-icon> {{item.attack || 0}}</strong> <span>Attack</span></div>
-    <div><strong><ion-icon src="/assets/icon/inventory/slot-shield.svg" aria-hidden="true"></ion-icon> {{item.defense || 0}}</strong> <span>Defense</span></div>
-    <div *ngIf="item.weaponAbility"><strong>{{item.weaponAbility}}</strong> <span>Uses</span></div>
-  </div>
+  @if (item.equipable) {
+    <div class="stats">
+      <div><strong><ion-icon src="/assets/icon/inventory/slot-sword.svg" aria-hidden="true"></ion-icon> {{item.attack || 0}}</strong> <span>Attack</span></div>
+      <div><strong><ion-icon src="/assets/icon/inventory/slot-shield.svg" aria-hidden="true"></ion-icon> {{item.defense || 0}}</strong> <span>Defense</span></div>
+      @if (item.weaponAbility) {
+        <div><strong>{{item.weaponAbility}}</strong> <span>Uses</span></div>
+      }
+    </div>
+  }
 
-  <ion-text color="success" *ngIf="item.bonuses?.length">
-    <p *ngFor="let bonus of item.bonuses" class="bonus">{{bonus}}</p>
-  </ion-text>
-
-  <ng-container *ngIf="comparison as compared">
-    <p *ngIf="compared.against">
-      Compared with your {{compared.against}}:
-      <ion-text *ngFor="let difference of compared.differences; let last = last; trackBy: byStat" [color]="difference.by > 0 ? 'success' : 'danger'">
-        {{difference.stat}} {{signed(difference)}}{{last ? '' : ', '}}
-      </ion-text>
-      <span *ngIf="!compared.differences.length">same attack and defense</span>
-    </p>
-    <ion-text color="danger">
-      <p *ngFor="let removed of compared.removes; trackBy: byStat">Removes {{removed.slot}}: {{removed.stat}} {{signed(removed)}}</p>
+  @if (item.bonuses?.length) {
+    <ion-text color="success">
+      @for (bonus of item.bonuses; track bonus) {
+        <p class="bonus">{{bonus}}</p>
+      }
     </ion-text>
-  </ng-container>
+  }
 
-  <p *ngIf="item.value">Value: {{item.value | number}} gold</p>
+  @if (comparison; as compared) {
+    @if (compared.against) {
+      <p>
+        Compared with your {{compared.against}}:
+        @for (difference of compared.differences; track difference.stat; let last = $last) {
+          <ion-text [color]="difference.by > 0 ? 'success' : 'danger'">
+            {{difference.stat}} {{signed(difference)}}{{last ? '' : ', '}}
+          </ion-text>
+        }
+        @if (!compared.differences.length) {
+          <span>same attack and defense</span>
+        }
+      </p>
+    }
+    <ion-text color="danger">
+      @for (removed of compared.removes; track removed.stat) {
+        <p>Removes {{removed.slot}}: {{removed.stat}} {{signed(removed)}}</p>
+      }
+    </ion-text>
+  }
 
-  <app-button *ngIf="item.equipable" [kind]="item.equipped ? 'secondary' : 'primary'" [disabled]="busy" [busy]="busy && pressed === item"
-              [busyLabel]="item.equipped ? 'Unequipping' : 'Equipping'" (click)="pressed = item; toggleEquipped.emit(item)">
-    {{item.equipped ? 'Unequip' : 'Equip'}}
-  </app-button>
+  @if (item.value) {
+    <p>Value: {{item.value | number}} gold</p>
+  }
 
-  <app-button *ngFor="let other of otherStacks; trackBy: byId" kind="secondary" [disabled]="busy" [busy]="busy && pressed === other"
-              busyLabel="Combining" (click)="pressed = other; combine.emit(other)">
-    Combine with stack of {{other.quantity}}
-  </app-button>
-  <app-button *ngIf="item.quantity > 1" kind="secondary" [disabled]="busy" [busy]="busy && pressed === 'split'"
-              busyLabel="Splitting" (click)="pressed = 'split'; split.emit(item)">Split stack</app-button>
+  @if (item.equipable) {
+    <app-button [kind]="item.equipped ? 'secondary' : 'primary'" [disabled]="busy" [busy]="busy && pressed === item"
+      [busyLabel]="item.equipped ? 'Unequipping' : 'Equipping'" (click)="pressed = item; toggleEquipped.emit(item)">
+      {{item.equipped ? 'Unequip' : 'Equip'}}
+    </app-button>
+  }
+
+  @for (other of otherStacks; track other.id) {
+    <app-button kind="secondary" [disabled]="busy" [busy]="busy && pressed === other"
+      busyLabel="Combining" (click)="pressed = other; combine.emit(other)">
+      Combine with stack of {{other.quantity}}
+    </app-button>
+  }
+  @if (item.quantity > 1) {
+    <app-button kind="secondary" [disabled]="busy" [busy]="busy && pressed === 'split'"
+    busyLabel="Splitting" (click)="pressed = 'split'; split.emit(item)">Split stack</app-button>
+  }
 </div>

@@ -1,11 +1,22 @@
-<ng-container *ngIf="death">
+@if (death) {
   <p>{{amuletText}}</p>
   <div class="rule"></div>
-  <p *ngIf="nothingLost; else losses">You lost <b>no xp</b> and <b>no items</b>.</p>
-  <ng-template #losses>
-    <p *ngIf="death.xpLost > 0">You lost <b>{{death.xpLost | number}} xp</b>.</p>
-    <p *ngIf="demoted">You were demoted to <b>level {{death.levelAfter | number}}</b>.</p>
-    <p *ngIf="death.itemsLost.length">You lost <ng-container *ngFor="let item of death.itemsLost; index as i"><b>{{item.text}}</b>{{separator(i)}}</ng-container>.</p>
-    <p *ngIf="itemsKept">Your amulet of loss was used up. You kept your items.</p>
-  </ng-template>
-</ng-container>
+  @if (nothingLost) {
+    <p>You lost <b>no xp</b> and <b>no items</b>.</p>
+  } @else {
+    @if (death.xpLost > 0) {
+      <p>You lost <b>{{death.xpLost | number}} xp</b>.</p>
+    }
+    @if (demoted) {
+      <p>You were demoted to <b>level {{death.levelAfter | number}}</b>.</p>
+    }
+    @if (death.itemsLost.length) {
+      <p>You lost @for (item of death.itemsLost; track item; let i = $index) {
+        <b>{{item.text}}</b><ng-container>{{separator(i)}}</ng-container>
+      }.</p>
+    }
+    @if (itemsKept) {
+      <p>Your amulet of loss was used up. You kept your items.</p>
+    }
+  }
+}

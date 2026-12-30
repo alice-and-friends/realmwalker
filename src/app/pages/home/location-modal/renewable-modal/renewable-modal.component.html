@@ -8,30 +8,40 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content *ngIf="locationObject && !loading">
-  <div class="rw-flex-stack">
-    <div class="padding-10">
-      <app-modal-header
-        [title]="locationObject.name"
-        [icon]="locationObject.icon"
-        [iconBorder]="false"
-        iconColor="medium"
-      >
-      </app-modal-header>
+@if (locationObject && !loading) {
+  <ion-content>
+    <div class="rw-flex-stack">
+      <div class="padding-10">
+        <app-modal-header
+          [title]="locationObject.name"
+          [icon]="locationObject.icon"
+          [iconBorder]="false"
+          iconColor="medium"
+          >
+        </app-modal-header>
+      </div>
+      @if (locationObject.inventory.items.length) {
+        <p class="ion-text-center">You find the following:</p>
+      }
+      @if (!locationObject.inventory.items.length) {
+        <p class="ion-text-center">There's nothing here.</p>
+      }
+      <app-item-list [items]="locationObject.inventory.items"></app-item-list>
+      @if (locationObject.nextGrowthAt) {
+        <ion-grid class="rw-list no-padding-top">
+          <ion-row class="timer-box-wrap">
+            <ion-col class="timer-box">
+              <p>Next item in: {{ locationObject.nextGrowthAt | countdown }}</p>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      }
+      <div class="padding-10 modal-controls">
+        @if (locationObject.inventory.items.length) {
+          <app-button kind="success" (click)="collectAll()">Take all</app-button>
+        }
+        <app-button [kind]="locationObject.inventory.items.length ? 'secondary' : 'primary'" (click)="returnToMap()">{{locationObject.inventory.items.length ? 'No thanks': 'Close'}}</app-button>
+      </div>
     </div>
-    <p *ngIf="locationObject.inventory.items.length" class="ion-text-center">You find the following:</p>
-    <p *ngIf="!locationObject.inventory.items.length" class="ion-text-center">There's nothing here.</p>
-    <app-item-list [items]="locationObject.inventory.items"></app-item-list>
-    <ion-grid *ngIf="locationObject.nextGrowthAt" class="rw-list no-padding-top">
-      <ion-row class="timer-box-wrap">
-        <ion-col class="timer-box">
-          <p>Next item in: {{ locationObject.nextGrowthAt | countdown }}</p>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-    <div class="padding-10 modal-controls">
-      <app-button *ngIf="locationObject.inventory.items.length" kind="success" (click)="collectAll()">Take all</app-button>
-      <app-button [kind]="locationObject.inventory.items.length ? 'secondary' : 'primary'" (click)="returnToMap()">{{locationObject.inventory.items.length ? 'No thanks': 'Close'}}</app-button>
-    </div>
-  </div>
-</ion-content>
+  </ion-content>
+}

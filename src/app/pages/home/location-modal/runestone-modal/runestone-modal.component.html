@@ -8,30 +8,33 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content *ngIf="locationObject && !loading">
-  <div class="rw-flex-stack space-between">
-    <div class="padding-10">
-      <app-modal-header
-        [title]="locationObject.name"
-        icon="/assets/icon/location/runestone.svg"
-        [iconBorder]="false"
-        iconColor="medium"
-      >
-      </app-modal-header>
-    </div>
-    <p class="runestone">{{locationObject.text}}</p>
-    <div class="padding-10 runestone-controls">
-      <div *ngIf="!locationObject.discovered; else discovered">
-        <p>&nbsp;<!-- keep this to prevent layout jumps when discovering --></p>
-        <app-button kind="success" (click)="addToJournal()">Add to Journal</app-button>
+@if (locationObject && !loading) {
+  <ion-content>
+    <div class="rw-flex-stack space-between">
+      <div class="padding-10">
+        <app-modal-header
+          [title]="locationObject.name"
+          icon="/assets/icon/location/runestone.svg"
+          [iconBorder]="false"
+          iconColor="medium"
+          >
+        </app-modal-header>
       </div>
-      <ng-template #discovered>
-        <p class="ion-text-center">
-          <ion-text color="success"><ion-icon name="checkmark-sharp"></ion-icon></ion-text>
-          <span>&nbsp;Saved to Journal</span>
-        </p>
-        <app-button (click)="returnToMap()">Journey onwards</app-button>
-      </ng-template>
+      <p class="runestone">{{locationObject.text}}</p>
+      <div class="padding-10 runestone-controls">
+        @if (!locationObject.discovered) {
+          <div>
+            <p>&nbsp;<!-- keep this to prevent layout jumps when discovering --></p>
+            <app-button kind="success" (click)="addToJournal()">Add to Journal</app-button>
+          </div>
+        } @else {
+          <p class="ion-text-center">
+            <ion-text color="success"><ion-icon name="checkmark-sharp"></ion-icon></ion-text>
+            <span>&nbsp;Saved to Journal</span>
+          </p>
+          <app-button (click)="returnToMap()">Journey onwards</app-button>
+        }
+      </div>
     </div>
-  </div>
-</ion-content>
+  </ion-content>
+}

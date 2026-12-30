@@ -33,7 +33,7 @@ export default defineConfig([
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended],
     rules: {
-      '@angular-eslint/template/prefer-control-flow': 'warn',
+      '@angular-eslint/template/prefer-control-flow': 'error',
     },
   },
 ]);

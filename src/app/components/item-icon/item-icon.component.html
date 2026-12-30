@@ -1,2 +1,4 @@
 <ion-icon [src]="item.icon" color="dark" class="{{cssClass}}"></ion-icon>
-<span *ngIf="badge" class="count">{{badge}}x</span>
+@if (badge) {
+  <span class="count">{{badge}}x</span>
+}

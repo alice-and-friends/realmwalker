@@ -8,19 +8,21 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content *ngIf="locationObject && !loading">
-  <!--<div class="rw-flex-stack">-->
-  <div class="padding-10">
-    <app-modal-header
-      title="Ley Line"
-      icon="/assets/icon/location/ley-line.svg"
-      [iconBorder]="false"
-    >
-    </app-modal-header>
-  </div>
-  <p class="runestone">{{locationObject.text}}</p>
-  <div class="padding-10 runestone-controls">
-    <app-button (click)="returnToMap()">Journey onwards</app-button>
-  </div>
+@if (locationObject && !loading) {
+  <ion-content>
+    <!--<div class="rw-flex-stack">-->
+    <div class="padding-10">
+      <app-modal-header
+        title="Ley Line"
+        icon="/assets/icon/location/ley-line.svg"
+        [iconBorder]="false"
+        >
+      </app-modal-header>
+    </div>
+    <p class="runestone">{{locationObject.text}}</p>
+    <div class="padding-10 runestone-controls">
+      <app-button (click)="returnToMap()">Journey onwards</app-button>
+    </div>
   <!--</div>-->
 </ion-content>
+}

@@ -1,19 +1,24 @@
-<app-abandon-battle
-  *ngIf="abandoning; else unfinished"
-  [battle]="battle"
-  (keepFighting)="abandoning = false"
-  (over)="onOver($event)">
-</app-abandon-battle>
-<ng-template #unfinished>
+@if (abandoning) {
+  <app-abandon-battle
+    [battle]="battle"
+    (keepFighting)="abandoning = false"
+    (over)="onOver($event)">
+  </app-abandon-battle>
+} @else {
   <app-ending kind="unfinished" [opponentIcon]="icon">
     <p lead class="opponent">
-      <ng-container *ngIf="battle.opponentName as name; else unknown">You're fighting {{article}}<b>{{name}}</b>.</ng-container>
-      <ng-template #unknown>You're in a battle.</ng-template>
+      @if (battle.opponentName; as name) {
+        You're fighting {{article}}<b>{{name}}</b>.
+      } @else {
+        You're in a battle.
+      }
     </p>
-    <app-player-status *ngIf="status" [status]="status" [paused]="true"></app-player-status>
+    @if (status) {
+      <app-player-status [status]="status" [paused]="true"></app-player-status>
+    }
     <ng-container ngProjectAs="[footer]">
       <app-button [disabled]="leaving" (click)="goOn()">Continue</app-button>
       <app-button kind="secondary" [disabled]="leaving" (click)="abandoning = true">Abandon battle</app-button>
     </ng-container>
   </app-ending>
-</ng-template>
+}

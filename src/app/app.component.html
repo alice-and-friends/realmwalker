@@ -1,28 +1,32 @@
 <ion-app>
-  <div *ngIf="auth.isLoading$ | async; else ready">
-    <h1>Loading...</h1>
-  </div>
-  <ng-template #ready>
+  @if (auth.isLoading$ | async) {
+    <div>
+      <h1>Loading...</h1>
+    </div>
+  } @else {
     <!-- Without the pages, so they start afresh, at the same address, once the server has answered -->
-    <app-no-answer *ngIf="userService.loginFailed; else pages"></app-no-answer>
-    <!-- Without the pages too: a broken battle must not get in the way -->
-    <ng-template #pages>
-      <app-unfinished-battle *ngIf="userService.unfinishedBattle; else outlet"></app-unfinished-battle>
-    </ng-template>
-    <ng-template #outlet>
-      <div *ngIf="checkingBattle; else router" class="checking" role="status" aria-label="Loading"><i></i><i></i><i></i></div>
-    </ng-template>
-    <ng-template #router>
+    @if (userService.loginFailed) {
+      <app-no-answer></app-no-answer>
+    } @else if (userService.unfinishedBattle) {
+      <!-- Without the pages too: a broken battle must not get in the way -->
+      <app-unfinished-battle></app-unfinished-battle>
+    } @else if (checkingBattle) {
+      <div class="checking" role="status" aria-label="Loading"><i></i><i></i><i></i></div>
+    } @else {
       <ion-router-outlet></ion-router-outlet>
-    </ng-template>
-  </ng-template>
-  <div *ngIf="location.permissionError" class="debug">
-    <div>permissionError=true</div>
-  </div>
-  <div *ngIf="showDeveloperInfo" class="debug">
-    <div>{{location.latitude}}, {{location.longitude}}</div>
-    <div>Server time: {{serverTime | date:'yyyy-MM-dd HH:mm:ss' : 'UTC'}}</div>
-    <div>Local time: {{clientTime | date:'yyyy-MM-dd HH:mm:ss'}}</div>
-    <div>TimeDiff: {{api.timeDifference}}ms</div>
-  </div>
+    }
+  }
+  @if (location.permissionError) {
+    <div class="debug">
+      <div>permissionError=true</div>
+    </div>
+  }
+  @if (showDeveloperInfo) {
+    <div class="debug">
+      <div>{{location.latitude}}, {{location.longitude}}</div>
+      <div>Server time: {{serverTime | date:'yyyy-MM-dd HH:mm:ss' : 'UTC'}}</div>
+      <div>Local time: {{clientTime | date:'yyyy-MM-dd HH:mm:ss'}}</div>
+      <div>TimeDiff: {{api.timeDifference}}ms</div>
+    </div>
+  }
 </ion-app>

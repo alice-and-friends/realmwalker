@@ -1,2 +1,6 @@
-<span *ngIf="rewards.xpGained > 0">You gained <b>{{rewards.xpGained | number}} xp</b></span>
-<span *ngIf="detailed && levelUp">You reached <b>level {{rewards.levelAfter | number}}</b></span>
+@if (rewards.xpGained > 0) {
+  <span>You gained <b>{{rewards.xpGained | number}} xp</b></span>
+}
+@if (detailed && levelUp) {
+  <span>You reached <b>level {{rewards.levelAfter | number}}</b></span>
+}

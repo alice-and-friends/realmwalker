@@ -1,8 +1,11 @@
-<ng-container *ngIf="colored; else plain">
+@if (colored) {
   <span class="spoken">{{text}}</span>
-  <span class="shown" aria-hidden="true"><span
-    *ngFor="let part of parts; trackBy: byIndex"
-    [class.damage-type]="part.damageType"
-    [attr.data-damage-type]="part.damageType">{{part.text}}</span></span>
-</ng-container>
-<ng-template #plain>{{text}}</ng-template>
+  <span class="shown" aria-hidden="true">
+    @for (part of parts; track $index) {
+      <span [class.damage-type]="part.damageType" [attr.data-damage-type]="part.damageType">{{part.text}}</span>
+    }
+  </span>
+} @else {
+  <!-- Bare text in a block would get a space on each side -->
+  <ng-container>{{text}}</ng-container>
+}

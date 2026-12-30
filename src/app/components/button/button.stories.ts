@@ -91,19 +91,19 @@ export const EveryState: Story = {
     props: {kinds: ['primary', 'secondary', 'realmwalker-brand', 'destructive', 'success']},
     template: phone(`
       <h2 style="margin: 0 0 8px; font-size: 18px">Full</h2>
-      <ng-container *ngFor="let kind of kinds">
+      @for (kind of kinds; track kind) {
         <app-button [kind]="kind">{{kind}}</app-button>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; --button-gap: 0; margin: 8px 0 24px">
           <app-button class="pressed" [kind]="kind">Pressed</app-button>
           <app-button [kind]="kind" disabled>Disabled</app-button>
           <app-button [kind]="kind" busy busyLabel="Busy">Sell</app-button>
         </div>
-      </ng-container>
+      }
 
       <h2 style="margin: 24px 0 8px; font-size: 18px">With an icon</h2>
-      <ng-container *ngFor="let kind of kinds">
+      @for (kind of kinds; track kind) {
         <app-button [kind]="kind">${swords}{{kind}}</app-button>
-      </ng-container>
+      }
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; --button-gap: 0; margin: 8px 0">
         <app-button class="pressed" kind="realmwalker-brand">${swords}Pressed</app-button>
         <app-button kind="realmwalker-brand" disabled>${swords}Disabled</app-button>
@@ -121,13 +121,13 @@ export const EveryState: Story = {
 
         <h2 style="margin: 24px 0 8px; font-size: 18px; text-align: left">Compact</h2>
         ${names}
-        <ng-container *ngFor="let kind of kinds">
+        @for (kind of kinds; track kind) {
           ${states(
             '<app-button size="compact" [kind]="kind">Sell</app-button>',
             '<app-button size="compact" [kind]="kind">Sell</app-button>',
             '<app-button size="compact" [kind]="kind" disabled>Sell</app-button>',
             '<app-button size="compact" [kind]="kind" busy>Sell</app-button>')}
-        </ng-container>
+        }
       </div>
     `),
   }),

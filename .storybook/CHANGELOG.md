@@ -2,6 +2,10 @@
 
 What changes in the components, their stories and the design rules. The newest first. The game itself is not in here.
 
+## 2026-12-30
+
+- **Changed** the templates of the components and of Button's story to Angular's new `@if` and `@for`. They look and work the same.
+
 ## 2026-12-29
 
 - **Moved** Screen Map and the Modals folder into the new Screens and Navigation category in Storybook, with Screen Map first.

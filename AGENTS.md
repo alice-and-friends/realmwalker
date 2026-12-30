@@ -89,6 +89,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
 - **Use the Storybook components, and add new ones there before using them in a screen (Alice, 2026-12-27).** So that everyone who works on the game shares one design language. The design rules are the page Design System / Design Rules in Storybook (`src/design/design-rules.mdx`), and only there. To start it, see Component workshop in [README.md](README.md). A change to the components, stories or rules gets a line in [.storybook/CHANGELOG.md](.storybook/CHANGELOG.md).
 - **Update the screen map with every change to navigation or modals (Alice, 2026-12-28).** In the same branch. That means a new, removed or renamed screen, another kind of window, or another way in, out or between: buttons, Back, swiping, tapping outside, guards and redirects. The map is the page Screens and Navigation / Screen Map in Storybook. Screens and their ways are in `src/design/screens.ts`, the diagram and the findings in `src/design/screen-map.mdx`, and the pictures in `src/design/screens/`. The tests only notice missing addresses, so check the rest yourself.
+- **Templates use `@if`, `@for` and `@switch`**, not `*ngIf`, `*ngFor` or `ngSwitch`. The linter reports the old ones as errors, except in story templates, which it doesn't read. Text directly in a block gets a space on each side. Where that shows, as before a full stop, put it in an `<ng-container>` or on one line with the braces.
 - One method per endpoint in `ApiService`, which maps responses into model classes. Components never call `HttpClient` directly.
 - Time-sensitive models take `timeDifference` (client minus server clock) so countdowns use server time.
 - Icons are SVGs under `src/assets/icon/<category>/<name>.svg`, mostly from game-icons.net. Monster icons are derived from the monster name in kebab case.
@@ -110,7 +111,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 - **Angular/Ionic upgrade follow-ups** (upgrade to Angular 21, 2026-12-13):
   - Ionic 9 officially supports Capacitor 7+ and iOS 16+. The app is still on Capacitor 6 with an iOS 15 deployment target. Codex found no concrete break, but it is outside Ionic's support matrix. Dropping iOS 15 is Alice's call.
   - `IonicModule` is deprecated in Ionic 9 (console warning). Move to `provideIonicAngular()`.
-  - Optional modernisation, deliberately skipped to keep the upgrade small: `@if`/`@for` control flow (`ng generate @angular/core:control-flow`), standalone components, `inject()`, the esbuild `application` builder. The matching angular-eslint rules are turned off in `eslint.config.mjs`.
+  - Optional modernisation, deliberately skipped to keep the upgrade small: standalone components, `inject()`, the esbuild `application` builder. The matching angular-eslint rules are turned off in `eslint.config.mjs`.
   - Mapbox GL JS v3 needs WebGL2. iOS 15+ Safari and Chromium 89+ WebViews have it.
 
 - **Overhaul the auth flow** (Alice, 2026-12-13). Things noticed so far, all unchanged:
@@ -138,4 +139,4 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 
 ## Lists bound to Ionic elements
 
-Do not bind a getter that returns a new list or object to a template with `*ngFor` over Ionic elements: each check recreates them, Ionic schedules another check, and the page can freeze (the inventory item sheet did). Work the value out when the data changes and keep it in a field.
+Do not bind a getter that returns a new list or object to a template with `@for` over Ionic elements: each check recreates them, Ionic schedules another check, and the page can freeze (the inventory item sheet did). Work the value out when the data changes and keep it in a field.

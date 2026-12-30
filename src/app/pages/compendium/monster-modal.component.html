@@ -15,24 +15,31 @@
       </div>
 
       <h2>Attacks</h2>
-      <div *ngFor="let attack of monster.attacks" class="row attack">
-        <div>
-          <div class="name">{{attack.name}}</div>
-          <p><app-typed-text [text]="attack.description.text" [parts]="attack.description.parts"></app-typed-text></p>
+      @for (attack of monster.attacks; track attack) {
+        <div class="row attack">
+          <div>
+            <div class="name">{{attack.name}}</div>
+            <p><app-typed-text [text]="attack.description.text" [parts]="attack.description.parts"></app-typed-text></p>
+          </div>
         </div>
-      </div>
+      }
 
-      <ng-container *ngFor="let protection of protections">
+      @for (protection of protections; track protection) {
         <h2>{{protection.title}}</h2>
-        <div *ngFor="let type of protection.damageTypes" class="row protection damage-type" [attr.data-damage-type]="type">
-          <ion-icon [src]="damageTypeIcon(type)" aria-hidden="true"></ion-icon>
-          <span>{{type | titlecase}}</span>
-        </div>
-      </ng-container>
+        @for (type of protection.damageTypes; track type) {
+          <div class="row protection damage-type" [attr.data-damage-type]="type">
+            <ion-icon [src]="damageTypeIcon(type)" aria-hidden="true"></ion-icon>
+            <span>{{type | titlecase}}</span>
+          </div>
+        }
+      }
 
       <h2>Loot</h2>
-      <app-item-list *ngIf="loot.length; else noLoot" [items]="loot"></app-item-list>
-      <ng-template #noLoot><p class="no-loot">Drops nothing</p></ng-template>
+      @if (loot.length) {
+        <app-item-list [items]="loot"></app-item-list>
+      } @else {
+        <p class="no-loot">Drops nothing</p>
+      }
     </div>
   </ion-content>
 </app-full-screen-modal>

@@ -277,12 +277,8 @@ export class BattlePage implements OnDestroy {
     this.releaseDeathDialog = undefined;
   }
 
-  byLine(_index: number, line: {index: number}): number {
-    return line.index;
-  }
-
   // Several potions share a key
-  byAction(_index: number, action: PlayerAction): string {
+  byAction(action: PlayerAction): string {
     return `${action.key} ${action.inventoryItemId}`;
   }
 }

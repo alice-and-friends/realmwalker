@@ -1,35 +1,55 @@
-<div *ngIf="prediction" class="bar" [class.compact]="!detailed" [class.with-conditions]="conditionsInside">
-  <!-- Screen readers skip what is inside a progressbar, so the conditions are beside it -->
-  <div
-    class="track"
-    role="progressbar"
-    aria-label="HP"
-    aria-valuemin="0"
-    [attr.aria-valuemax]="prediction.max"
-    [attr.aria-valuenow]="prediction.current"
-    [attr.aria-valuetext]="prediction.current + ' / ' + prediction.max">
-    <div class="fill" [style.width.%]="percent"></div>
-    <span *ngIf="!detailed" class="numbers">{{prediction.current}} / {{prediction.max}}</span>
-  </div>
-  <ng-container *ngIf="conditionsInside">
-    <div class="icons">
-      <span *ngFor="let condition of shownIcons; trackBy: byKey" class="icon damage-type" [attr.data-damage-type]="condition.damageType" role="img" [attr.aria-label]="paused ? condition.name + ', paused' : condition.name">
-        <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
-      </span>
-      <span *ngIf="hiddenNames.length" class="more" role="img" [attr.aria-label]="hiddenNames.join(', ')">+{{hiddenNames.length}}</span>
+@if (prediction) {
+  <div class="bar" [class.compact]="!detailed" [class.with-conditions]="conditionsInside">
+    <!-- Screen readers skip what is inside a progressbar, so the conditions are beside it -->
+    <div
+      class="track"
+      role="progressbar"
+      aria-label="HP"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="prediction.max"
+      [attr.aria-valuenow]="prediction.current"
+      [attr.aria-valuetext]="prediction.current + ' / ' + prediction.max">
+      <div class="fill" [style.width.%]="percent"></div>
+      @if (!detailed) {
+        <span class="numbers">{{prediction.current}} / {{prediction.max}}</span>
+      }
     </div>
-    <span *ngIf="healingBlocked" class="not-healing">Not healing</span>
-  </ng-container>
-</div>
-<ng-container *ngIf="detailed && prediction">
+    @if (conditionsInside) {
+      <div class="icons">
+        @for (condition of shownIcons; track condition.key) {
+          <span class="icon damage-type" [attr.data-damage-type]="condition.damageType" role="img" [attr.aria-label]="paused ? condition.name + ', paused' : condition.name">
+            <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
+          </span>
+        }
+        @if (hiddenNames.length) {
+          <span class="more" role="img" [attr.aria-label]="hiddenNames.join(', ')">+{{hiddenNames.length}}</span>
+        }
+      </div>
+      @if (healingBlocked) {
+        <span class="not-healing">Not healing</span>
+      }
+    }
+  </div>
+}
+@if (detailed && prediction) {
   <p>{{prediction.current}} / {{prediction.max}} HP</p>
-  <p *ngIf="regenerationText" class="regeneration">{{regenerationText}}</p>
-</ng-container>
-<ul *ngIf="!detailed && !conditionsInside && visible.length" class="chips" aria-label="Conditions">
-  <li *ngFor="let condition of visible; trackBy: byKey" class="damage-type" [attr.data-damage-type]="condition.damageType">
-    <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
-    <span>{{condition.name}}</span>
-    <span *ngIf="condition.stacks">{{condition.stacks}}</span>
-    <span *ngIf="condition.timeLeft" class="time-left">{{condition.timeLeft}}</span>
-  </li>
-</ul>
+  @if (regenerationText) {
+    <p class="regeneration">{{regenerationText}}</p>
+  }
+}
+@if (!detailed && !conditionsInside && visible.length) {
+  <ul class="chips" aria-label="Conditions">
+    @for (condition of visible; track condition.key) {
+      <li class="damage-type" [attr.data-damage-type]="condition.damageType">
+        <ion-icon [src]="condition.icon" aria-hidden="true"></ion-icon>
+        <span>{{condition.name}}</span>
+        @if (condition.stacks) {
+          <span>{{condition.stacks}}</span>
+        }
+        @if (condition.timeLeft) {
+          <span class="time-left">{{condition.timeLeft}}</span>
+        }
+      </li>
+    }
+  </ul>
+}

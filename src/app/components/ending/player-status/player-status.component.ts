@@ -54,10 +54,6 @@ export class PlayerStatusComponent implements OnInit, OnChanges, OnDestroy {
     return this.hp.max > 0 ? Math.min(Math.max(this.hp.current / this.hp.max * 100, 0), 100) : 0;
   }
 
-  byKey(_index: number, condition: VisibleCondition): string {
-    return condition.key;
-  }
-
   private update() {
     const {hp, anchoredAt, conditions, receivedAt} = this.status;
     this.hp = predictHp(hp, Date.now() - anchoredAt);

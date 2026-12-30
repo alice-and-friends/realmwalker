@@ -2,24 +2,26 @@
   <div>
     <h1>Weapons</h1>
     <ol>
-      <li *ngFor="let item of getItems()">
-        <ion-grid class="ion-no-padding">
-          <ion-row>
-            <ion-col size="auto">
-              <ion-icon [src]="item.icon" color="dark" style="width: 40px; height: 40px;"></ion-icon>
-            </ion-col>
-            <ion-col>
-              <ul class="weapon-attributes">
-                <li><strong>{{item.name}}</strong> #{{item.id}} <span>({{item.rarity}})</span></li>
+      @for (item of getItems(); track item) {
+        <li>
+          <ion-grid class="ion-no-padding">
+            <ion-row>
+              <ion-col size="auto">
+                <ion-icon [src]="item.icon" color="dark" style="width: 40px; height: 40px;"></ion-icon>
+              </ion-col>
+              <ion-col>
+                <ul class="weapon-attributes">
+                  <li><strong>{{item.name}}</strong> #{{item.id}} <span>({{item.rarity}})</span></li>
 
-                <li>Atk: {{item.attack}} <span *ngIf="item.defense">Def: {{item.defense}}</span></li>
-              </ul>
-              <!--<p *ngFor="let text of item.bonuses">{{text}}</p>-->
-            </ion-col>
-          </ion-row>
-        </ion-grid>
-      </li>
+                  <li>Atk: {{item.attack}} @if (item.defense) {<span>Def: {{item.defense}}</span>}</li>
+                </ul>
+                <!--<p *ngFor="let text of item.bonuses">{{text}}</p>-->
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </li>
+      }
     </ol>
     <hr>
-  </div>
-</ion-content>
+    </div>
+  </ion-content>

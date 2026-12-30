@@ -1,116 +1,163 @@
-<div *ngIf="!endingKind && !abandoning" class="battle">
-  <div class="scene">
-    <app-battle-background></app-battle-background>
+@if (!endingKind && !abandoning) {
+  <div class="battle">
+    <div class="scene">
+      <app-battle-background></app-battle-background>
 
-    <div class="top">
-      <button type="button" class="log" [disabled]="!story.battle" (click)="openLog()">Log</button>
-      <h1><ng-container *ngIf="story.battle">Turn {{story.battle.turn}}</ng-container></h1>
-      <button type="button" class="flee" [disabled]="!story.canPlay(story.battle?.flee)" (click)="story.play(story.battle?.flee)">
-        Flee <ion-icon src="/assets/icon/run.svg" aria-hidden="true"></ion-icon>
-      </button>
-    </div>
-
-    <div *ngIf="story.opponent as opponent" class="opponent">
-      <app-battle-stats [fighter]="opponent"></app-battle-stats>
-      <div class="picture" [class.defeated]="opponent.defeated">
-        <ion-icon [src]="opponent.monsterIcon" aria-hidden="true"></ion-icon>
-      </div>
-    </div>
-    <div *ngIf="story.player as player" class="player">
-      <div class="picture" [class.defeated]="player.defeated">
-        <ion-icon src="/assets/icon/character.svg" aria-hidden="true"></ion-icon>
-      </div>
-      <app-battle-stats [fighter]="player"></app-battle-stats>
-    </div>
-  </div>
-
-  <!-- A tap anywhere on the box goes on. The button in it does the same for keyboards and screen readers. -->
-  <div
-    class="area"
-    [class.box]="story.state !== 'choosing'"
-    [class.ticking]="story.state === 'waiting' || story.state === 'telling'"
-    (click)="story.tap()">
-    <div class="said">
-      <!-- Told before, so screen readers don't get them again -->
-      <div class="older" aria-hidden="true">
-        <p *ngFor="let line of story.earlier; trackBy: byLine"><app-typed-text [text]="line.text" [parts]="line.parts"></app-typed-text></p>
-      </div>
-      <div class="story" role="status">
-        <!-- A new element for each event, so that it arrives again. Not the first event if eventIndex is already 0 while
-          waiting, as in the first turn after opening a battle. Known, and left like that (Alice, 2026-12-28). -->
-        <ng-container *ngIf="story.text">
-          <div class="newest" *ngFor="let event of [story.eventIndex]">
-            <p class="text"><app-typed-text [text]="story.text" [parts]="story.parts"></app-typed-text></p>
-          </div>
-        </ng-container>
-        <p *ngIf="story.state === 'waiting' && story.slow">This is taking longer than usual.</p>
-        <p *ngIf="story.state === 'failed'">Your fight is safe. Check your connection and try again.</p>
-      </div>
-    </div>
-
-    <ng-container [ngSwitch]="story.state">
-      <div *ngSwitchCase="'loading'" class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div *ngSwitchCase="'waiting'" class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-
-      <div *ngSwitchCase="'choosing'" class="moves">
-        <button
-          type="button"
-          class="move"
-          *ngFor="let action of story.battle?.moves; trackBy: byAction"
-          [disabled]="action.disabled"
-          (click)="story.play(action)">
-          <span class="name">{{action.name}}</span>
-          <span class="description"><app-typed-text [text]="action.description" [parts]="action.descriptionParts"></app-typed-text></span>
+      <div class="top">
+        <button type="button" class="log" [disabled]="!story.battle" (click)="openLog()">Log</button>
+        <h1>@if (story.battle) {Turn {{story.battle.turn}}}</h1>
+        <button type="button" class="flee" [disabled]="!story.canPlay(story.battle?.flee)" (click)="story.play(story.battle?.flee)">
+          Flee <ion-icon src="/assets/icon/run.svg" aria-hidden="true"></ion-icon>
         </button>
       </div>
 
-      <ng-container *ngSwitchCase="'failed'">
-        <app-button class="retry" (click)="story.retry()">Try again</app-button>
-        <app-button *ngIf="canAbandon" kind="secondary" (click)="abandon($event)">Abandon battle</app-button>
-      </ng-container>
-
-      <div *ngSwitchCase="'telling'" class="progress">
-        <div class="hints">
-          <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>
+      @if (story.opponent; as opponent) {
+        <div class="opponent">
+          <app-battle-stats [fighter]="opponent"></app-battle-stats>
+          <div class="picture" [class.defeated]="opponent.defeated">
+            <ion-icon [src]="opponent.monsterIcon" aria-hidden="true"></ion-icon>
+          </div>
         </div>
-        <div *ngIf="!story.reducedMotion" class="track">
-          <div *ngFor="let run of story.timerRuns" class="fill"></div>
+      }
+      @if (story.player; as player) {
+        <div class="player">
+          <div class="picture" [class.defeated]="player.defeated">
+            <ion-icon src="/assets/icon/character.svg" aria-hidden="true"></ion-icon>
+          </div>
+          <app-battle-stats [fighter]="player"></app-battle-stats>
+        </div>
+      }
+    </div>
+
+    <!-- A tap anywhere on the box goes on. The button in it does the same for keyboards and screen readers. -->
+    <div
+      class="area"
+      [class.box]="story.state !== 'choosing'"
+      [class.ticking]="story.state === 'waiting' || story.state === 'telling'"
+      (click)="story.tap()">
+      <div class="said">
+        <!-- Told before, so screen readers don't get them again -->
+        <div class="older" aria-hidden="true">
+          @for (line of story.earlier; track line.index) {
+            <p><app-typed-text [text]="line.text" [parts]="line.parts"></app-typed-text></p>
+          }
+        </div>
+        <div class="story" role="status">
+          <!-- A new element for each event, so that it arrives again. Not the first event if eventIndex is already 0 while
+          waiting, as in the first turn after opening a battle. Known, and left like that (Alice, 2026-12-28). -->
+          @if (story.text) {
+            @for (event of [story.eventIndex]; track event) {
+              <div class="newest">
+                <p class="text"><app-typed-text [text]="story.text" [parts]="story.parts"></app-typed-text></p>
+              </div>
+            }
+          }
+          @if (story.state === 'waiting' && story.slow) {
+            <p>This is taking longer than usual.</p>
+          }
+          @if (story.state === 'failed') {
+            <p>Your fight is safe. Check your connection and try again.</p>
+          }
         </div>
       </div>
+
+      @switch (story.state) {
+        @case ('loading') {
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        }
+        @case ('waiting') {
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        }
+
+        @case ('choosing') {
+          <div class="moves">
+            @for (action of story.battle?.moves; track byAction(action)) {
+              <button
+                type="button"
+                class="move"
+                [disabled]="action.disabled"
+                (click)="story.play(action)">
+                <span class="name">{{action.name}}</span>
+                <span class="description"><app-typed-text [text]="action.description" [parts]="action.descriptionParts"></app-typed-text></span>
+              </button>
+            }
+          </div>
+        }
+
+        @case ('failed') {
+          <app-button class="retry" (click)="story.retry()">Try again</app-button>
+          @if (canAbandon) {
+            <app-button kind="secondary" (click)="abandon($event)">Abandon battle</app-button>
+          }
+        }
+
+        @case ('telling') {
+          <div class="progress">
+            <div class="hints">
+              <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>
+            </div>
+            @if (!story.reducedMotion) {
+              <div class="track">
+                @for (run of story.timerRuns; track run) {
+                  <div class="fill"></div>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+}
+
+@if (abandoning; as battle) {
+  <app-abandon-battle
+    [battle]="battle"
+    (keepFighting)="abandoning = null"
+    (over)="onAbandoned($event)">
+  </app-abandon-battle>
+}
+
+@if (endingKind; as kind) {
+  <app-ending [kind]="kind" [size]="endingSize">
+    @if (kind === 'died' || kind === 'lost') {
+      <app-death-losses [death]="story.battle?.death"></app-death-losses>
+    }
+
+    @if (kind === 'fled') {
+      <ng-container [ngTemplateOutlet]="hp"></ng-container>
+    }
+
+    @if (kind === 'won' && story.battle?.rewards; as rewards) {
+      <div class="outcome">
+        @if (rewards.loot?.empty) {
+          <p class="nothing">The {{monsterName}} carried nothing of value.</p>
+        }
+        <app-xp-gained [class.start]="rewards.loot && !rewards.loot.empty" [rewards]="rewards" [detailed]="story.endedHere"></app-xp-gained>
+        @if (rewards.loot && !rewards.loot.empty) {
+          <app-battle-loot
+            [loot]="rewards.loot"
+            [from]="monsterName"
+            [compact]="endingSize === 'small'">
+          </app-battle-loot>
+        }
+      </div>
+    }
+
+    <ng-container ngProjectAs="[footer]">
+      <!-- Here it stays in sight when the loot has to scroll -->
+      @if (kind === 'won') {
+        <ng-container [ngTemplateOutlet]="hp"></ng-container>
+      }
+      @if (canGoOn) {
+        <app-button (click)="goToMap()">Journey onwards</app-button>
+      }
     </ng-container>
-  </div>
-</div>
-
-<app-abandon-battle
-  *ngIf="abandoning as battle"
-  [battle]="battle"
-  (keepFighting)="abandoning = null"
-  (over)="onAbandoned($event)">
-</app-abandon-battle>
-
-<app-ending *ngIf="endingKind as kind" [kind]="kind" [size]="endingSize">
-  <app-death-losses *ngIf="kind === 'died' || kind === 'lost'" [death]="story.battle?.death"></app-death-losses>
-
-  <ng-container *ngIf="kind === 'fled'" [ngTemplateOutlet]="hp"></ng-container>
-
-  <div *ngIf="kind === 'won' && story.battle?.rewards as rewards" class="outcome">
-    <p *ngIf="rewards.loot?.empty" class="nothing">The {{monsterName}} carried nothing of value.</p>
-    <app-xp-gained [class.start]="rewards.loot && !rewards.loot.empty" [rewards]="rewards" [detailed]="story.endedHere"></app-xp-gained>
-    <app-battle-loot
-      *ngIf="rewards.loot && !rewards.loot.empty"
-      [loot]="rewards.loot"
-      [from]="monsterName"
-      [compact]="endingSize === 'small'">
-    </app-battle-loot>
-  </div>
-
-  <ng-container ngProjectAs="[footer]">
-    <!-- Here it stays in sight when the loot has to scroll -->
-    <ng-container *ngIf="kind === 'won'" [ngTemplateOutlet]="hp"></ng-container>
-    <app-button *ngIf="canGoOn" (click)="goToMap()">Journey onwards</app-button>
-  </ng-container>
-</app-ending>
+  </app-ending>
+}
 
 <ng-template #hp>
-  <app-player-status *ngIf="status" [status]="status"></app-player-status>
+  @if (status) {
+    <app-player-status [status]="status"></app-player-status>
+  }
 </ng-template>

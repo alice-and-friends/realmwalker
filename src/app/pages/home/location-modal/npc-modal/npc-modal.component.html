@@ -8,105 +8,126 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content *ngIf="locationObject && !loading">
-  <div class="padding-10">
-    <app-modal-header
-      [icon]="locationObject.portrait"
-      [title]="locationObject.name"
-      [description]="locationObject.jobTitle"
-      [quote]="locationObject.greeting"
-    >
-      <ion-chip class="coin-icon header-coin-insert">
-        <ion-icon src="/assets/icon/two-coins.svg"></ion-icon>
-        <ion-label>{{inventory?.gold | number}}</ion-label>
-      </ion-chip>
-    </app-modal-header>
+@if (locationObject && !loading) {
+  <ion-content>
+    <div class="padding-10">
+      <app-modal-header
+        [icon]="locationObject.portrait"
+        [title]="locationObject.name"
+        [description]="locationObject.jobTitle"
+        [quote]="locationObject.greeting"
+        >
+        <ion-chip class="coin-icon header-coin-insert">
+          <ion-icon src="/assets/icon/two-coins.svg"></ion-icon>
+          <ion-label>{{inventory?.gold | number}}</ion-label>
+        </ion-chip>
+      </app-modal-header>
 
-    <ion-segment [(ngModel)]="tradingMode">
-      <ion-segment-button value="buy">
-        <ion-label>Buy</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="sell">
-        <ion-label>Sell</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-  </div>
-
-  <div *ngIf="locationObject.spooked; else openForBusiness" class="padding-10">
-    <p class="ion-text-center">
-      This npc will not trade as long as there are monsters nearby.
-    </p>
-  </div>
-
-  <ng-template #openForBusiness>
-    <div *ngIf="tradingMode === 'buy'; else sellTab">
-      <p *ngIf="!locationObject.sellOffers.length" class="ion-text-center">Nothing for sale.</p>
-      <ion-grid class="rw-list no-padding-top">
-        <ion-row *ngFor="let offer of locationObject.sellOffers" class="rw-list-item">
-          <ion-col size="auto">
-            <ion-icon [src]="offer.icon" color="dark" class="rw-list-item-icon"></ion-icon>
-          </ion-col>
-          <ion-col>
-            <ion-label>{{offer.name}}</ion-label>
-            <p class="detail-line compact">
-              Price {{offer.sellOffer | number}}
-              <span *ngIf="offer._userHas">• {{offer._userHas}} in inventory</span>
-            </p>
-            <!--
-            <p class="detail-line">
-              {{item.rarity}} {{item.itemType}}<span *ngIf="item.itemType === 'weapon'">, {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span>
-            </p>
-            <ion-text color="success">
-              <p *ngFor="let bonus of item.bonuses" class="detail-line compact">{{bonus}}</p>
-            </ion-text>
-            -->
-          </ion-col>
-          <ion-col size="auto">
-            <app-button
-              size="compact"
-              (click)="buyOne(offer)"
-              [disabled]="trading || inventory!.gold < offer.sellOffer"
-              [appSound]="SoundAsset.Trade"
-            >Buy</app-button>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
+      <ion-segment [(ngModel)]="tradingMode">
+        <ion-segment-button value="buy">
+          <ion-label>Buy</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="sell">
+          <ion-label>Sell</ion-label>
+        </ion-segment-button>
+      </ion-segment>
     </div>
-    <ng-template #sellTab>
-      <p *ngIf="!sellRows.length" class="ion-text-center">Nothing to sell.</p>
-      <ion-grid class="rw-list no-padding-top">
-        <ion-row *ngFor="let row of sellRows; trackBy: byStack" class="rw-list-item">
-          <ion-col size="auto">
-            <app-item-icon *ngIf="row.stack as stack; else plain" [item]="stack"></app-item-icon>
-            <ng-template #plain>
-              <ion-icon [src]="row.offer.icon" color="dark" class="rw-list-item-icon"></ion-icon>
-            </ng-template>
-          </ion-col>
-          <ion-col>
-            <ion-label>{{row.offer.name}}</ion-label>
-            <p class="detail-line compact">
-              Price {{row.offer.buyOffer | number}}<span *ngIf="row.stack && row.held > 1"> each</span>
-              <span *ngIf="!row.stack">• {{row.held}} in inventory</span>
-            </p>
-            <div *ngIf="row.stack && row.held > 1" class="stepper">
-              <app-button size="compact" kind="secondary" aria-label="One less" [disabled]="trading || row.amount <= 1" (click)="step(row, -1)">−</app-button>
-              <strong aria-live="polite">{{row.amount}}</strong>
-              <app-button size="compact" kind="secondary" aria-label="One more" [disabled]="trading || row.amount >= row.held" (click)="step(row, 1)">+</app-button>
-            </div>
-          </ion-col>
-          <ion-col size="auto">
-            <app-button
-              size="compact"
-              (click)="sell(row)"
-              [disabled]="trading"
-              [appSound]="SoundAsset.Trade"
-            >
-              <ng-container *ngIf="row.stack && row.held > 1; else simple">Sell {{row.amount}} for {{row.amount * row.offer.buyOffer! | number}} gold</ng-container>
-              <ng-template #simple>{{row.stack ? 'Sell' : 'Sell (1)'}}</ng-template>
-            </app-button>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-    </ng-template>
-  </ng-template>
-</ion-content>
+
+    @if (locationObject.spooked) {
+      <div class="padding-10">
+        <p class="ion-text-center">
+          This npc will not trade as long as there are monsters nearby.
+        </p>
+      </div>
+    } @else {
+      @if (tradingMode === 'buy') {
+        <div>
+          @if (!locationObject.sellOffers.length) {
+            <p class="ion-text-center">Nothing for sale.</p>
+          }
+          <ion-grid class="rw-list no-padding-top">
+            @for (offer of locationObject.sellOffers; track offer) {
+              <ion-row class="rw-list-item">
+                <ion-col size="auto">
+                  <ion-icon [src]="offer.icon" color="dark" class="rw-list-item-icon"></ion-icon>
+                </ion-col>
+                <ion-col>
+                  <ion-label>{{offer.name}}</ion-label>
+                  <p class="detail-line compact">
+                    Price {{offer.sellOffer | number}}
+                    @if (offer._userHas) {
+                      <span>• {{offer._userHas}} in inventory</span>
+                    }
+                  </p>
+                  <!--
+                  <p class="detail-line">
+                    {{item.rarity}} {{item.itemType}}<span *ngIf="item.itemType === 'weapon'">, {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span>
+                  </p>
+                  <ion-text color="success">
+                    <p *ngFor="let bonus of item.bonuses" class="detail-line compact">{{bonus}}</p>
+                  </ion-text>
+                  -->
+                </ion-col>
+                <ion-col size="auto">
+                  <app-button
+                    size="compact"
+                    (click)="buyOne(offer)"
+                    [disabled]="trading || inventory!.gold < offer.sellOffer"
+                    [appSound]="SoundAsset.Trade"
+                  >Buy</app-button>
+                </ion-col>
+              </ion-row>
+            }
+          </ion-grid>
+        </div>
+      } @else {
+        @if (!sellRows.length) {
+          <p class="ion-text-center">Nothing to sell.</p>
+        }
+        <ion-grid class="rw-list no-padding-top">
+          @for (row of sellRows; track byStack(row)) {
+            <ion-row class="rw-list-item">
+              <ion-col size="auto">
+                @if (row.stack; as stack) {
+                  <app-item-icon [item]="stack"></app-item-icon>
+                } @else {
+                  <ion-icon [src]="row.offer.icon" color="dark" class="rw-list-item-icon"></ion-icon>
+                }
+              </ion-col>
+              <ion-col>
+                <ion-label>{{row.offer.name}}</ion-label>
+                <p class="detail-line compact">
+                  Price {{row.offer.buyOffer | number}}@if (row.stack && row.held > 1) {<span> each</span>}
+                  @if (!row.stack) {
+                    <span>• {{row.held}} in inventory</span>
+                  }
+                </p>
+                @if (row.stack && row.held > 1) {
+                  <div class="stepper">
+                    <app-button size="compact" kind="secondary" aria-label="One less" [disabled]="trading || row.amount <= 1" (click)="step(row, -1)">−</app-button>
+                    <strong aria-live="polite">{{row.amount}}</strong>
+                    <app-button size="compact" kind="secondary" aria-label="One more" [disabled]="trading || row.amount >= row.held" (click)="step(row, 1)">+</app-button>
+                  </div>
+                }
+              </ion-col>
+              <ion-col size="auto">
+                <app-button
+                  size="compact"
+                  (click)="sell(row)"
+                  [disabled]="trading"
+                  [appSound]="SoundAsset.Trade"
+                  >
+                  @if (row.stack && row.held > 1) {
+                    Sell {{row.amount}} for {{row.amount * row.offer.buyOffer! | number}} gold
+                  } @else {
+                    {{row.stack ? 'Sell' : 'Sell (1)'}}
+                  }
+                </app-button>
+              </ion-col>
+            </ion-row>
+          }
+        </ion-grid>
+      }
+    }
+  </ion-content>
+}

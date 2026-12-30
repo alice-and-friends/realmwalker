@@ -28,14 +28,6 @@ export class ItemSheetComponent implements OnChanges {
     this.comparison = compareWithWorn(this.item, this.worn);
   }
 
-  byStat(_: number, {stat}: Difference): string {
-    return stat;
-  }
-
-  byId(_: number, {id}: InventoryItem): string {
-    return id;
-  }
-
   signed({by}: Difference): string {
     return by > 0 ? `+${by}` : `−${-by}`;
   }
