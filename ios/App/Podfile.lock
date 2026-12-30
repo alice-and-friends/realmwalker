@@ -6,8 +6,6 @@ PODS:
     - Capacitor
   - CapacitorCommunityNativeAudio (9.0.0):
     - Capacitor
-  - CapacitorCordova (9.2.1):
-    - Capacitor (= 9.2.1)
   - CapacitorGeolocation (9.0.1):
     - Capacitor
     - IONGeolocationLib (= 3.0.0)
@@ -24,7 +22,6 @@ DEPENDENCIES:
   - "CapacitorApp (from `../../node_modules/@capacitor/app`)"
   - "CapacitorBrowser (from `../../node_modules/@capacitor/browser`)"
   - "CapacitorCommunityNativeAudio (from `../../node_modules/@capacitor-community/native-audio`)"
-  - "CapacitorCordova (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorGeolocation (from `../../node_modules/@capacitor/geolocation`)"
   - "CapacitorHaptics (from `../../node_modules/@capacitor/haptics`)"
   - "CapacitorKeyboard (from `../../node_modules/@capacitor/keyboard`)"
@@ -43,8 +40,6 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/browser"
   CapacitorCommunityNativeAudio:
     :path: "../../node_modules/@capacitor-community/native-audio"
-  CapacitorCordova:
-    :path: "../../node_modules/@capacitor/ios"
   CapacitorGeolocation:
     :path: "../../node_modules/@capacitor/geolocation"
   CapacitorHaptics:
@@ -59,13 +54,12 @@ SPEC CHECKSUMS:
   CapacitorApp: 12aa2ac3f318e775f5fdb487d3d08e81d203ce72
   CapacitorBrowser: b0da03f510bc00fcabf1afbf5265b65c185ebb6f
   CapacitorCommunityNativeAudio: 4934c6ed3932e0b7f9a80523f3e1623bad34425c
-  CapacitorCordova: 2aee6d52323c0facd43a01309af4a8c8e8366ef0
   CapacitorGeolocation: fde2f6c549713828dd0f3a25883e6c7c533834d2
   CapacitorHaptics: afc8e4ab1abaedc8365a1cb689ce2f91d80df4bd
   CapacitorKeyboard: 95efecc28f175b5b9c8133f376dbf960bfc17120
   CapacitorStatusBar: e20e95b0dc29bdb8932b2d7c4510a995d48a1dac
   IONGeolocationLib: a125d4f91ea353652026e5da6e5bee0414a57d37
 
-PODFILE CHECKSUM: 8f8c7420a30e68da4577beca4614ab4221555360
+PODFILE CHECKSUM: 368577b30154790b86a083e10ee7c2543e5b061b
 
 COCOAPODS: 1.17.0
