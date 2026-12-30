@@ -15,7 +15,7 @@ import {UserService} from "../../services/user.service";
 import {BattleLogModalComponent} from "./battle-log-modal/battle-log-modal.component";
 import {BattleStatsComponent} from "./battle-stats/battle-stats.component";
 import {EVENT_MS, SLOW_AFTER_MS, TAP_GUARD_MS, TIMEOUT_MS} from "./battle-story";
-import {battleData, bleeding, death, poison, told, turnData} from "./battle-test-data";
+import {battleData, bleeding, death, poison, told, turnData, used} from "./battle-test-data";
 import {TypedTextModule} from "../../components/typed-text/typed-text.module";
 import {ItemListModule} from "../../components/item-list/item-list.module";
 import {PlayerStatusComponent} from "../../components/ending/player-status/player-status.component";
@@ -134,7 +134,7 @@ describe('BattlePage', () => {
     click('Unarmed Strike');
     expect(all('.move').length).toBe(0);
     expect(button('Flee').disabled).toBeTrue();
-    expect(text('[role=status]')).toBe('You use Unarmed Strike');
+    expect(text('[role=status]')).toBe('You use Unarmed Strike.');
     expect(text('.hints')).toBe('Tap to skip ahead'); // It has its 3 s, like the story
     expect(all('.progress .fill').length).toBe(1);
     expect(all('.dots').length).toBe(0);
@@ -177,14 +177,14 @@ describe('BattlePage', () => {
     const data = turnData();
     data.battle.log = [{turn: 1, lines: [{text: 'Long ago.'}]}, {turn: 2, lines: [{text: 'Before.'}, {text: 'Earlier.'}]}, data.battle.log[1]];
     answerAndTell(data);
-    expect(older()).toEqual(['Before.', 'Earlier.', 'You use Unarmed Strike']);
+    expect(older()).toEqual(['Before.', 'Earlier.', 'You use Unarmed Strike.']);
     expect(element().querySelector('.older')!.getAttribute('aria-hidden')).toBe('true');
     expect(element().querySelector('[role=status] .older')).toBeNull();
 
     const kept = all('.older p')[1];
     tick(EVENT_MS);
     fixture.detectChanges();
-    expect(older()).toEqual(['Earlier.', 'You use Unarmed Strike', 'One.']);
+    expect(older()).toEqual(['Earlier.', 'You use Unarmed Strike.', 'One.']);
     expect(all('.older p')[0]).toBe(kept); // The same element, so it can move and fade
     expect(all('.older p')[2].querySelector('[data-damage-type=poison]')!.textContent).toBe('One');
     expect(text('.story .text')).toBe('Two.');
@@ -228,7 +228,7 @@ describe('BattlePage', () => {
       fixture.detectChanges();
       expect(text('.story .text .spoken')).toBe('One.');
       expect(element().querySelector('.newest')).not.toBe(newest); // Arrives
-      expect(text('.older p:last-child')).toBe('You use Unarmed Strike');
+      expect(text('.older p:last-child .spoken') ?? text('.older p:last-child')).toBe('You use Unarmed Strike.');
       expect(document.activeElement).toBe(button('Tap to skip ahead')); // Keeps the focus
       tick(3 * EVENT_MS + TAP_GUARD_MS);
       fixture.detectChanges();
@@ -294,7 +294,7 @@ describe('BattlePage', () => {
       expect(modalService.new).toHaveBeenCalledTimes(1);
       const options = modalService.new.calls.first().args[0];
       expect(options.component).toBe(BattleLogModalComponent);
-      expect(options.componentProps!['log']).toEqual([{turn: 2, lines: [{text: 'Earlier.'}]}, {turn: 3, lines: [told[0]]}]);
+      expect(options.componentProps!['log']).toEqual([{turn: 2, lines: [{text: 'Earlier.'}]}, {turn: 3, lines: [used, told[0]]}]);
       tick(60_000);
       expect(page.story.text).toBe('One.');
 
@@ -333,7 +333,7 @@ describe('BattlePage', () => {
       click('Unarmed Strike');
       answerAndTell({
         battle: battleData({status: 'completed', player: {...battleData().player, hp: 44}, ...values}),
-        events: [{text: 'The last blow.'}],
+        events: [used, {text: 'The last blow.'}],
       });
     }
 
@@ -622,7 +622,7 @@ describe('BattlePage', () => {
       open();
       click('Unarmed Strike');
       answer.next(new BattleTurnResult({...turnData(), battle: battleData({status: 'completed', endReason: 'won'})}));
-      expect(page.story.state).toBe('waiting'); // Still telling the move
+      expect(page.story.state).toBe('telling');
       expect(userService.battleEnded).toHaveBeenCalledWith(1);
       expect(page.leave()).toBeTrue();
       page.ngOnDestroy();

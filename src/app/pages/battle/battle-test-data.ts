@@ -2,9 +2,11 @@
 export const poison = {key: 'poison', name: 'Poisoned', damageType: 'poison', stacks: 2, turnsLeft: 3};
 export const bleeding = {key: 'bleeding', name: 'Bleeding', damageType: 'bleeding', stacks: 1, turnsLeft: 1};
 
-export const strike = {key: 'unarmed_strike', name: 'Unarmed Strike', description: 'A plain punch', inventoryItemId: null, disabled: false};
-export const potion = {key: 'use_item', name: 'Health Potion', description: 'Heals 20 HP', descriptionParts: [{text: 'Heals '}, {text: '20 HP', damageType: 'healing'}], inventoryItemId: 'item-7', disabled: false};
-export const flee = {key: 'flee', name: 'Flee', description: 'Run away', inventoryItemId: null, disabled: false};
+const announcement = (text: string) => ({text, parts: [{text}]});
+
+export const strike = {key: 'unarmed_strike', name: 'Unarmed Strike', description: 'A plain punch', announcement: announcement('You use Unarmed Strike.'), inventoryItemId: null, disabled: false};
+export const potion = {key: 'use_item', name: 'Health Potion', description: 'Heals 20 HP', descriptionParts: [{text: 'Heals '}, {text: '20 HP', damageType: 'healing'}], announcement: announcement('You use Health Potion.'), inventoryItemId: 'item-7', disabled: false};
+export const flee = {key: 'flee', name: 'Flee', description: 'Run away', announcement: announcement('You flee.'), inventoryItemId: null, disabled: false};
 
 export function battleData(values: object = {}) {
   return {
@@ -27,22 +29,24 @@ export function fighters(playerHp: number, opponentHp: number, playerConditions:
   };
 }
 
-// The lines of the turn
+// The lines of the turn. The first is the one the player's move announced.
+export const used = strike.announcement;
 export const told = [
   {text: 'One.', parts: [{text: 'One', damageType: 'poison'}, {text: '.'}]},
   {text: 'Two.', parts: [{text: 'Two.'}]},
   {text: 'Three.', parts: [{text: 'Three.'}]},
 ];
 
-export function turnData() {
+export function turnData(first = used) {
   return {
     battle: battleData({
       turn: 4,
       player: {...battleData().player, hp: 57},
       opponent: {...battleData().opponent, hp: 38},
-      log: [{turn: 2, lines: [{text: 'Earlier.'}]}, {turn: 3, lines: told}],
+      log: [{turn: 2, lines: [{text: 'Earlier.'}]}, {turn: 3, lines: [first, ...told]}],
     }),
     events: [
+      {...first, ...fighters(62, 49)},
       {...told[0], ...fighters(62, 40, [], [poison])},
       {...told[1], ...fighters(62, 38, [], [poison])},
       {...told[2], ...fighters(57, 38, [bleeding], [poison])},

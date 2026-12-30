@@ -65,7 +65,7 @@
           <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
         }
         @case ('waiting') {
-          @if (!story.tellingMove) {
+          @if (!story.announcing) {
             <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
           }
         }
@@ -93,7 +93,7 @@
         }
       }
       <!-- One for the move and the events, so that its button keeps the focus -->
-      @if (story.tellingMove || story.state === 'telling') {
+      @if (story.announcing || story.state === 'telling') {
         <div class="progress">
           <div class="hints">
             <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>

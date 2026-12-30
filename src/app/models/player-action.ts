@@ -1,4 +1,4 @@
-import {TextPart} from "./typed-text";
+import {TextPart, TypedText} from "./typed-text";
 
 export const FLEE = 'flee'
 
@@ -8,6 +8,7 @@ export class PlayerAction {
   name!: string
   description!: string
   descriptionParts?: TextPart[]
+  announcement!: TypedText // The line its turn starts with, as it will be in the log
   inventoryItemId!: string | null
   disabled!: boolean
 
@@ -16,6 +17,7 @@ export class PlayerAction {
     this.name = data.name
     this.description = data.description ?? ''
     this.descriptionParts = data.descriptionParts
+    this.announcement = data.announcement
     this.inventoryItemId = data.inventoryItemId ?? null
     this.disabled = !!data.disabled
   }

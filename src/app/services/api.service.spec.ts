@@ -53,7 +53,7 @@ describe('ApiService', () => {
     expect(request.body).toEqual({action_intent: {action_type_key: 'use_item', inventory_item_id: 'i'}, turn: 3});
     service.submitBattleAction('b', 3, action).subscribe(({events}) => texts = events.map(({text}) => text));
     http.match(`${url}/battles/b/actions`).forEach(req => req.flush(turnData()));
-    expect(texts).toEqual(['One.', 'Two.', 'Three.']);
+    expect(texts).toEqual(['You use Unarmed Strike.', 'One.', 'Two.', 'Three.']);
   });
 
   it('respawns, and gives errors to the caller whole', () => {
