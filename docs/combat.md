@@ -18,7 +18,7 @@ Alice picked wireframe 1L on 2026-12-25. An open scene without panels: the oppon
 Flow:
 1. `MonsterSpawnModal.battle()` calls `POST /v1/battles` and opens `/battle/:battleId`. If the player is already in another battle, it opens that one. If the battle can't start, the modal stays open and a toast says why.
 2. `BattlePage` loads the battle. A tap on a move sends it at once.
-3. The answer holds the events of the turn. They are told one at a time, 3 s each, and a tap goes to the next one. HP and conditions change with the event that changes them.
+3. The answer holds the events of the turn. After the line about the move they are told one at a time, 3 s each, and a tap goes to the next one. HP and conditions change with the event that changes them.
 4. After the last event the returned battle becomes the state: the moves come back, or the battle has ended and its ending replaces the scene (see below).
 
 | Part (`src/app/pages/battle/`) | What it does |
@@ -42,7 +42,8 @@ Rules worth knowing before changing it:
 - **The battle requests show their own errors.** They set `CALLER_HANDLES_ERRORS` (`services/http-context.ts`), so the interceptor shows no toast and passes on the whole `HttpErrorResponse`. For all other requests it still passes on only the message.
 - **Pausing:** the story waits while the log is open or the page is hidden. Afterwards the current event gets its full 3 s again.
 - **Tap guard:** when the screen changes by itself, or the story ends, taps are ignored for 0.3 s. They were meant for what was there before.
-- **Ticking log** (Alice picked 11C on 2026-12-27): above the line being told are the last `EARLIER_LINES` (3) of the log, also from turns before, as far as they fit in the area. Older ones are clipped at the top. While waiting for the server, the line about the player's move is where the newest line goes, with the dots below. Screen readers only get the newest. There is no "2 of 4" counter.
+- **Ticking log** (Alice picked 11C on 2026-12-27): above the line being told are the last `EARLIER_LINES` (3) of the log, also from turns before, as far as they fit in the area. Older ones are clipped at the top. The line about the player's move goes there too, during its turn (see below). It isn't in the log. Screen readers only get the newest. There is no "2 of 4" counter.
+- **The line about the move** ("You use …") is told like an event: it has its 3 s and the progress bar from the tap on, while the answer loads behind it, and can be skipped (Alice's idea, 2026-12-30). Without an answer by then the dots take over, and the story starts as soon as the answer comes. Before, a fast answer replaced the line while it was still arriving, so everything dropped down and rose again. With reduced motion the story starts with the answer.
 - **Reduced motion** (`prefers-reduced-motion`): no timer and no progress bar, the player taps through.
 - **Leaving** stops everything (an ending stays visible until the page has gone), ignores late answers, and refreshes the user, so the map shows the new HP and conditions.
 

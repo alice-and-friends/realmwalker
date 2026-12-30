@@ -43,8 +43,7 @@
           }
         </div>
         <div class="story" role="status">
-          <!-- A new element for each event, so that it arrives again. Not the first event if eventIndex is already 0 while
-          waiting, as in the first turn after opening a battle. Known, and left like that (Alice, 2026-12-28). -->
+          <!-- A new element for the player's move and for each event, so that each arrives once -->
           @if (story.text) {
             @for (event of [story.eventIndex]; track event) {
               <div class="newest">
@@ -66,7 +65,11 @@
           <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
         }
         @case ('waiting') {
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          @if (story.tellingMove) {
+            <ng-container [ngTemplateOutlet]="progress"></ng-container>
+          } @else {
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          }
         }
 
         @case ('choosing') {
@@ -92,18 +95,7 @@
         }
 
         @case ('telling') {
-          <div class="progress">
-            <div class="hints">
-              <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>
-            </div>
-            @if (!story.reducedMotion) {
-              <div class="track">
-                @for (run of story.timerRuns; track run) {
-                  <div class="fill"></div>
-                }
-              </div>
-            }
-          </div>
+          <ng-container [ngTemplateOutlet]="progress"></ng-container>
         }
       }
     </div>
@@ -155,6 +147,21 @@
     </ng-container>
   </app-ending>
 }
+
+<ng-template #progress>
+  <div class="progress">
+    <div class="hints">
+      <button type="button">{{story.reducedMotion ? 'Tap to go on' : 'Tap to skip ahead'}}</button>
+    </div>
+    @if (!story.reducedMotion) {
+      <div class="track">
+        @for (run of story.timerRuns; track run) {
+          <div class="fill"></div>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
 
 <ng-template #hp>
   @if (status) {

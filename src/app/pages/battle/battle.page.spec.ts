@@ -93,6 +93,13 @@ describe('BattlePage', () => {
     fixture.detectChanges();
   }
 
+  // After the 3 s of the line about the player's move
+  function answerAndTell(data: object = turnData()) {
+    answer.next(new BattleTurnResult(data));
+    tick(EVENT_MS);
+    fixture.detectChanges();
+  }
+
   it('shows both fighters, the turn and the moves', fakeAsync(() => {
     open({opponent: {...battleData().opponent, conditions: [poison, bleeding, {key: 'x', name: 'Forever', stacks: 1, turnsLeft: null}]}});
     expect(api.getBattle).toHaveBeenCalledOnceWith('1');
@@ -117,8 +124,7 @@ describe('BattlePage', () => {
     expect(types('.move')).toEqual([['20 HP', 'healing']]);
     click('Unarmed Strike');
     expect(types('.story')).toEqual([]);
-    answer.next(new BattleTurnResult(turnData()));
-    fixture.detectChanges();
+    answerAndTell();
     expect(types('.story')).toEqual([['One', 'poison']]);
     page.ngOnDestroy();
   }));
@@ -129,8 +135,14 @@ describe('BattlePage', () => {
     expect(all('.move').length).toBe(0);
     expect(button('Flee').disabled).toBeTrue();
     expect(text('[role=status]')).toBe('You use Unarmed Strike');
+    expect(text('.hints')).toBe('Tap to skip ahead'); // It has its 3 s, like the story
+    expect(all('.progress .fill').length).toBe(1);
+    expect(all('.dots').length).toBe(0);
+    tick(EVENT_MS);
+    fixture.detectChanges();
     expect(all('.dots i').length).toBe(3);
-    tick(SLOW_AFTER_MS);
+    expect(all('.progress').length).toBe(0);
+    tick(SLOW_AFTER_MS - EVENT_MS);
     fixture.detectChanges();
     expect(text('[role=status]')).toContain('This is taking longer than usual.');
 
@@ -164,16 +176,15 @@ describe('BattlePage', () => {
     expect(older()).toEqual(['Long ago.', 'Before.', 'Earlier.']); // Waiting, above what the player does
     const data = turnData();
     data.battle.log = [{turn: 1, lines: [{text: 'Long ago.'}]}, {turn: 2, lines: [{text: 'Before.'}, {text: 'Earlier.'}]}, data.battle.log[1]];
-    answer.next(new BattleTurnResult(data));
-    fixture.detectChanges();
-    expect(older()).toEqual(['Long ago.', 'Before.', 'Earlier.']);
+    answerAndTell(data);
+    expect(older()).toEqual(['Before.', 'Earlier.', 'You use Unarmed Strike']);
     expect(element().querySelector('.older')!.getAttribute('aria-hidden')).toBe('true');
     expect(element().querySelector('[role=status] .older')).toBeNull();
 
     const kept = all('.older p')[1];
     tick(EVENT_MS);
     fixture.detectChanges();
-    expect(older()).toEqual(['Before.', 'Earlier.', 'One.']);
+    expect(older()).toEqual(['Earlier.', 'You use Unarmed Strike', 'One.']);
     expect(all('.older p')[0]).toBe(kept); // The same element, so it can move and fade
     expect(all('.older p')[2].querySelector('[data-damage-type=poison]')!.textContent).toBe('One');
     expect(text('.story .text')).toBe('Two.');
@@ -191,12 +202,31 @@ describe('BattlePage', () => {
     click('Unarmed Strike');
     settle();
     const waiting = fromBottom();
-    answer.next(new BattleTurnResult(turnData()));
-    fixture.detectChanges();
+    answerAndTell();
     settle();
     expect(waiting).toBe(fromBottom());
     page.ngOnDestroy();
     flush();
+  }));
+
+  // Known since 2026-12-28 for the first turn, and in every turn while the line about the move was replaced by the first event
+  it('moves the line about the move up when the first event arrives, also in the first turn', fakeAsync(() => {
+    open();
+    for (let turn = 0; turn < 2; turn++) {
+      click('Unarmed Strike');
+      const newest = element().querySelector('.newest');
+      answer.next(new BattleTurnResult(turnData()));
+      fixture.detectChanges();
+      expect(element().querySelector('.newest')).toBe(newest); // A fast answer doesn't interrupt its arrival
+      tick(EVENT_MS);
+      fixture.detectChanges();
+      expect(text('.story .text .spoken')).toBe('One.');
+      expect(element().querySelector('.newest')).not.toBe(newest); // Arrives
+      expect(text('.older p:last-child')).toBe('You use Unarmed Strike');
+      tick(3 * EVENT_MS + TAP_GUARD_MS);
+      fixture.detectChanges();
+    }
+    page.ngOnDestroy();
   }));
 
   it('shows the player alone when the opponent is gone', fakeAsync(() => {
@@ -250,7 +280,7 @@ describe('BattlePage', () => {
     it('stops the story until it is closed', fakeAsync(() => {
       open();
       click('Unarmed Strike');
-      answer.next(new BattleTurnResult(turnData()));
+      answerAndTell();
       tick(1_000);
       click('Log');
       click('Log');
@@ -294,11 +324,10 @@ describe('BattlePage', () => {
     function playLast(values: object) {
       open();
       click('Unarmed Strike');
-      answer.next(new BattleTurnResult({
+      answerAndTell({
         battle: battleData({status: 'completed', player: {...battleData().player, hp: 44}, ...values}),
         events: [{text: 'The last blow.'}],
-      }));
-      fixture.detectChanges();
+      });
     }
 
     function toTheEnd() {
@@ -567,7 +596,7 @@ describe('BattlePage', () => {
       click('Unarmed Strike');
       expect(page.leave()).toBeFalse();
       expect(page.story.state).toBe('waiting');
-      answer.next(new BattleTurnResult(turnData()));
+      answerAndTell();
       expect(page.leave()).toBeFalse();
       expect(page.story.state).toBe('telling');
       page.ngOnDestroy();
@@ -586,7 +615,7 @@ describe('BattlePage', () => {
       open();
       click('Unarmed Strike');
       answer.next(new BattleTurnResult({...turnData(), battle: battleData({status: 'completed', endReason: 'won'})}));
-      expect(page.story.state).toBe('telling');
+      expect(page.story.state).toBe('waiting'); // Still telling the move
       expect(userService.battleEnded).toHaveBeenCalledWith(1);
       expect(page.leave()).toBeTrue();
       page.ngOnDestroy();

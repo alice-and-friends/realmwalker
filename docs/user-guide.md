@@ -39,7 +39,7 @@ See [combat.md](combat.md) for how it works.
 
 - The monster is at the top with its level, HP and conditions, and you are at the bottom with yours. Below are your moves, each with a line about what it does. One tap plays a move.
 - **Colors** tell what kind of damage a number or condition is about: red for wounds and bleeding, green for poison, dark red for necrotic, mint for healing. The same colors are in the log and on the map.
-- What happens is then told line by line, like a ticking log: the newest line is at the bottom, and up to three earlier lines sit above it, smaller and fainter. A new line comes every 3 seconds. Tap to skip ahead.
+- The move you chose and what happens are told line by line, like a ticking log: the newest line is at the bottom, and up to three earlier lines sit above it, smaller and fainter. A new line comes every 3 seconds. Tap to skip ahead.
 - **Dying**, in a battle or of poison afterwards, opens a full screen with what it cost you: xp, perhaps a level, and items. **Respawn** brings you back to the map with full HP and without harmful conditions. Needs the API branch `wip/death-respawn`.
 - **Log** shows every turn so far, and stops the story while it's open. **Flee** ends the battle. Both are at the top.
 - Without a connection the screen says "No answer from the server". **Try again** never plays a turn twice. **Abandon battle** gets you out of a broken one.

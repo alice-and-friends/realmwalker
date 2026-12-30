@@ -45,6 +45,12 @@ describe('BattleStory', () => {
     last(sent).answer.next(new BattleTurnResult(data));
   }
 
+  // The line about the player's move has its 3 s too, before what came of it
+  function answerAndTell(data: object = turnData()) {
+    answer(data);
+    tick(EVENT_MS);
+  }
+
   function reject(status: number, error: object = {}) {
     last(sent).answer.error(new HttpErrorResponse({status, error}));
   }
@@ -143,6 +149,96 @@ describe('BattleStory', () => {
     }));
   });
 
+  describe('the line about the move', () => {
+    const shown = () => [story.state, story.text, story.tellingMove];
+    const theMove = ['waiting', 'You use Unarmed Strike', true];
+    const dots = ['waiting', 'You use Unarmed Strike', false];
+
+    it('has its 3 s from the tap on, however fast the answer is', fakeAsync(() => {
+      start();
+      story.play(move('unarmed_strike'));
+      const [run] = story.timerRuns;
+      expect(run).toBeDefined(); // The progress bar runs
+      tick(100);
+      answer();
+      expect(story.timerRuns).toEqual([run]); // And doesn't start again
+      tick(EVENT_MS - 101);
+      expect(shown()).toEqual(theMove);
+      tick(1);
+      expect(story.text).toBe('One.');
+      tick(EVENT_MS - 1);
+      expect(story.text).toBe('One.');
+      finish();
+    }));
+
+    it('gives way to the dots without an answer by then, and the story starts with the answer', fakeAsync(() => {
+      start();
+      story.play(move('unarmed_strike'));
+      tick(EVENT_MS);
+      expect(shown()).toEqual(dots);
+      expect(story.timerRuns).toEqual([]);
+      tick(500);
+      answer();
+      expect(story.text).toBe('One.');
+      story.tap(); // Meant for the line before
+      expect(story.text).toBe('One.');
+      finish();
+    }));
+
+    it('can be skipped, with and without an answer, but not by a double tap on the move', fakeAsync(() => {
+      start();
+      story.play(move('unarmed_strike'));
+      answer();
+      story.tap();
+      expect(shown()).toEqual(theMove);
+      passTapGuard();
+      story.tap();
+      expect(story.text).toBe('One.');
+      finish();
+
+      start();
+      story.play(move('unarmed_strike'));
+      passTapGuard();
+      story.tap();
+      expect(shown()).toEqual(dots);
+      story.tap();
+      expect(shown()).toEqual(dots);
+      answer();
+      expect(story.text).toBe('One.');
+      finish();
+    }));
+
+    it('never has the same place in the story as the first event', fakeAsync(() => {
+      start();
+      story.play(move('unarmed_strike'));
+      const index = story.eventIndex;
+      answerAndTell();
+      expect(story.eventIndex).not.toBe(index);
+      finish();
+    }));
+
+    it('is not held with reduced motion, which has no timer', fakeAsync(() => {
+      reducedMotion = true;
+      start();
+      story.play(move('unarmed_strike'));
+      expect(shown()).toEqual(dots);
+      answer();
+      expect(story.text).toBe('One.');
+      finish();
+    }));
+
+    it('makes way at once when something went wrong', fakeAsync(() => {
+      start();
+      story.play(move('unarmed_strike'));
+      reject(0);
+      expect(story.state).toBe('failed');
+      expect(story.timerRuns).toEqual([]);
+      tick(EVENT_MS);
+      expect(story.state).toBe('failed');
+      finish();
+    }));
+  });
+
   describe('without an answer', () => {
     for (const [name, fail] of [
       ['a timeout', () => tick(TIMEOUT_MS)],
@@ -162,7 +258,7 @@ describe('BattleStory', () => {
         expect(sent.length).toBe(2);
         expect(sent[1].turn).toBe(sent[0].turn);
         expect(sent[1].action).toEqual(new PlayerAction(potion));
-        answer();
+        answerAndTell();
         expect(story.text).toBe('One.');
         finish();
       }));
@@ -227,7 +323,7 @@ describe('BattleStory', () => {
     function startTelling() {
       start();
       story.play(move('unarmed_strike'));
-      answer();
+      answerAndTell();
     }
 
     it('shows each event for 3 s, with its HP and conditions', fakeAsync(() => {
@@ -257,7 +353,7 @@ describe('BattleStory', () => {
     it('keeps the name, level and max HP, and what an event leaves out', fakeAsync(() => {
       start();
       story.play(move('unarmed_strike'));
-      answer({battle: battleData(), events: [{text: 'Hit.', opponent: {hp: 40}}]});
+      answerAndTell({battle: battleData(), events: [{text: 'Hit.', opponent: {hp: 40}}]});
       expect(story.player).toEqual(story.battle!.player);
       expect(story.opponent!.hp).toBe(40);
       expect(story.opponent!.name).toBe('Fire Snake');
@@ -287,13 +383,6 @@ describe('BattleStory', () => {
       story.tap(); // Just before the timer
       tick(1);
       expect(story.text).toBe('Three.');
-      finish();
-    }));
-
-    it('ignores the second tap of a double tap on a move', fakeAsync(() => {
-      startTelling();
-      story.tap();
-      expect(story.text).toBe('One.');
       finish();
     }));
 
@@ -337,6 +426,9 @@ describe('BattleStory', () => {
       story.setLogOpen(true);
       answer();
       tick(60_000);
+      expect(story.text).toBe('You use Unarmed Strike');
+      story.setLogOpen(false);
+      tick(EVENT_MS);
       expect(story.text).toBe('One.');
       finish();
     }));
@@ -373,13 +465,15 @@ describe('BattleStory', () => {
       start();
       expect(story.earlier).toEqual([]);
       story.play(move('unarmed_strike'));
-      expect(story.earlier).toEqual([{index: 0, text: 'Earlier.'}]); // Waiting
-      answer();
-      expect(story.earlier).toEqual([{index: 0, text: 'Earlier.'}]);
+      const earlier = () => story.earlier.map(line => [line.index, line.text]);
+      expect(earlier()).toEqual([[0, 'Earlier.']]); // Waiting
+      answerAndTell();
+      expect(earlier()).toEqual([[0, 'Earlier.'], [1, 'You use Unarmed Strike']]);
       passTapGuard();
       story.tap();
+      expect(earlier()).toEqual([[0, 'Earlier.'], [1, 'You use Unarmed Strike'], [2, 'One.']]);
       story.tap();
-      expect(story.earlier.map(line => [line.index, line.text])).toEqual([[0, 'Earlier.'], [1, 'One.'], [2, 'Two.']]);
+      expect(earlier()).toEqual([[1, 'You use Unarmed Strike'], [2, 'One.'], [3, 'Two.']]);
       story.tap();
       expect(story.state).toBe('choosing');
       expect(story.earlier).toEqual([]);
@@ -401,7 +495,7 @@ describe('BattleStory', () => {
     it('works without an opponent, when its monster spawn is gone', fakeAsync(() => {
       start({opponent: null});
       story.play(move('unarmed_strike'));
-      answer({battle: battleData({opponent: null, status: 'abandoned', endReason: 'abandoned'}), events: [{text: 'Hit.', player: {hp: 60}, opponent: null}]});
+      answerAndTell({battle: battleData({opponent: null, status: 'abandoned', endReason: 'abandoned'}), events: [{text: 'Hit.', player: {hp: 60}, opponent: null}]});
       expect(story.text).toBe('Hit.');
       tick(EVENT_MS);
       expect(story.state).toBe('ended');
@@ -411,7 +505,7 @@ describe('BattleStory', () => {
     it('goes straight on when nothing happened', fakeAsync(() => {
       start();
       story.play(move('unarmed_strike'));
-      answer({battle: battleData({turn: 4}), events: []});
+      answerAndTell({battle: battleData({turn: 4}), events: []});
       expect(story.state).toBe('choosing');
       expect(story.battle!.turn).toBe(4);
       finish();
@@ -422,7 +516,7 @@ describe('BattleStory', () => {
     function playLast(key: string, endReason: string, event: object) {
       start();
       story.play(move(key));
-      answer({battle: battleData({status: 'completed', endReason, availableActions: []}), events: [event]});
+      answerAndTell({battle: battleData({status: 'completed', endReason, availableActions: []}), events: [event]});
       expect(story.state).toBe('telling');
       tick(EVENT_MS);
       expect(story.state).toBe('ended');
@@ -485,7 +579,7 @@ describe('BattleStory', () => {
       start({turn: 5});
       expect(story.battle!.turn).toBe(5);
       story.play(move('unarmed_strike'));
-      answer();
+      answerAndTell();
       tick(EVENT_MS);
       expect(story.text).toBe('Two.');
       finish();
@@ -507,7 +601,7 @@ describe('BattleStory', () => {
       story.play(move('unarmed_strike'));
       answer({...turnData(), battle: battleData(lost)});
       expect(calls).toEqual(['decided']);
-      tick(3 * EVENT_MS - 1);
+      tick(4 * EVENT_MS - 1);
       expect(story.text).toBe('Three.');
       expect(calls).toEqual(['decided']);
       tick(1);

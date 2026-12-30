@@ -7,6 +7,7 @@ import {FLEE, PlayerAction} from "../../models/player-action";
 import {TextPart} from "../../models/typed-text";
 
 export const EVENT_MS = 3_000;
+const MOVE = -1; // As eventIndex: the line about the player's move, which comes before the first event
 // Shown above the line being told
 export const EARLIER_LINES = 3;
 export const SLOW_AFTER_MS = 5_000;
@@ -26,7 +27,8 @@ export class BattleStory {
   opponent: BattleParticipant | null | undefined;
   slow = false; // Waiting for longer than usual
   timerRuns: number[] = []; // A new number each time the 3 s start, empty without a timer. Restarts the progress bar.
-  eventIndex = 0;
+  eventIndex = MOVE;
+  tellingMove = false; // The line about the player's move has its 3 s, also if the answer is there already
   tapsBlocked = false;
   readonly requested = new Subject<void>(); // There may be more to tell
   readonly failed = new Subject<void>(); // Nothing more to tell unless the player tries again
@@ -37,7 +39,8 @@ export class BattleStory {
   endedHere = false; // The player saw the end just now, rather than opening a battle from before
 
   private battleId: string | undefined; // Undefined while closed
-  private result: BattleTurnResult | undefined; // The turn being told
+  private result: BattleTurnResult | undefined; // The turn being told, or about to be
+  private moveText = '';
   private pending: { action: PlayerAction, turn: number } | undefined; // Sent, not answered yet
   private notice = ''; // Why the battle was loaded again
   private logOpen = false;
@@ -65,7 +68,7 @@ export class BattleStory {
     this.battle = this.player = this.opponent = this.result = this.pending = undefined;
     this.state = 'loading';
     this.notice = '';
-    this.logOpen = this.tapsBlocked = this.slow = this.endedHere = this.notFound = false;
+    this.logOpen = this.tapsBlocked = this.slow = this.tellingMove = this.endedHere = this.notFound = false;
     this.timerRuns = [];
   }
 
@@ -81,7 +84,7 @@ export class BattleStory {
     switch (this.state) {
       case 'loading': return this.battle ? '' : 'Loading the battle';
       case 'choosing': return this.notice;
-      case 'waiting': return this.pending!.action.key === FLEE ? 'You turn to run' : `You use ${this.pending!.action.name}`;
+      case 'waiting': return this.moveText;
       case 'failed': return 'No answer from the server';
       case 'telling': return this.events[this.eventIndex].text;
       case 'ended': return ''; // BattlePage shows the ending instead
@@ -93,12 +96,16 @@ export class BattleStory {
     return this.state === 'telling' ? this.events[this.eventIndex].parts : undefined;
   }
 
-  // The lines above the one being told, or above the player's move while waiting, also of turns before. The index counts from the first line of the battle.
+  // The lines above the one being told, or above the player's move while waiting, also of turns before. The index counts
+  // from the first line of the battle. The player's move is only there during its turn, and not in the log.
   get earlier(): {index: number, text: string, parts?: TextPart[]}[] {
     if (this.state !== 'telling' && this.state !== 'waiting') return [];
-    const lines = this.log.flatMap(turn => turn.lines).map((line, index) => ({...line, index}));
-    if (this.state === 'telling') lines.pop(); // Being told
-    return lines.slice(-EARLIER_LINES);
+    const lines = this.log.flatMap(turn => turn.lines);
+    if (this.state === 'telling') {
+      lines.splice(-(this.eventIndex + 1), 0, {text: this.moveText});
+      lines.pop(); // Being told
+    }
+    return lines.map((line, index) => ({...line, index})).slice(-EARLIER_LINES);
   }
 
   // With what has been told of the current turn
@@ -138,9 +145,9 @@ export class BattleStory {
     if (this.state === 'choosing') this.load();
   }
 
-  // On to the next event
+  // On to the next line
   tap() {
-    if (this.state === 'telling' && !this.tapsBlocked) this.next();
+    if ((this.state === 'telling' || this.tellingMove) && !this.tapsBlocked) this.next();
   }
 
   // The story waits while the log covers it
@@ -177,16 +184,23 @@ export class BattleStory {
   private send() {
     const {action, turn} = this.pending!;
     this.state = 'waiting';
+    this.moveText = action.key === FLEE ? 'You turn to run' : `You use ${action.name}`;
+    this.eventIndex = MOVE;
+    this.tellingMove = !this.reducedMotion; // Without a timer it would take one more tap each turn
+    this.updateEventTimer();
+    this.blockTaps(); // The tap on the move reaches the box around it too
     this.slowTimer = setTimeout(() => this.slow = true, SLOW_AFTER_MS);
     this.requested.next();
     this.request?.unsubscribe();
     this.request = this.api.submitBattleAction(this.battleId!, turn, action).pipe(timeout({first: TIMEOUT_MS})).subscribe({
       next: result => {
         this.stopWaiting();
-        this.tell(result);
+        this.receive(result);
       },
       error: error => {
         this.stopWaiting();
+        this.tellingMove = false;
+        this.updateEventTimer();
         if (!isRejection(error)) {
           this.fail();
         } else if (error.status === 409 && error.error?.battle) { // Ended, or already at another turn
@@ -221,17 +235,22 @@ export class BattleStory {
     if (battle.ended) this.ended.next();
   }
 
-  private tell(result: BattleTurnResult) {
+  private receive(result: BattleTurnResult) {
+    this.result = result;
+    this.pending = undefined;
     if (result.battle.ended) {
       this.endedHere = true;
       this.decided.next();
     }
-    if (!result.events.length) return this.show(result.battle);
-    this.result = result;
-    this.pending = undefined;
+    if (this.tellingMove) return;
+    this.tell();
+    this.blockTaps();
+  }
+
+  private tell() {
+    if (!this.events.length) return this.show(this.result!.battle);
     this.state = 'telling';
     this.tellEvent(0);
-    this.blockTaps();
   }
 
   private tellEvent(index: number) {
@@ -243,18 +262,21 @@ export class BattleStory {
   }
 
   private next() {
-    if (this.eventIndex + 1 < this.events.length) {
+    if (this.tellingMove) {
+      this.tellingMove = false;
+      this.result ? this.tell() : this.updateEventTimer(); // Without an answer the dots take over
+    } else if (this.eventIndex + 1 < this.events.length) {
       this.tellEvent(this.eventIndex + 1);
     } else {
       this.show(this.result!.battle);
     }
   }
 
-  // Gives the current event its full time again, or none while nobody can see it
+  // Gives the current line its full time again, or none while nobody can see it
   private updateEventTimer = () => {
     clearTimeout(this.eventTimer);
     this.timerRuns = [];
-    if (this.state !== 'telling' || this.logOpen || document.hidden || this.reducedMotion) return;
+    if ((this.state !== 'telling' && !this.tellingMove) || this.logOpen || document.hidden || this.reducedMotion) return;
 
     this.timerRuns = [++this.timerRun];
     this.eventTimer = setTimeout(() => {
