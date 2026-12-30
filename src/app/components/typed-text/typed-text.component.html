@@ -2,7 +2,7 @@
   <span class="spoken">{{text}}</span>
   <span class="shown" aria-hidden="true">
     @for (part of parts; track $index) {
-      <span [class.damage-type]="part.damageType" [attr.data-damage-type]="part.damageType">{{part.text}}</span>
+      <span [class.damage-type]="part.damageType" [class.muted]="part.muted" [attr.data-damage-type]="part.damageType">{{part.text}}</span>
     }
   </span>
 } @else {

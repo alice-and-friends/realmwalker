@@ -33,6 +33,21 @@ describe('TypedTextComponent', () => {
     expect(colored.map(part => getComputedStyle(part).textShadow)).toEqual(Array(2).fill('rgb(0, 0, 0) 0px 1px 2px, rgb(0, 0, 0) 0px 0px 3px'));
   });
 
+  it('shows muted parts in grey, also in a line without a damage type', () => {
+    const muted = {text: ' (3 overkill)', muted: true};
+    const mutedPart = () => element().querySelector('.muted')!;
+    const color = () => getComputedStyle(mutedPart()).color;
+    element().style.setProperty('--ion-color-medium', '#989aa2');
+
+    show(line + muted.text, [...strike, muted]);
+    expect([mutedPart().textContent, color()]).toEqual([muted.text, 'rgb(152, 154, 162)']);
+    expect(element().querySelectorAll('.muted').length).toBe(1);
+    expect(element().querySelector('.spoken')!.textContent).toBe(line + muted.text);
+
+    show('You win. (3 overkill)', [{text: 'You win.'}, muted]);
+    expect([mutedPart().textContent, color()]).toEqual([muted.text, 'rgb(152, 154, 162)']);
+  });
+
   it('gives screen readers the line in one piece', () => {
     show(line, strike);
     expect(element().querySelector('.shown')!.getAttribute('aria-hidden')).toBe('true');

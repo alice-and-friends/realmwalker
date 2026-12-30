@@ -8,4 +8,5 @@ export interface TypedText {
 export interface TextPart {
   text: string
   damageType?: string | null // Its color is in theme/damage-types.scss
+  muted?: boolean // Less important than the rest, such as "(3 overkill)"
 }
