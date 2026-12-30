@@ -199,7 +199,7 @@ const meta: Meta<BattleLogModalComponent> = {
   parameters: {
     layout: 'fullscreen',
     docs: {description: {component: `
-What happened in a battle, in the style of the old narrator, which borrows from Tibia. **The game still has the old wording:** this is what it should become.
+What happened in a battle, in the style of the old narrator, which borrows from Tibia. The API writes these lines (BattleNarrator).
 
 - **Who loses what, and why:** "The snake loses 12 hitpoints due to your attack." A line never names the move.
 - **From the reader's side:** you are "you", and everyone else has a name. The same battle reads differently for each of them.

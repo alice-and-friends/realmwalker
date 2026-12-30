@@ -83,7 +83,7 @@ Alice wants to keep how death worked before the combat rework: the penalties are
 | `POST /v1/users/me/respawn` | The user, as in `GET /v1/users/me`. Changes nothing for someone alive. 409 `in_battle` during a battle |
 
 - `battle`: `id`, `status` (`ongoing`, `completed`, `abandoned`), `endReason` (`won`, `lost`, `fled`, `abandoned` or null), `turn`, `player`, `opponent`, `availableActions`, `log: [{ turn, lines: [{ text, parts }] }]`, `death` (null if the player survived)
-- `parts`: `[{ text, damageType }]`, which joined are the text. `damageType` is only there on what gets a color. Old rounds have no `parts`
+- `parts`: `[{ text, damageType }]`, which joined are the text. `damageType` is only there on what gets a color, and `muted: true` on what is less important and shown in grey, such as "(3 overkill)". Old rounds have no `parts`
 - In the API, and optional in the client: `battle.rewards: { xpGained, levelBefore, levelAfter }` (null unless won), `battle.endedAt` (ISO time), and in `GET /v1/users/me` `hp.diesInSeconds` (null if the active conditions won't kill the player)
 - `death`, here and in `GET /v1/users/me` next to `dead`: `xpLost`, `levelBefore`, `levelAfter`, `itemsLost: [{ name, quantity, text }]` (`text` is what to show, such as "3 Small Emeralds" or "an Opal"), `amuletUsed` (its name or null), `diedAt`
 - Fighter: `id`, `name`, `level`, `hp`, `maxHp`, `icon`, `conditions: [{ key, name, stacks, damageType, turnsLeft }]`. The conditions have the other fields of `/users/me` too, but in battle only turns count. `opponent` is null once its monster spawn is gone. Without an `icon`, the monster's icon comes from its name.
