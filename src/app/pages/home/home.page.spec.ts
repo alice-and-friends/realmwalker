@@ -5,7 +5,7 @@ import {of, Subject} from "rxjs";
 import {HomePage} from './home.page';
 import {BaseModalComponent} from './location-modal/base-modal/base-modal.component';
 import {BattleSiteModalComponent} from './location-modal/battle-site-modal/battle-site-modal.component';
-import {DungeonModalComponent} from './location-modal/dungeon-modal/dungeon-modal.component';
+import {MonsterSpawnModalComponent} from './location-modal/monster-spawn-modal/monster-spawn-modal.component';
 import {LeyLineModalComponent} from './location-modal/ley-line-modal/ley-line-modal.component';
 import {NpcModalComponent} from './location-modal/npc-modal/npc-modal.component';
 
@@ -71,7 +71,7 @@ describe('HomePage', () => {
   });
 
   function answer(request: number, status: string) {
-    const location = {id: 'dungeon-1', type: 'Dungeon', status, coordinates: {latitude: 0, longitude: 0}};
+    const location = {id: 'monster-spawn-1', type: 'MonsterSpawn', status, coordinates: {latitude: 0, longitude: 0}};
     requests[request].next({events: {active: []}, locations: [location]});
   }
 
@@ -147,11 +147,11 @@ describe('HomePage', () => {
 
   it('opens monsters, battle sites and ley lines as a sheet, and the other places as a full-screen modal', async () => {
     const open = (type: string, status = 'active') => page.openLocationModal({id: '1', type, status} as any);
-    await open('Dungeon');
-    await open('Dungeon', 'defeated');
+    await open('MonsterSpawn');
+    await open('MonsterSpawn', 'defeated');
     await open('LeyLine');
     expect(modalService.openSheet.calls.allArgs().map(([options]: any) => options.component))
-      .toEqual([DungeonModalComponent, BattleSiteModalComponent, LeyLineModalComponent]);
+      .toEqual([MonsterSpawnModalComponent, BattleSiteModalComponent, LeyLineModalComponent]);
     expect(modalService.openSheet.calls.allArgs().map(([options]: any) => options.expandToScroll)).toEqual([undefined, false, undefined]);
     expect(modalService.openFullScreen).not.toHaveBeenCalled();
 
@@ -164,7 +164,7 @@ describe('HomePage', () => {
     modalService.openSheet.and.returnValue(new Promise(() => {})); // Still sliding up
     modalService.dismiss = async () => calls.push('closed');
     modalService.openFullScreen.and.callFake(async () => calls.push('Character'));
-    void page.openLocationModal({id: '1', type: 'Dungeon', status: 'active'} as any);
+    void page.openLocationModal({id: '1', type: 'MonsterSpawn', status: 'active'} as any);
     await modalService.openSheet.calls.mostRecent().args[0].componentProps.changeEquipment();
     expect(calls).toEqual(['closed', 'Character']);
   });

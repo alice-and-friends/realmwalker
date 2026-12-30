@@ -2,7 +2,7 @@ import {RealmLocation} from "./realm-location";
 import {Monster} from "./monster";
 import {formatList} from "../lib/util";
 
-export class Dungeon extends RealmLocation {
+export class MonsterSpawn extends RealmLocation {
   public monster!: Monster;
   public defeatedBy?: any[];
   public searchable!: boolean;

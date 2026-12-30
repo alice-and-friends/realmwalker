@@ -12,7 +12,7 @@ describe('BattleStripComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     });
     const fixture = TestBed.createComponent(BattleStripComponent);
-    fixture.componentRef.setInput('battle', {id: 6, opponentType: 'dungeon', opponentId: 'd', opponentName: 'Troll', ...battle});
+    fixture.componentRef.setInput('battle', {id: 6, opponentType: 'monsterSpawn', opponentId: 'd', opponentName: 'Troll', ...battle});
     fixture.detectChanges();
     return fixture.nativeElement;
   }

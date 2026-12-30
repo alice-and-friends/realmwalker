@@ -5,7 +5,7 @@ import {Subscription} from "rxjs";
 import {environment as env} from "../../../environments/environment";
 import {ApiService} from "../../services/api.service";
 import {LocationStatus, LocationType, RealmLocation} from "../../models/realm-location";
-import {DungeonModalComponent} from "./location-modal/dungeon-modal/dungeon-modal.component";
+import {MonsterSpawnModalComponent} from "./location-modal/monster-spawn-modal/monster-spawn-modal.component";
 import {UserService} from "../../services/user.service";
 import {DeviceSettingsService} from "../../services/device-settings.service";
 import {HpRefreshService} from "../../services/hp-refresh.service";
@@ -283,10 +283,10 @@ export class HomePage implements OnInit, OnDestroy {
 
     const modalComponentMap: { [key in LocationType]?: any } = {
       [LocationType.Base]: BaseModalComponent,
-      [LocationType.Dungeon]: (() => {
+      [LocationType.MonsterSpawn]: (() => {
         switch(location.status) {
           case LocationStatus.Active:
-            return DungeonModalComponent;
+            return MonsterSpawnModalComponent;
           case LocationStatus.Defeated:
             return BattleSiteModalComponent;
           default:
@@ -325,9 +325,9 @@ export class HomePage implements OnInit, OnDestroy {
     }
 
     // The finds scroll above the button, however far the sheet is open
-    if (location.type === LocationType.Dungeon && location.status === LocationStatus.Defeated) modalOpts.expandToScroll = false;
+    if (location.type === LocationType.MonsterSpawn && location.status === LocationStatus.Defeated) modalOpts.expandToScroll = false;
 
-    const isSheet = location.type === LocationType.Dungeon || location.type === LocationType.LeyLine;
+    const isSheet = location.type === LocationType.MonsterSpawn || location.type === LocationType.LeyLine;
     this.modal = isSheet ? await this.modalService.openSheet(modalOpts) : await this.modalService.openFullScreen(modalOpts);
   }
 

@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {Dungeon} from "../../../../models/dungeon";
+import {MonsterSpawn} from "../../../../models/monster-spawn";
 import {AbstractLocationModalComponent} from "../location-modal.component";
 import {LootContainer} from "../../../../models/loot-container";
 
@@ -12,7 +12,7 @@ const GONE = 'This battle site is gone.';
     standalone: false
 })
 export class BattleSiteModalComponent extends AbstractLocationModalComponent implements OnInit {
-  override locationObject!: Dungeon
+  override locationObject!: MonsterSpawn
   loot?: LootContainer
 
   // "46 hours". Null when the API is older.
@@ -26,21 +26,21 @@ export class BattleSiteModalComponent extends AbstractLocationModalComponent imp
 
   async loadData() {
     this.loading = true;
-    this.api.getDungeon(this.locationId).subscribe({
-      next: (dungeon: Dungeon) => {
-        this.locationObject = dungeon;
+    this.api.getMonsterSpawn(this.locationId).subscribe({
+      next: (monsterSpawn: MonsterSpawn) => {
+        this.locationObject = monsterSpawn;
         this.loading = false;
       },
       error: error => this.onRequestError(error, {gone: GONE, failed: 'Could not load this battle site. Try again.'}),
     })
   }
 
-  searchDungeon() {
+  searchMonsterSpawn() {
     if (this.loading) return; // Tapped twice
     this.loading = true;
-    this.api.searchDungeon(this.locationId).subscribe({
-      next: ({loot, dungeon}) => {
-        this.locationObject = dungeon;
+    this.api.searchMonsterSpawn(this.locationId).subscribe({
+      next: ({loot, monsterSpawn}) => {
+        this.locationObject = monsterSpawn;
         this.loot = loot;
         this.loading = false;
       },

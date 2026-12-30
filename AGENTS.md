@@ -75,7 +75,7 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 | Folder | What's there |
 |---|---|
 | `services/` | `ApiService` (every HTTP call), `RealmwalkerApiInterceptor` (adds `Geolocation` header, error toasts), `LocationService` (device GPS), `MapService` (Mapbox wrapper), `UserService` (login, current user, preferences), `ModalService`, `NotificationService`, `SoundService`, `AnalyticsService` |
-| `models/` | Plain classes built from API JSON (`new Dungeon(data, timeDifference)`). The API sends camelCase thanks to `olive_branch` on the server |
+| `models/` | Plain classes built from API JSON (`new MonsterSpawn(data, timeDifference)`). The API sends camelCase thanks to `olive_branch` on the server |
 | `pages/main-menu/` | Start screen, login and location permission setup |
 | `pages/home/` | The map screen and all modals: character/inventory, journal, events, construction, and one modal per location type under `location-modal/` |
 | `components/ending/` | The full-screen look of a battle's ending, and the death dialog |

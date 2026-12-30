@@ -398,7 +398,7 @@ describe('BattleStory', () => {
       finish();
     }));
 
-    it('works without an opponent, when its dungeon is gone', fakeAsync(() => {
+    it('works without an opponent, when its monster spawn is gone', fakeAsync(() => {
       start({opponent: null});
       story.play(move('unarmed_strike'));
       answer({battle: battleData({opponent: null, status: 'abandoned', endReason: 'abandoned'}), events: [{text: 'Hit.', player: {hp: 60}, opponent: null}]});

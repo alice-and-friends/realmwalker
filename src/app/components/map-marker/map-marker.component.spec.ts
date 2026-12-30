@@ -18,12 +18,12 @@ describe('MapMarkerComponent', () => {
     fetchSpy = spyOn(window, 'fetch').and.callFake(((url: string) =>
       new Promise((resolve, reject) => answers[url] = {resolve, reject})) as any);
     marker = new MapMarkerComponent({bypassSecurityTrustHtml: (html: string) => html} as any, {} as any);
-    marker.location = dungeon(LocationStatus.Active);
+    marker.location = monsterSpawn(LocationStatus.Active);
     marker.ngOnInit();
   });
 
-  function dungeon(status: LocationStatus): any {
-    return {id: 'dungeon-1', type: LocationType.Dungeon, name: 'Giant Spider', level: 2, status};
+  function monsterSpawn(status: LocationStatus): any {
+    return {id: 'monster-spawn-1', type: LocationType.MonsterSpawn, name: 'Giant Spider', level: 2, status};
   }
 
   function load(url: string, id: string) {
@@ -32,7 +32,7 @@ describe('MapMarkerComponent', () => {
   }
 
   function defeat() {
-    marker.location = dungeon(LocationStatus.Defeated);
+    marker.location = monsterSpawn(LocationStatus.Defeated);
     marker.drawIcon();
   }
 
@@ -56,7 +56,7 @@ describe('MapMarkerComponent', () => {
   }));
 
   it('loads the icon only when it changes', () => {
-    marker.location = dungeon(LocationStatus.Active);
+    marker.location = monsterSpawn(LocationStatus.Active);
     marker.drawIcon();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
@@ -79,7 +79,7 @@ describe('MapMarkerComponent', () => {
     const fixture = TestBed.createComponent(MapMarkerComponent);
     const show = (status: LocationStatus, seconds?: number) => {
       fixture.componentInstance.location = {
-        ...dungeon(status), expiresAt: seconds === undefined ? undefined : new Date(Date.now() + seconds * 1_000),
+        ...monsterSpawn(status), expiresAt: seconds === undefined ? undefined : new Date(Date.now() + seconds * 1_000),
       };
       fixture.changeDetectorRef.detectChanges();
       return fixture.nativeElement.querySelector('.marker-timer')?.textContent;

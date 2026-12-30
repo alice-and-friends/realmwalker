@@ -25,7 +25,7 @@ describe('BattleSiteModalComponent', () => {
   const messages = () => notifications.presentToast.calls.allArgs().map(([message]: [string]) => message);
 
   beforeEach(() => {
-    api = {getDungeon: () => of({searchable: true}), searchDungeon: jasmine.createSpy()};
+    api = {getMonsterSpawn: () => of({searchable: true}), searchMonsterSpawn: jasmine.createSpy()};
     modalService = {dismiss: jasmine.createSpy()};
     notifications = {presentToast: jasmine.createSpy()};
     modal = new BattleSiteModalComponent({} as any, modalService, api, notifications, {} as any, {} as any);
@@ -33,7 +33,7 @@ describe('BattleSiteModalComponent', () => {
   });
 
   it('closes and updates the map if the site is gone when it opens', () => {
-    api.getDungeon = () => refusal(410);
+    api.getMonsterSpawn = () => refusal(410);
     void modal.loadData();
     expect(messages()).toEqual(['This battle site is gone.']);
     expect(refreshMap).toHaveBeenCalledTimes(1);
@@ -42,8 +42,8 @@ describe('BattleSiteModalComponent', () => {
 
   it('closes and updates the map if the site is gone when it is searched', () => {
     void modal.loadData();
-    api.searchDungeon.and.returnValue(refusal(410));
-    modal.searchDungeon();
+    api.searchMonsterSpawn.and.returnValue(refusal(410));
+    modal.searchMonsterSpawn();
     expect(messages()).toEqual(['This battle site is gone.']);
     expect(refreshMap).toHaveBeenCalledTimes(1);
     expect(modalService.dismiss).toHaveBeenCalledTimes(1);
@@ -51,50 +51,50 @@ describe('BattleSiteModalComponent', () => {
 
   it('can be searched again after a failure', () => {
     void modal.loadData();
-    api.searchDungeon.and.returnValue(refusal(500));
-    modal.searchDungeon();
+    api.searchMonsterSpawn.and.returnValue(refusal(500));
+    modal.searchMonsterSpawn();
     expect(messages()).toEqual(['Could not search this battle site. Try again.']);
     expect(modal.loading).toBeFalse();
     expect(modalService.dismiss).not.toHaveBeenCalled();
 
-    api.searchDungeon.and.returnValue(of({loot: {empty: true}, dungeon: {searchable: false}}));
-    modal.searchDungeon();
+    api.searchMonsterSpawn.and.returnValue(of({loot: {empty: true}, monsterSpawn: {searchable: false}}));
+    modal.searchMonsterSpawn();
     expect(modal.loot).toEqual({empty: true} as any);
     expect(modal.loading).toBeFalse();
   });
 
   it('leaves a dead player to the death dialog', () => {
     void modal.loadData();
-    api.searchDungeon.and.returnValue(refusal(409, {error: 'player_dead', death: null}));
-    modal.searchDungeon();
+    api.searchMonsterSpawn.and.returnValue(refusal(409, {error: 'player_dead', death: null}));
+    modal.searchMonsterSpawn();
     expect(messages()).toEqual([]);
     expect(modal.loading).toBeFalse();
   });
 
   it('is searched once, however often the player taps', () => {
     void modal.loadData();
-    api.searchDungeon.and.returnValue(new Subject());
-    modal.searchDungeon();
-    modal.searchDungeon();
-    expect(api.searchDungeon).toHaveBeenCalledTimes(1);
+    api.searchMonsterSpawn.and.returnValue(new Subject());
+    modal.searchMonsterSpawn();
+    modal.searchMonsterSpawn();
+    expect(api.searchMonsterSpawn).toHaveBeenCalledTimes(1);
   });
 
   it('loads nothing more once it is closed', () => {
     const answer = new Subject();
     void modal.loadData();
-    api.searchDungeon.and.returnValue(answer);
-    modal.searchDungeon();
+    api.searchMonsterSpawn.and.returnValue(answer);
+    modal.searchMonsterSpawn();
     modal.returnToMap();
-    api.getDungeon = jasmine.createSpy();
+    api.getMonsterSpawn = jasmine.createSpy();
     answer.error(new HttpErrorResponse({status: 403}));
-    expect(api.getDungeon).not.toHaveBeenCalled();
+    expect(api.getMonsterSpawn).not.toHaveBeenCalled();
   });
 
   describe('on screen', () => {
     const BEFORE = 'You have already searched this battle site.';
 
     function show(alreadySearched = false, values: object = {}) {
-      api.getDungeon = jasmine.createSpy().and.returnValue(of({searchable: !alreadySearched, alreadySearched, ...values}));
+      api.getMonsterSpawn = jasmine.createSpy().and.returnValue(of({searchable: !alreadySearched, alreadySearched, ...values}));
       TestBed.configureTestingModule({
         imports: [ButtonModule, ItemListModule, ModalsModule],
         declarations: [BattleSiteModalComponent],
@@ -114,10 +114,10 @@ describe('BattleSiteModalComponent', () => {
         return fixture.nativeElement.textContent;
       };
       text();
-      return {text, fixture, search: () => fixture.componentInstance.searchDungeon()};
+      return {text, fixture, search: () => fixture.componentInstance.searchMonsterSpawn()};
     }
 
-    const found = (loot: object) => of({loot: new LootContainer(loot), dungeon: {searchable: false, alreadySearched: true}});
+    const found = (loot: object) => of({loot: new LootContainer(loot), monsterSpawn: {searchable: false, alreadySearched: true}});
 
     it('is a sheet with its own heading that closes with the X', () => {
       const {fixture} = show();
@@ -131,7 +131,7 @@ describe('BattleSiteModalComponent', () => {
       [{loot: {empty: false, gold: 12}, result: '12 gold coins'}, {loot: {empty: true}, result: 'You found nothing.'}].forEach(({loot, result}) => {
         const {text, search} = show();
         expect(text()).toContain('Search the area');
-        api.searchDungeon.and.returnValue(found(loot));
+        api.searchMonsterSpawn.and.returnValue(found(loot));
         search();
         expect(text()).toContain(result);
         expect(text()).not.toContain(BEFORE);
@@ -144,7 +144,7 @@ describe('BattleSiteModalComponent', () => {
       const {text, search} = show();
       const potion = {name: 'Health Potion', icon: 'health-potion', type: 'miscellaneous', rarity: null, bonuses: []};
       const spear = {name: 'Spear', icon: 'spear', type: 'weapon', rarity: 'uncommon', twoHanded: true, bonuses: []};
-      api.searchDungeon.and.returnValue(found({empty: false, gold: 24, items: [potion, spear]}));
+      api.searchMonsterSpawn.and.returnValue(found({empty: false, gold: 24, items: [potion, spear]}));
       search();
       expect(text().replace(/\s+/g, ' ')).toMatch(/You found ?24 gold coins ?Added to your gold ?Spear ?uncommon weapon, two-handed ?Health Potion ?miscellaneous/);
     });
@@ -153,7 +153,7 @@ describe('BattleSiteModalComponent', () => {
       const {text, search} = show();
       expect(text()).toContain('You can search a battle site once.');
       const answer = new Subject<any>();
-      api.searchDungeon.and.returnValue(answer);
+      api.searchMonsterSpawn.and.returnValue(answer);
       search();
       expect(text()).toContain('You search the area');
       expect(text()).toContain('Searching');
@@ -165,7 +165,7 @@ describe('BattleSiteModalComponent', () => {
 
     it('shows a busy button while it searches', () => {
       const {text, search, fixture} = show();
-      api.searchDungeon.and.returnValue(new Subject());
+      api.searchMonsterSpawn.and.returnValue(new Subject());
       search();
       text();
       const button = fixture.nativeElement.querySelector('ion-content app-button');
@@ -192,8 +192,8 @@ describe('BattleSiteModalComponent', () => {
 
     it('says so too when the answer to the first try got lost', () => {
       const {text, search} = show();
-      api.getDungeon.and.returnValue(of({searchable: false, alreadySearched: true}));
-      api.searchDungeon.and.returnValue(refusal(403));
+      api.getMonsterSpawn.and.returnValue(of({searchable: false, alreadySearched: true}));
+      api.searchMonsterSpawn.and.returnValue(refusal(403));
       search();
       expect(text()).toContain(BEFORE);
       expect(messages()).toEqual([]);

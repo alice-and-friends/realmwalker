@@ -231,7 +231,7 @@ describe('UserService refresh', () => {
   });
 
   describe('the battle', () => {
-    const dragon: ActiveBattle = {id: 6, opponentType: 'dungeon', opponentId: 'd', opponentName: 'Ancient Dragon'};
+    const dragon: ActiveBattle = {id: 6, opponentType: 'monsterSpawn', opponentId: 'd', opponentName: 'Ancient Dragon'};
     const fighting = (battle: ActiveBattle | null | undefined = dragon) => ({...user(50), battle});
 
     function start(url: string, battle: ActiveBattle | null = dragon) {

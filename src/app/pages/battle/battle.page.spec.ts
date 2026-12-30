@@ -559,7 +559,7 @@ describe('BattlePage', () => {
   describe('leaving', () => {
     it('is refused during the battle, in every state, and changes nothing', fakeAsync(() => {
       open();
-      expect(userService.battle).toEqual({id: 1, opponentType: 'dungeon', opponentId: 'o', opponentName: 'Fire Snake', opponentIcon: null});
+      expect(userService.battle).toEqual({id: 1, opponentType: 'monsterSpawn', opponentId: 'o', opponentName: 'Fire Snake', opponentIcon: null});
       expect(page.leave()).toBeFalse();
       expect(page.story.state).toBe('choosing');
       expect(userService.refresh).toHaveBeenCalledOnceWith({joinInFlight: true});
@@ -642,7 +642,7 @@ describe('BattlePage', () => {
 
   describe('abandoning a battle without an answer', () => {
     function fail() {
-      userService.battle = {id: 1, opponentType: 'dungeon', opponentId: 'o', opponentName: 'Fire Snake'};
+      userService.battle = {id: 1, opponentType: 'monsterSpawn', opponentId: 'o', opponentName: 'Fire Snake'};
       api.getBattle.and.returnValue(throwError(() => ({status: 500})));
       page.ionViewWillEnter();
       fixture.detectChanges();

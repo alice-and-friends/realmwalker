@@ -29,7 +29,7 @@ Routes: `main-menu`, `home`, `battle/:id`, `compendium/...`, `settings`, `credit
   - Auth0's `AuthHttpInterceptor` adds `Authorization: Bearer <access token>` for URLs matching `${host}/*`.
   - `RealmwalkerApiInterceptor` adds `Geolocation: "<latitude> <longitude>"` from `LocationService` (latitude first, matching the server). It shows a toast for network errors and 5xx responses.
 - Responses come back in camelCase. Requests are sent in snake_case by hand (`{ battle: { opponent_type, opponent_id } }`), and `olive_branch` on the server also accepts camelCase.
-- Server time: `GET /v1/time` and `serverTime` in the `/home` response update `ApiService.timeDifference`. Models use it for countdowns (expiring dungeons, renewables, events).
+- Server time: `GET /v1/time` and `serverTime` in the `/home` response update `ApiService.timeDifference`. Models use it for countdowns (expiring monster spawns, renewables, events).
 - Everything is request and response. There is no WebSocket or Action Cable client.
 
 Endpoints in use:
@@ -39,7 +39,7 @@ Endpoints in use:
 | World | `GET /home` (events and locations within vision radius), `GET /realm_locations` |
 | User | `GET /users/me`, `PATCH /users/me/preferences` |
 | Inventory | `GET /inventory`, `POST /inventory/set_equipped`, `PATCH /inventory_items/:id` |
-| Locations | `GET /dungeons/:id`, `POST /dungeons/:id/search`; `GET/POST` for `npcs` (buy, sell), `renewables` (collect_all), `runestones` (add_to_journal), `ley_lines` (capture), `base` |
+| Locations | `GET /monster_spawns/:id`, `POST /monster_spawns/:id/search`; `GET/POST` for `npcs` (buy, sell), `renewables` (collect_all), `runestones` (add_to_journal), `ley_lines` (capture), `base` |
 | Journal, compendium | `GET /journal/runestones`, `GET /compendium/{monsters,items,portraits}` |
 | Combat | `POST /battles`, `GET /battles/:id`, `POST /battles/:id/actions`, `POST /battles/:id/abandon` (see combat.md) |
 
@@ -57,8 +57,8 @@ Endpoints in use:
 - **`LocationService`** wraps `@capacitor/geolocation`: high accuracy, 10 s timeout, 30 s maximum age. `watchPosition` updates `latitude` and `longitude` inside `NgZone`. These values feed the `Geolocation` header and `locationGuard`. Nothing pushes position changes to the server. The server only learns the new position on the next request.
 - **`MapService`** creates the `mapboxgl.Map` (custom Mapbox Studio style, zoom 15.5 in development, min zoom 10, max zoom 17). On load it adds a `GeolocateControl` with `trackUserLocation` and triggers it. That control uses the browser's geolocation, separate from `LocationService`. The hooks that would lock panning and zooming while tracking are commented out, so the map can be panned freely.
 - **`HomePage`** calls `api.home()`, keeps the `locations` list, and for each one creates a `MapMarkerComponent` dynamically and passes its DOM element to `MapService.addMarker` (`setLngLat([longitude, latitude])`). Each refresh updates the markers in place: new locations get one, missing ones lose theirs. In development the map only refreshes when it comes to the front or a window asks for it (`mapRefreshRate` 0); in production every 6 s.
-- **`MapMarkerComponent`** picks an icon by location type and status (monster SVG for active dungeons, battle site for defeated ones, shop type for NPCs, and so on). It can show dungeon level if the user preference is on. With `expiresAt` it shows a countdown (`CountdownPipe`). At 00:00 nothing happens by itself: the marker goes when `/home` no longer lists the location.
-- **Clicking a marker** opens a modal chosen by type: `DungeonModal` (active dungeon), `BattleSiteModal` (defeated dungeon), `NpcModal`, `LeyLineModal`, `RenewableModal`, `RunestoneModal`, `BaseModal`. Modals are bottom sheets with breakpoints, opened through `ModalService`. If the server says that a monster or battle site is gone (410), its window says so, closes, and refreshes the map.
+- **`MapMarkerComponent`** picks an icon by location type and status (monster SVG for active monster spawns, battle site for defeated ones, shop type for NPCs, and so on). It can show monster spawn level if the user preference is on. With `expiresAt` it shows a countdown (`CountdownPipe`). At 00:00 nothing happens by itself: the marker goes when `/home` no longer lists the location.
+- **Clicking a marker** opens a modal chosen by type: `MonsterSpawnModal` (active monster spawn), `BattleSiteModal` (defeated monster spawn), `NpcModal`, `LeyLineModal`, `RenewableModal`, `RunestoneModal`, `BaseModal`. Modals are bottom sheets with breakpoints, opened through `ModalService`. If the server says that a monster or battle site is gone (410), its window says so, closes, and refreshes the map.
 - The map has no interaction range in the client. The server decides what is reachable.
 
 ## Native shells

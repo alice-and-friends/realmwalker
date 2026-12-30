@@ -1,7 +1,7 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {HttpErrorResponse} from "@angular/common/http";
 import {Subscription} from "rxjs";
-import {Dungeon} from "../../../../models/dungeon";
+import {MonsterSpawn} from "../../../../models/monster-spawn";
 import {LocationStatus} from "../../../../models/realm-location";
 import {isPlayerDead} from "../../../../services/http-context";
 import {AbstractLocationModalComponent} from "../location-modal.component";
@@ -15,12 +15,12 @@ const CANNOT_START: Record<string, string> = {
 };
 
 @Component({
-    selector: 'app-dungeon-modal',
-    templateUrl: './dungeon-modal.component.html',
-    styleUrls: ['./dungeon-modal.component.scss'],
+    selector: 'app-monster-spawn-modal',
+    templateUrl: './monster-spawn-modal.component.html',
+    styleUrls: ['./monster-spawn-modal.component.scss'],
     standalone: false
 })
-export class DungeonModalComponent extends AbstractLocationModalComponent implements OnInit, OnDestroy {
+export class MonsterSpawnModalComponent extends AbstractLocationModalComponent implements OnInit, OnDestroy {
   changeEquipment!: Function
   openInventory!: Function
   loadingBattle: boolean = false
@@ -28,8 +28,8 @@ export class DungeonModalComponent extends AbstractLocationModalComponent implem
 
   async loadData() {
     this.loading = true;
-    this.api.getDungeon(this.locationId).subscribe({
-      next: (data: Dungeon) => {
+    this.api.getMonsterSpawn(this.locationId).subscribe({
+      next: (data: MonsterSpawn) => {
         this.locationObject = data;
         this.loading = false
         if (this.defeated) this.refreshMap() // The marker that opened this was out of date

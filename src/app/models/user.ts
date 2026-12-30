@@ -3,7 +3,7 @@ export interface UserPreferences {
   music: boolean,
   developer: boolean,
   itemFrames: string,
-  dungeonLevels: boolean,
+  monsterSpawnLevels: boolean,
 }
 // HP as the server settled it for this response. The rates and times count from when it arrived (hp-prediction.ts).
 export interface Hp {
@@ -36,7 +36,7 @@ export interface Death {
 // The battle that the player is in
 export interface ActiveBattle {
   id: number;
-  opponentType: 'dungeon' | 'user';
+  opponentType: 'monsterSpawn' | 'user';
   opponentId: string;
   opponentName: string | null;
   opponentIcon?: string | null; // As BattleParticipant.icon. Missing when the API is older.

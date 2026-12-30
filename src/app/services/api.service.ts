@@ -4,7 +4,7 @@ import {RealmLocation} from "../models/realm-location";
 import {BehaviorSubject, interval, map, Observable, Subscription, tap, timer} from "rxjs";
 import {User, UserPreferences} from "../models/user";
 import {environment as env} from "../../environments/environment";
-import {Dungeon} from "../models/dungeon";
+import {MonsterSpawn} from "../models/monster-spawn";
 import {Npc} from "../models/npc";
 import {Inventory} from "../models/inventory";
 import {Base} from "../models/base";
@@ -212,19 +212,19 @@ export class ApiService {
     )
   }
 
-  // The caller handles the errors of the dungeon and battle requests, see http-context.ts
-  getDungeon(id: string) {
-    return this.http.get<Dungeon>(this.url + `/v1/dungeons/${id}`, this.callerHandlesErrors()).pipe(
+  // The caller handles the errors of the monster spawn and battle requests, see http-context.ts
+  getMonsterSpawn(id: string) {
+    return this.http.get<MonsterSpawn>(this.url + `/v1/monster_spawns/${id}`, this.callerHandlesErrors()).pipe(
       map(data => {
-        return new Dungeon(data, this.timeDifference)
+        return new MonsterSpawn(data, this.timeDifference)
       })
     )
   }
-  startBattle(dungeonId: string) {
+  startBattle(monsterSpawnId: string) {
     return this.http.post<{ battleId: number }>(this.url + `/v1/battles`, {
       battle: {
-        'opponent_type': 'Dungeon',
-        'opponent_id': dungeonId,
+        'opponent_type': 'MonsterSpawn',
+        'opponent_id': monsterSpawnId,
       }
     }, this.callerHandlesErrors())
   }
@@ -257,10 +257,10 @@ export class ApiService {
   private callerHandlesErrors() {
     return {context: new HttpContext().set(CALLER_HANDLES_ERRORS, true)}
   }
-  searchDungeon(dungeonId: string) {
-    return this.http.post(this.url + `/v1/dungeons/${dungeonId}/search`, {}, this.callerHandlesErrors()).pipe(
+  searchMonsterSpawn(monsterSpawnId: string) {
+    return this.http.post(this.url + `/v1/monster_spawns/${monsterSpawnId}/search`, {}, this.callerHandlesErrors()).pipe(
       map((data: any) => {
-        data.dungeon = new Dungeon(data.dungeon, this.timeDifference)
+        data.monsterSpawn = new MonsterSpawn(data.monsterSpawn, this.timeDifference)
         data.loot = new LootContainer(data.loot)
         return data;
       })

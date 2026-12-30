@@ -24,7 +24,7 @@ describe('UnfinishedBattleComponent', () => {
     router = jasmine.createSpyObj('Router', ['navigate']);
     router.navigate.and.returnValue(new Promise(resolve => arrive = () => resolve(true)));
     userService = {
-      unfinishedBattle: {id: 7, opponentType: 'dungeon', opponentId: 'd', opponentName: 'Iron Boar', ...battle},
+      unfinishedBattle: {id: 7, opponentType: 'monsterSpawn', opponentId: 'd', opponentName: 'Iron Boar', ...battle},
       activeUser: user, hpAnchoredAt: 0, activeUserReceivedAt: 0,
       battleEnded: jasmine.createSpy('battleEnded'),
       refresh: jasmine.createSpy('refresh'),

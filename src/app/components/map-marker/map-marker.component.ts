@@ -27,7 +27,7 @@ export class MapMarkerComponent  implements OnInit {
   }
 
   getDigit(): any {
-    if (this.location.status === LocationStatus.Active && this.userService.activeUser?.preferences?.dungeonLevels) {
+    if (this.location.status === LocationStatus.Active && this.userService.activeUser?.preferences?.monsterSpawnLevels) {
       return this.location.level;
     }
   }
@@ -46,7 +46,7 @@ export class MapMarkerComponent  implements OnInit {
     switch (this.location.type) {
       case LocationType.Base:
         return `${dir}/location/base.svg`;
-      case LocationType.Dungeon:
+      case LocationType.MonsterSpawn:
         if (this.location.status === LocationStatus.Defeated) {
           return `${dir}/location/battle-site.svg`;
         }
@@ -97,15 +97,15 @@ export class MapMarkerComponent  implements OnInit {
         else {
           return defaultSize;
         }
-      case LocationType.Dungeon:
-        const dungeonLevel = this.location.level!
-        if (dungeonLevel >= 90) {
+      case LocationType.MonsterSpawn:
+        const monsterSpawnLevel = this.location.level!
+        if (monsterSpawnLevel >= 90) {
           return 100
         }
-        else if (dungeonLevel >= 80) {
+        else if (monsterSpawnLevel >= 80) {
           return defaultSize + 15
         }
-        else if (dungeonLevel >= 9) {
+        else if (monsterSpawnLevel >= 9) {
           return defaultSize + 7
         }
         else {
@@ -132,7 +132,7 @@ export class MapMarkerComponent  implements OnInit {
     switch (this.location.type) {
       case LocationType.Base:
         return '#ffffff'
-      case LocationType.Dungeon:
+      case LocationType.MonsterSpawn:
         if (this.location.status === LocationStatus.Defeated) {
           return '#3880ff'
         }

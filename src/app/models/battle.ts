@@ -30,7 +30,7 @@ export class Battle {
   endReason!: BattleEndReason | null
   turn!: number
   player!: BattleParticipant
-  opponent!: BattleParticipant | null // Null once its dungeon is gone
+  opponent!: BattleParticipant | null // Null once its monster spawn is gone
   availableActions!: PlayerAction[]
   log!: BattleLogTurn[]
   death!: Death | null // The player died in this battle. They may have respawned since.

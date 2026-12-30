@@ -30,7 +30,7 @@ describe('AbandonBattleComponent', () => {
       ],
     });
     fixture = TestBed.createComponent(AbandonBattleComponent);
-    fixture.componentRef.setInput('battle', {id: 7, opponentType: 'dungeon', opponentId: 'd', opponentName: 'Iron Boar', ...battle});
+    fixture.componentRef.setInput('battle', {id: 7, opponentType: 'monsterSpawn', opponentId: 'd', opponentName: 'Iron Boar', ...battle});
     fixture.componentInstance.over.subscribe(over = jasmine.createSpy('over'));
     fixture.componentInstance.keepFighting.subscribe(keepFighting = jasmine.createSpy('keepFighting'));
     fixture.detectChanges();

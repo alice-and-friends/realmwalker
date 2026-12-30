@@ -123,7 +123,7 @@ export class BattlePage implements OnDestroy {
     if (ended) return this.userService.battleEnded(id);
     this.userService.battleStarted({
       id,
-      opponentType: 'dungeon',
+      opponentType: 'monsterSpawn',
       opponentId: opponent?.id ?? '',
       opponentName: opponent?.name ?? null,
       opponentIcon: opponent?.icon,

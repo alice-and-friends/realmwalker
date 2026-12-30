@@ -5,6 +5,7 @@ What changes in the components, their stories and the design rules. The newest f
 ## 2026-12-30
 
 - **Changed** the templates of the components and of Button's story to Angular's new `@if` and `@for`. They look and work the same.
+- **Renamed** in the code only: the monster's modal is `MonsterSpawnModalComponent` now, and the stories follow. Nothing looks different.
 
 ## 2026-12-29
 

@@ -34,7 +34,7 @@ const onTheMap = (sheet: string) => `
 export const OnTheMap: Story = {
   name: 'On the map',
   render: () => ({template: phones([
-    ['Monster', onTheMap(inside('dungeon'))],
+    ['Monster', onTheMap(inside('monsterSpawn'))],
     ['Battle site', onTheMap(inside('site'))],
   ])}),
 };

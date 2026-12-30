@@ -138,7 +138,7 @@ export const EveryState: Story = {
 export const InTheGamePlaces: Story = {
   name: 'In the game: places on the map',
   render: () => inTheGame([
-    ['Monster', 'dungeon'], ['Monster, the battle starts', 'busyDungeon'], ['Battle site', 'site'], ['Landmark', 'renewable'],
+    ['Monster', 'monsterSpawn'], ['Monster, the battle starts', 'busyMonsterSpawn'], ['Battle site', 'site'], ['Landmark', 'renewable'],
   ]),
 };
 

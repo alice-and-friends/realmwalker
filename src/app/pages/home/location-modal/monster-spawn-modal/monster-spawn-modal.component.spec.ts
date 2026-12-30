@@ -10,14 +10,14 @@ import {ApiService} from "../../../../services/api.service";
 import {ModalService} from "../../../../services/modal.service";
 import {NotificationService} from "../../../../services/notification.service";
 import {UserService} from "../../../../services/user.service";
-import {DungeonModalComponent} from "./dungeon-modal.component";
+import {MonsterSpawnModalComponent} from "./monster-spawn-modal.component";
 
-describe('DungeonModalComponent', () => {
+describe('MonsterSpawnModalComponent', () => {
   let api: any;
   let modalService: any;
   let notifications: any;
   let router: any;
-  let modal: DungeonModalComponent;
+  let modal: MonsterSpawnModalComponent;
   let refreshMap: jasmine.Spy;
 
   beforeEach(() => {
@@ -25,8 +25,8 @@ describe('DungeonModalComponent', () => {
     modalService = {dismiss: jasmine.createSpy().and.callFake((callback: () => void) => callback())};
     notifications = {presentToast: jasmine.createSpy()};
     router = {navigate: jasmine.createSpy()};
-    modal = new DungeonModalComponent({} as any, modalService, api, notifications, {} as any, router);
-    modal.locationId = 'dungeon-1';
+    modal = new MonsterSpawnModalComponent({} as any, modalService, api, notifications, {} as any, router);
+    modal.locationId = 'monster-spawn-1';
     modal.refreshMap = refreshMap = jasmine.createSpy();
   });
 
@@ -38,7 +38,7 @@ describe('DungeonModalComponent', () => {
   it('opens the battle', () => {
     api.startBattle.and.returnValue(of({battleId: 1}));
     modal.battle();
-    expect(api.startBattle).toHaveBeenCalledOnceWith('dungeon-1');
+    expect(api.startBattle).toHaveBeenCalledOnceWith('monster-spawn-1');
     expect(router.navigate).toHaveBeenCalledOnceWith(['/battle', 1]);
   });
 
@@ -73,12 +73,12 @@ describe('DungeonModalComponent', () => {
   });
 
   it('updates the map if the monster turns out to be defeated', () => {
-    api.getDungeon = jasmine.createSpy().and.returnValue(of({status: 'active'}));
+    api.getMonsterSpawn = jasmine.createSpy().and.returnValue(of({status: 'active'}));
     void modal.loadData();
     expect(modal.defeated).toBeFalse();
     expect(refreshMap).not.toHaveBeenCalled();
 
-    api.getDungeon.and.returnValue(of({status: 'defeated'}));
+    api.getMonsterSpawn.and.returnValue(of({status: 'defeated'}));
     void modal.loadData();
     expect(modal.defeated).toBeTrue();
     expect(refreshMap).toHaveBeenCalledTimes(1);
@@ -109,7 +109,7 @@ describe('DungeonModalComponent', () => {
 
   describe('opening it', () => {
     const load = (status: number, error: object = {}) => {
-      api.getDungeon = jasmine.createSpy().and.returnValue(throwError(() => new HttpErrorResponse({status, error})));
+      api.getMonsterSpawn = jasmine.createSpy().and.returnValue(throwError(() => new HttpErrorResponse({status, error})));
       void modal.loadData();
     };
 
@@ -117,7 +117,7 @@ describe('DungeonModalComponent', () => {
       [410, 404].forEach((status, index) => {
         modalService.dismiss = jasmine.createSpy();
         modal.ngOnDestroy();
-        modal = new DungeonModalComponent({} as any, modalService, api, notifications, {} as any, router);
+        modal = new MonsterSpawnModalComponent({} as any, modalService, api, notifications, {} as any, router);
         modal.refreshMap = refreshMap;
         load(status);
         expect(notifications.presentToast).toHaveBeenCalledWith('This monster is gone.', {error: true});
@@ -136,7 +136,7 @@ describe('DungeonModalComponent', () => {
     it('closes nothing else if the player was faster', () => {
       const answer = new Subject();
       modalService.dismiss = jasmine.createSpy();
-      api.getDungeon = () => answer;
+      api.getMonsterSpawn = () => answer;
       void modal.loadData();
       modal.returnToMap();
       modalService.dismiss.calls.reset();
@@ -148,14 +148,14 @@ describe('DungeonModalComponent', () => {
   });
 
   it('shows on its buttons that the battle is starting', () => {
-    api.getDungeon = () => of({status: 'active', monster: {name: 'Scorpion', level: 3}});
+    api.getMonsterSpawn = () => of({status: 'active', monster: {name: 'Scorpion', level: 3}});
     api.startBattle.and.returnValue(new Subject());
     TestBed.configureTestingModule({
-      imports: [ButtonModule, ModalsModule], declarations: [DungeonModalComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      imports: [ButtonModule, ModalsModule], declarations: [MonsterSpawnModalComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{provide: ApiService, useValue: api}, {provide: ModalService, useValue: modalService}, {provide: Router, useValue: router},
         ...[AnalyticsService, NotificationService, UserService].map(provide => ({provide, useValue: {}}))],
     });
-    const fixture = TestBed.createComponent(DungeonModalComponent);
+    const fixture = TestBed.createComponent(MonsterSpawnModalComponent);
     fixture.detectChanges();
     const [change, battle]: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('ion-content app-button')];
     expect([change, battle].map(button => button.textContent!.trim())).toEqual(['Change equipment', 'Battle!']);
@@ -169,11 +169,11 @@ describe('DungeonModalComponent', () => {
   it('is a sheet that closes with the X', () => {
     modalService.dismiss = jasmine.createSpy();
     TestBed.configureTestingModule({
-      imports: [ModalsModule], declarations: [DungeonModalComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{provide: ApiService, useValue: {getDungeon: () => new Subject()}}, {provide: ModalService, useValue: modalService},
+      imports: [ModalsModule], declarations: [MonsterSpawnModalComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [{provide: ApiService, useValue: {getMonsterSpawn: () => new Subject()}}, {provide: ModalService, useValue: modalService},
         ...[AnalyticsService, NotificationService, Router, UserService].map(provide => ({provide, useValue: {}}))],
     });
-    const fixture = TestBed.createComponent(DungeonModalComponent);
+    const fixture = TestBed.createComponent(MonsterSpawnModalComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-sheet ion-title').textContent).toBe('Encounter');
     fixture.nativeElement.querySelector('app-close-button ion-button').click();

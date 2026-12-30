@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { HomePage } from './home.page';
 
 import { HomePageRoutingModule } from './home-routing.module';
-import { DungeonModalComponent } from "./location-modal/dungeon-modal/dungeon-modal.component";
+import { MonsterSpawnModalComponent } from "./location-modal/monster-spawn-modal/monster-spawn-modal.component";
 import {CharacterModalComponent} from "./character-modal/character-modal.component";
 import {NpcModalComponent} from "./location-modal/npc-modal/npc-modal.component";
 import {ModalHeaderComponent} from "../../components/modal-header/modal-header.component";
@@ -44,7 +44,7 @@ import {BattleStripComponent} from "./battle-strip/battle-strip.component";
     declarations: [
         HomePage,
         NpcModalComponent,
-        DungeonModalComponent,
+        MonsterSpawnModalComponent,
         RunestoneModalComponent,
         CharacterModalComponent,
         ModalHeaderComponent,

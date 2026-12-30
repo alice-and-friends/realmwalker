@@ -7,7 +7,7 @@ import {IonicModule} from '@ionic/angular/lazy';
 import {NEVER, of} from 'rxjs';
 import {CountdownPipe} from '../../countdown.pipe';
 import {DirectivesModule} from '../../directives/directives.module';
-import {Dungeon} from '../../models/dungeon';
+import {MonsterSpawn} from '../../models/monster-spawn';
 import {Inventory} from '../../models/inventory';
 import {Monster} from '../../models/monster';
 import {Npc} from '../../models/npc';
@@ -16,7 +16,7 @@ import {BattleLogModalComponent} from '../../pages/battle/battle-log-modal/battl
 import {MonsterModalComponent} from '../../pages/compendium/monster-modal.component';
 import {CharacterModalComponent} from '../../pages/home/character-modal/character-modal.component';
 import {BattleSiteModalComponent} from '../../pages/home/location-modal/battle-site-modal/battle-site-modal.component';
-import {DungeonModalComponent} from '../../pages/home/location-modal/dungeon-modal/dungeon-modal.component';
+import {MonsterSpawnModalComponent} from '../../pages/home/location-modal/monster-spawn-modal/monster-spawn-modal.component';
 import {NpcModalComponent} from '../../pages/home/location-modal/npc-modal/npc-modal.component';
 import {RenewableModalComponent} from '../../pages/home/location-modal/renewable-modal/renewable-modal.component';
 import {MainMenuPage} from '../../pages/main-menu/main-menu-page.component';
@@ -58,8 +58,8 @@ const monster = {name: 'Scorpion', icon: 'scorpion', level: 7, classification: '
 };
 
 const api = {
-  getDungeon: (id: string) => of(new Dungeon({
-    ...place, type: 'Dungeon', status: id === 'site' ? 'defeated' : 'active', monster, searchable: false, alreadySearched: true,
+  getMonsterSpawn: (id: string) => of(new MonsterSpawn({
+    ...place, type: 'MonsterSpawn', status: id === 'site' ? 'defeated' : 'active', monster, searchable: false, alreadySearched: true,
   }, 0)),
   getRenewable: () => of(new Renewable({...place, type: 'Renewable', renewableType: 'flower_forest', inventory: {items: [emeralds]}}, 0)),
   getNpc: () => of(Object.assign(new Npc({
@@ -80,7 +80,7 @@ const user = {
 const visitor = {isAuthenticated$: of(false), user$: of(undefined)};
 const player = {isAuthenticated$: of(true), user$: of({email: 'player@example.com'})};
 
-const battle = {id: '1', opponentType: 'dungeon', opponentName: 'Scorpion', opponentIcon: 'scorpion'};
+const battle = {id: '1', opponentType: 'monsterSpawn', opponentName: 'Scorpion', opponentIcon: 'scorpion'};
 
 interface Screen {
   component: Type<unknown>;
@@ -91,10 +91,10 @@ interface Screen {
 }
 
 const screens: Record<string, Screen> = {
-  dungeon: {component: DungeonModalComponent, height: 430, props: {locationId: 'monster', refreshMap: () => {}}},
-  busyDungeon: {
-    component: DungeonModalComponent, height: 430, props: {locationId: 'monster', refreshMap: () => {}},
-    ready: (screen: DungeonModalComponent) => screen.battle(),
+  monsterSpawn: {component: MonsterSpawnModalComponent, height: 430, props: {locationId: 'monster', refreshMap: () => {}}},
+  busyMonsterSpawn: {
+    component: MonsterSpawnModalComponent, height: 430, props: {locationId: 'monster', refreshMap: () => {}},
+    ready: (screen: MonsterSpawnModalComponent) => screen.battle(),
   },
   site: {component: BattleSiteModalComponent, height: 260, props: {locationId: 'site', refreshMap: () => {}}},
   renewable: {component: RenewableModalComponent, height: 400, props: {locationId: 'renewable'}},
@@ -197,7 +197,7 @@ export class StoryScreenComponent implements OnInit {
 @NgModule({
   imports: [CommonModule, FormsModule, IonicModule, DirectivesModule, ItemListModule, ButtonModule, EndingModule, ModalsModule, TypedTextModule],
   declarations: [
-    StoryScreenComponent, DungeonModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
+    StoryScreenComponent, MonsterSpawnModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
     CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe, UnfinishedBattleComponent,
     BattleLogModalComponent, MonsterModalComponent,
   ],

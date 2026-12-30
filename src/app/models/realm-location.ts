@@ -4,7 +4,7 @@ import {RenewableType} from "./renewable";
 
 export enum LocationType {
   Base = 'Base',
-  Dungeon = 'Dungeon',
+  MonsterSpawn = 'MonsterSpawn',
   LeyLine = 'LeyLine',
   Npc = 'Npc',
   Renewable = 'Renewable',
@@ -36,7 +36,7 @@ export class RealmLocation {
     this.coordinates = new Coordinates(data.coordinates);
     // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check -- unfinished: nothing extra for bases, ley lines and runestones
     switch(this.type) {
-      case LocationType.Dungeon:
+      case LocationType.MonsterSpawn:
         this.level = data.level
         break;
       case LocationType.Npc:
