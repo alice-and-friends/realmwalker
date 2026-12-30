@@ -4,6 +4,7 @@
 
 .muted {
   color: var(--ion-color-medium);
+  white-space: nowrap; // "(3 overkill)" stays together
 }
 
 // For screen readers only
