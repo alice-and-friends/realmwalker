@@ -134,13 +134,13 @@ const killedByABlow = battle(
 const killedByPoison = battle(
   [
     'The snake loses [12|piercing] hitpoints due to your attack.',
-    'You lose [13|piercing] hitpoints due to an attack by the snake. You are [poisoned|poison].',
-    'You lose [5|poison] hitpoints due to the snake\'s [poison|poison].',
+    'You lose [15|piercing] hitpoints due to an attack by the snake. You are [poisoned|poison].',
+    'You lose [3|poison] hitpoints due to the snake\'s [poison|poison].',
   ],
   [
     'You miss the snake.',
     'The snake misses you.',
-    'You lose [5|poison] hitpoints due to the snake\'s [poison|poison]. {(3 overkill)}',
+    'You lose [3|poison] hitpoints due to the snake\'s [poison|poison]. {(1 overkill)}',
     'The snake defeats you.',
     'You are dead.',
   ],
