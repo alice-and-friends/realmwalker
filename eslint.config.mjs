@@ -52,26 +52,13 @@ export default defineConfig([
     plugins: {realmwalker: {rules: {'no-plain-ion-button': noPlainIonButton}}},
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
-      // Use <app-button> from src/app/components/button, not a plain <ion-button>. Exceptions are listed below
+      // Use <app-button> from src/app/components/button, not a plain <ion-button>. Existing exceptions are inline comments
       'realmwalker/no-plain-ion-button': 'error',
     },
   },
   {
-    // Plain buttons that exist today. Each one needs a decision before it changes: see the list in the merge note
     files: [
-      'src/app/pages/credits/credits.page.html',
-      'src/app/pages/home/character-modal/character-modal.component.html',
-      'src/app/pages/home/home.page.html',
-      'src/app/pages/home/journal-modal/journal-modal.component.html',
-      'src/app/pages/home/location-modal/base-modal/base-modal.component.html',
-      'src/app/pages/home/location-modal/ley-line-modal/ley-line-modal.component.html',
-      'src/app/pages/home/location-modal/npc-modal/npc-modal.component.html',
-      'src/app/pages/home/location-modal/renewable-modal/renewable-modal.component.html',
-      'src/app/pages/home/location-modal/runestone-modal/runestone-modal.component.html',
-      'src/app/pages/settings/settings.page.html',
-      'src/app/components/modals/modal.html',
-      // The sound directive targets <ion-button>, so its test puts one in a test template
-      'src/app/directives/sound.directive.spec.ts',
+      // The sound directive targets <ion-button>, so its test puts one in a test template. The glob is the inline template
       'src/app/directives/sound.directive.spec.ts/*.html',
       // The component itself is the one place that may use <ion-button>
       'src/app/components/button/button.component.html',
