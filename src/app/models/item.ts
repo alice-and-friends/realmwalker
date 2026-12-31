@@ -9,6 +9,13 @@ export enum RarityGrade {
   Epic = 'epic',
   Legendary = 'legendary',
 }
+// Item::WEAPON_TYPES in the API. They share a slot, so only one can be worn.
+export const WEAPON_TYPES = ['melee_weapon', 'ranged_weapon'];
+
+export function isWeapon({type}: {type: string}): boolean {
+  return WEAPON_TYPES.includes(type);
+}
+
 export class Item {
   id: string
   type: string

@@ -6,7 +6,7 @@ import {ItemSheetComponent} from "./item-sheet.component";
 
 describe('ItemSheetComponent', () => {
   const item = (data: object) => new InventoryItem({itemId: 1, icon: 'x', rarity: 'legendary', bonuses: [], attack: 0, defense: 0, ...data});
-  const worn = item({id: 1, name: 'Shortsword', itemType: 'weapon', equipable: true, equipped: true, attack: 8});
+  const worn = item({id: 1, name: 'Shortsword', itemType: 'melee_weapon', equipable: true, equipped: true, attack: 8});
 
   function show(shown: InventoryItem, wearing: InventoryItem[] = [worn], stacks: InventoryItem[] = []) {
     TestBed.configureTestingModule({imports: [ItemListModule], providers: [{provide: UserService, useValue: {}}]});
@@ -19,11 +19,11 @@ describe('ItemSheetComponent', () => {
   }
 
   it('shows everything about a weapon', () => {
-    const blade = item({id: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true, equipped: false, attack: 14, weaponAbility: 'STR',
+    const blade = item({id: 2, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true, equipped: false, attack: 14, weaponAbility: 'STR',
       value: 120_000, bonuses: ['+1 attack against undeads', 'immune to poison']});
     const {fixture, text} = show(blade);
 
-    for (const part of ['Sun Blade', 'legendary weapon', 'one-handed', '14Attack', '0Defense', 'STRUses', '+1 attack against undeads',
+    for (const part of ['Sun Blade', 'legendary melee weapon', 'one-handed', '14Attack', '0Defense', 'STRUses', '+1 attack against undeads',
       'immune to poison', 'Compared with your Shortsword: attack +6', 'Value: 120,000 gold', 'Equip']) {
       expect(text).toContain(part);
     }
@@ -39,7 +39,7 @@ describe('ItemSheetComponent', () => {
 
   it('makes Equip its main button, and nothing else', () => {
     const looks = (fixture: any) => [...fixture.nativeElement.querySelectorAll('app-button ion-button')].map((button: any) => [button.textContent.trim(), button.fill]);
-    const blade = item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true});
+    const blade = item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true});
     expect(looks(show(blade, [], [worn]).fixture)).toEqual([['Equip', 'solid'], ['Combine with stack of 1', 'outline'], ['Split stack', 'outline']]);
     TestBed.resetTestingModule();
     expect(looks(show(worn).fixture)).toEqual([['Unequip', 'outline']]);
@@ -52,14 +52,14 @@ describe('ItemSheetComponent', () => {
   });
 
   it('says what a shield removes when no shield is worn', () => {
-    const bow = item({id: 4, name: 'Bow', itemType: 'weapon', equipable: true, equipped: true, attack: 9, twoHanded: true});
+    const bow = item({id: 4, name: 'Bow', itemType: 'ranged_weapon', equipable: true, equipped: true, attack: 9, twoHanded: true});
     const {text} = show(item({id: 5, name: 'Buckler', itemType: 'shield', equipable: true, equipped: false, defense: 1}), [bow]);
     expect(text).toContain('Removes weapon: attack −9');
   });
 
   // New elements on every check made Ionic schedule another check, and the page froze
   it('keeps the same elements from one check to the next', () => {
-    const blade = item({id: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true, equipped: false, attack: 14});
+    const blade = item({id: 2, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true, equipped: false, attack: 14});
     const {fixture} = show(blade);
     const difference = () => fixture.nativeElement.querySelector('p ion-text');
     const before = difference();
@@ -110,7 +110,7 @@ describe('ItemSheetComponent', () => {
   });
 
   it('disables every action while a change is on its way', () => {
-    const {fixture} = show(item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true}), [], [worn]);
+    const {fixture} = show(item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true}), [], [worn]);
     fixture.componentRef.setInput('busy', true);
     fixture.detectChanges();
     const buttons = [...fixture.nativeElement.querySelectorAll('ion-button')] as any[];
@@ -118,7 +118,7 @@ describe('ItemSheetComponent', () => {
   });
 
   it('says what it is doing on the button that was pressed', () => {
-    const {fixture} = show(item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'weapon', equipable: true}), [], [worn]);
+    const {fixture} = show(item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true}), [], [worn]);
     const buttons = [...fixture.nativeElement.querySelectorAll('app-button')] as HTMLElement[];
     const labels = () => buttons.map(button => button.textContent!.trim());
     [[0, 'Equipping'], [1, 'Combining'], [2, 'Splitting']].forEach(([index, label]) => {

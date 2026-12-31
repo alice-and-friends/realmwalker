@@ -10,7 +10,7 @@ import {Item} from "../../models/item";
 })
 export class EquipmentPage implements OnInit {
   private items: any[] = [];
-  itemTypes: any = ['amulet', 'helmet', 'armor', 'legs', 'boots', 'shield', 'weapon', 'ring']
+  itemTypes: any = ['amulet', 'helmet', 'armor', 'legs', 'boots', 'shield', 'melee_weapon', 'ranged_weapon', 'ring']
   lines: string[] = []
 
   constructor(public api: ApiService) {}

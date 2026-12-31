@@ -142,11 +142,11 @@ describe('BattleSiteModalComponent', () => {
 
     it('lists the finds, also what a dead player lost', () => {
       const {text, search} = show();
-      const potion = {name: 'Health Potion', icon: 'health-potion', type: 'miscellaneous', rarity: null, bonuses: []};
-      const spear = {name: 'Spear', icon: 'spear', type: 'weapon', rarity: 'uncommon', twoHanded: true, bonuses: []};
+      const potion = {name: 'Health Potion', icon: 'health-potion', type: 'potion', rarity: null, bonuses: []};
+      const spear = {name: 'Spear', icon: 'spear', type: 'melee_weapon', rarity: 'uncommon', twoHanded: true, bonuses: []};
       api.searchMonsterSpawn.and.returnValue(found({empty: false, gold: 24, items: [potion, spear]}));
       search();
-      expect(text().replace(/\s+/g, ' ')).toMatch(/You found ?24 gold coins ?Added to your gold ?Spear ?uncommon weapon, two-handed ?Health Potion ?miscellaneous/);
+      expect(text().replace(/\s+/g, ' ')).toMatch(/You found ?24 gold coins ?Added to your gold ?Spear ?uncommon melee weapon, two-handed ?Health Potion ?potion/);
     });
 
     it('says that it is searching until the answer comes', () => {

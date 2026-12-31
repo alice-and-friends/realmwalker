@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output} from '@angular/core';
 import {InventoryItem} from "../../models/inventory-item";
+import {isWeapon} from "../../models/item";
 import {compareWithWorn, Comparison, Difference, typeName} from "../../models/equipment";
 
 // Everything there is to know about one of the player's items
@@ -21,6 +22,7 @@ export class ItemSheetComponent implements OnChanges {
   @Output() combine = new EventEmitter<InventoryItem>(); // With the chosen stack
 
   typeName = typeName;
+  isWeapon = isWeapon;
 
   comparison: Comparison | undefined;
 

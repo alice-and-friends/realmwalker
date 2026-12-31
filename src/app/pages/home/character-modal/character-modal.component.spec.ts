@@ -24,7 +24,7 @@ describe('CharacterModalComponent', () => {
 
   it('groups the inventory and follows the inspected item through a new inventory', () => {
     const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any, {} as any);
-    const sword = {id: 1, name: 'Shortsword', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
+    const sword = {id: 1, name: 'Shortsword', type: 'melee_weapon', equipable: true, equipped: true, attack: 8, defense: 0};
     const tail = {id: 2, name: 'Scorpion Tail', type: 'creature_product', equipable: false, equipped: false};
     component.setInventory({id: '1', gold: 5, items: [sword, tail] as any});
     expect(component.groups.worn.map(i => i.name)).toEqual(['Shortsword']);
@@ -38,7 +38,7 @@ describe('CharacterModalComponent', () => {
   });
 
   it('shows on its button that an item is worn, and takes it off with it', () => {
-    const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
+    const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'melee_weapon', equipable: true, equipped: true, attack: 8, defense: 0};
     const userService = {activeUser: {name: 'Player', preferences: {}, xpLevelReport: {level: 1, xp: 0, nextLevelProgress: 0, toNextLevel: 1}}, refresh: () => {}};
     TestBed.configureTestingModule({
       imports: [CommonModule, IonicModule, ButtonModule, ItemListModule], // Not forRoot: it makes the tags real elements in every later test
@@ -62,14 +62,14 @@ describe('CharacterModalComponent', () => {
 
   it('filters the bag by type, and shows all again when the last of that type leaves it', () => {
     const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any, {} as any);
-    const bow = {id: 1, name: 'Bow', type: 'weapon', equipable: true, equipped: false};
+    const bow = {id: 1, name: 'Bow', type: 'ranged_weapon', equipable: true, equipped: false};
     const tail = {id: 2, name: 'Scorpion Tail', type: 'creature_product', equipable: false, equipped: false};
     const helmet = {id: 3, name: 'Helmet', type: 'helmet', equipable: true, equipped: true};
     component.setInventory({id: '1', gold: 0, items: [bow, tail, helmet] as any});
-    expect(component.bagTypes).toEqual(['creature_product', 'weapon']);
+    expect(component.bagTypes).toEqual(['creature_product', 'ranged_weapon']);
     expect(component.shownBag.map(i => i.name)).toEqual(['Bow', 'Scorpion Tail']);
 
-    component.filter = 'weapon';
+    component.filter = 'ranged_weapon';
     expect(component.shownBag.map(i => i.name)).toEqual(['Bow']);
     expect(component.groups.worn.map(i => i.name)).toEqual(['Helmet']);
 
@@ -79,7 +79,7 @@ describe('CharacterModalComponent', () => {
 
   it('hands over the same lists until the inventory changes', () => {
     const component = new CharacterModalComponent({} as any, {} as any, {} as any, {} as any, {} as any);
-    component.setInventory({id: '1', gold: 0, items: [{id: 1, name: 'Bow', type: 'weapon', equipable: true, equipped: true}] as any});
+    component.setInventory({id: '1', gold: 0, items: [{id: 1, name: 'Bow', type: 'ranged_weapon', equipable: true, equipped: true}] as any});
     expect(component.groups).toBe(component.groups);
     expect(component.totals).toBe(component.totals);
     expect(component.bagTypes).toBe(component.bagTypes);
@@ -88,7 +88,7 @@ describe('CharacterModalComponent', () => {
 
   it('has the compendium icons on the attack and defense totals', () => {
     const userService = {activeUser: {name: 'Player', preferences: {}, xpLevelReport: {level: 1, xp: 0, nextLevelProgress: 0, toNextLevel: 1}}, refresh: () => {}};
-    const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'weapon', equipable: true, equipped: true, attack: 8, defense: 0};
+    const sword = {id: 1, name: 'Shortsword', icon: 'x', type: 'melee_weapon', equipable: true, equipped: true, attack: 8, defense: 0};
     TestBed.configureTestingModule({
       imports: [CommonModule, IonicModule, ItemListModule],
       declarations: [CharacterModalComponent],

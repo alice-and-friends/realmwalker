@@ -1,4 +1,5 @@
 import {InventoryItem} from "./inventory-item";
+import {isWeapon} from "./item";
 
 export type Stat = 'attack' | 'defense';
 
@@ -39,7 +40,7 @@ export function statLine(item: InventoryItem): string {
   if (item.equipable) {
     if (item.attack) parts.push(`Attack ${item.attack}`);
     if (item.defense) parts.push(`Defense ${item.defense}`);
-    if (item.type === 'weapon') {
+    if (isWeapon(item)) {
       if (item.weaponAbility) parts.push(item.weaponAbility);
       parts.push(item.twoHanded ? 'two-handed' : 'one-handed');
     }
@@ -47,21 +48,24 @@ export function statLine(item: InventoryItem): string {
   return parts.length ? parts.join(' · ') : `${item.rarity ?? ''} ${typeName(item)}`.trim();
 }
 
+// Where it is worn: every kind of weapon goes in the same place
+const slotOf = (item: InventoryItem) => isWeapon(item) ? 'weapon' : item.type;
+
 // Mirrors which items the server takes off (User#equip_item)
 export function compareWithWorn(item: InventoryItem, items: InventoryItem[]): Comparison | undefined {
   if (!item.equipable || item.equipped) return undefined;
 
   const worn = items.filter(isWorn);
-  const same = worn.filter(other => other.type === item.type);
+  const same = worn.filter(other => slotOf(other) === slotOf(item));
   if (item.type === 'ring' && same.length < 2) return undefined; // There is room for two
   const [replaced] = same.sort((a, b) => Number(a.id) - Number(b.id)); // The server takes the oldest ring
 
   let others: InventoryItem[] = [];
-  if (item.type === 'weapon' && item.twoHanded) others = worn.filter(other => other.type === 'shield');
+  if (isWeapon(item) && item.twoHanded) others = worn.filter(other => other.type === 'shield');
   if (item.type === 'shield') others = worn.filter(other => other.twoHanded);
 
   const removes = others.flatMap(other => STATS.filter(stat => other[stat])
-    .map(stat => ({slot: other.type, stat, by: -other[stat]})));
+    .map(stat => ({slot: slotOf(other), stat, by: -other[stat]})));
   if (!replaced && !removes.length) return undefined;
 
   return {

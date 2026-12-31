@@ -2,6 +2,10 @@
 
 What changes in the components, their stories and the design rules. The newest first. The game itself is not in here.
 
+## 2026-12-31
+
+- **Changed** the sample items to the game's new item types: a weapon is a "melee weapon" or a "ranged weapon" in Loot List and Item Sheet.
+
 ## 2026-12-30
 
 - **Changed** Battle Log: each turn starts with what the player does, "You use Attack."
