@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 // Namespace import on purpose: the plugin's typings declare NativeAudio as both an
 // interface and a const, and TypeScript 5.9 drops a named import of it as type-only.
 import * as NativeAudioPlugin from '@capacitor-community/native-audio';
@@ -23,9 +24,12 @@ export class SoundService {
   }
 
   private async preloadSounds() {
-    await this.preload(SoundAsset.Click, SoundAsset.Click)
-    await this.preload(SoundAsset.Trade, SoundAsset.Trade)
-    await this.preload(SoundAsset.Error, SoundAsset.Error)
+    // The phone apps look for a file from the app's own root, where the web build is in public/.
+    // In the browser the plugin adds assets/sounds/ itself.
+    const folder = Capacitor.isNativePlatform() ? 'public/assets/sounds/' : '';
+    for (const sound of Object.values(SoundAsset)) {
+      await this.preload(sound, folder + sound);
+    }
     console.info('Preloaded sound assets.')
   }
 
