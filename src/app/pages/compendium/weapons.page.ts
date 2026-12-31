@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ApiService} from "../../services/api.service";
-import {Item} from "../../models/item";
+import {isWeapon, Item} from "../../models/item";
 
 @Component({
   selector: 'app-items',
@@ -15,8 +15,8 @@ export class WeaponsPage implements OnInit {
   constructor(public api: ApiService) {}
 
   ngOnInit() {
-    this.api.getCompendium('items', {type: 'weapon'}).subscribe((items: Item[]) => {
-      this.items = items;
+    this.api.getCompendium('items').subscribe((items: Item[]) => {
+      this.items = items.filter(isWeapon);
     })
   }
 

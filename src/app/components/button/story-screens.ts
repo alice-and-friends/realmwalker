@@ -43,7 +43,7 @@ import {UnfinishedBattleComponent} from '../unfinished-battle/unfinished-battle.
 // The game's own screens for the stories, so that they always show what the game does. Local sample data, no API.
 
 const sword = {
-  id: 'sword-1', itemId: 'shortsword', itemType: 'weapon', name: 'Shortsword', icon: 'gladius', rarity: 'common',
+  id: 'sword-1', itemId: 'shortsword', itemType: 'melee_weapon', name: 'Shortsword', icon: 'gladius', rarity: 'common',
   equipable: true, equipped: true, attack: 8, defense: 0, bonuses: [],
 };
 const blade = {...sword, id: 'blade-1', itemId: 'sun-blade', name: 'Sun Blade', icon: 'sun-blade', rarity: 'legendary', equipped: false, attack: 14};
@@ -64,7 +64,7 @@ const api = {
   getRenewable: () => of(new Renewable({...place, type: 'Renewable', renewableType: 'flower_forest', inventory: {items: [emeralds]}}, 0)),
   getNpc: () => of(Object.assign(new Npc({
     ...place, type: 'Npc', name: 'Bram', species: 'human', role: 'shopkeeper', shopType: 'equipment', portrait: 'alchemist',
-    buyOffers: [{...emeralds, type: 'valuable', buyOffer: 50}], sellOffers: [{...sword, type: 'weapon', sellOffer: 120}],
+    buyOffers: [{...emeralds, type: 'valuable', buyOffer: 50}], sellOffers: [{...sword, type: 'melee_weapon', sellOffer: 120}],
   }, 0), {greeting: 'Welcome! What can I help you find?'})), // Or it is another one each time
   getInventory: () => of(inventory()),
   startBattle: () => NEVER, // Stays busy

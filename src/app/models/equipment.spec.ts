@@ -5,11 +5,11 @@ export function item(data: object): InventoryItem {
   return new InventoryItem({itemId: 1, icon: 'x', rarity: 'very_common', bonuses: [], attack: 0, defense: 0, ...data});
 }
 
-const sword = item({id: 1, name: 'Shortsword', itemType: 'weapon', equipable: true, equipped: true, attack: 8, weaponAbility: 'STR', twoHanded: false});
+const sword = item({id: 1, name: 'Shortsword', itemType: 'melee_weapon', equipable: true, equipped: true, attack: 8, weaponAbility: 'STR', twoHanded: false});
 const shield = item({id: 2, name: 'Demon Shield', itemType: 'shield', equipable: true, equipped: true, defense: 3});
 const armor = item({id: 3, name: 'Chain Armor', itemType: 'armor', equipable: true, equipped: true, defense: 2});
-const bow = item({id: 4, name: 'Bow', itemType: 'weapon', equipable: true, equipped: false, attack: 9, weaponAbility: 'DEX', twoHanded: true});
-const blade = item({id: 5, name: 'Sun Blade', itemType: 'weapon', equipable: true, equipped: false, attack: 14, weaponAbility: 'STR', twoHanded: false});
+const bow = item({id: 4, name: 'Bow', itemType: 'ranged_weapon', equipable: true, equipped: false, attack: 9, weaponAbility: 'DEX', twoHanded: true});
+const blade = item({id: 5, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true, equipped: false, attack: 14, weaponAbility: 'STR', twoHanded: false});
 const tail = item({id: 6, name: 'Scorpion Tail', itemType: 'creature_product', equipable: false, equipped: false});
 
 describe('equipment', () => {
@@ -47,7 +47,13 @@ describe('equipment', () => {
 
   it('says that a shield removes a two-handed weapon', () => {
     const buckler = item({id: 7, name: 'Buckler', itemType: 'shield', equipable: true, equipped: false, defense: 1});
-    expect(compareWithWorn(buckler, [item({id: 4, name: 'Bow', itemType: 'weapon', equipable: true, equipped: true, attack: 9, twoHanded: true})])?.removes).toEqual([{slot: 'weapon', stat: 'attack', by: -9}]);
+    expect(compareWithWorn(buckler, [item({id: 4, name: 'Bow', itemType: 'ranged_weapon', equipable: true, equipped: true, attack: 9, twoHanded: true})])?.removes).toEqual([{slot: 'weapon', stat: 'attack', by: -9}]);
+  });
+
+  it('compares a melee and a ranged weapon, which take the same place', () => {
+    const wornBow = item({...bow, itemType: 'ranged_weapon', twoHanded: false, equipped: true});
+    expect(compareWithWorn(blade, [wornBow])?.against).toBe('Bow');
+    expect(compareWithWorn({...wornBow, equipped: false}, [sword])?.against).toBe('Shortsword');
   });
 
   it('compares nothing for a worn item, a thing one cannot wear, or a free place', () => {

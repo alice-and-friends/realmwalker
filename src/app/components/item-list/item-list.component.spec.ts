@@ -18,12 +18,12 @@ describe('ItemListComponent', () => {
   }
 
   const tail = {name: 'Scorpion Tail', icon: 'scorpion-tail', type: 'creature_product', rarity: 'very_common', bonuses: []};
-  const sword = {name: 'Shortsword', icon: 'shortsword', type: 'weapon', rarity: 'rare', twoHanded: false, bonuses: ['+5% xp']};
+  const sword = {name: 'Shortsword', icon: 'shortsword', type: 'melee_weapon', rarity: 'rare', twoHanded: false, bonuses: ['+5% xp']};
 
   it('shows the gold, then the rarest first', () => {
     expect(rows({empty: false, gold: 1_240, items: [tail, sword, tail]})).toEqual([
       '1,240 gold coinsAdded to your gold',
-      'Shortsword rare weapon, one-handed+5% xp',
+      'Shortsword rare melee weapon, one-handed+5% xp',
       'Scorpion Tail very common creature product',
       'Scorpion Tail very common creature product',
     ]);

@@ -3,7 +3,7 @@
     <app-item-icon [item]="item"></app-item-icon>
     <div>
       <h1>{{item.name}}</h1>
-      <p>{{item.rarity}} {{typeName(item)}}@if (item.type === 'weapon') {<span> · {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span>}</p>
+      <p>{{item.rarity}} {{typeName(item)}}@if (isWeapon(item)) {<span> · {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span>}</p>
     </div>
   </div>
 

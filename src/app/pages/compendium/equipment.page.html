@@ -1,7 +1,7 @@
 <ion-content [fullscreen]="true">
   @for (itemType of itemTypes; track itemType) {
     <div>
-      <h1>{{itemType}}</h1>
+      <h1>{{itemType.replace('_', ' ')}}</h1>
       <ol class="columns">
         @for (item of getItems(itemType); track item) {
           <li>

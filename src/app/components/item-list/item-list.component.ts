@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {Item} from "../../models/item";
+import {isWeapon, Item} from "../../models/item";
 
 // Items the player finds, one per row, after the gold that came with them
 @Component({
@@ -12,6 +12,8 @@ import {Item} from "../../models/item";
 export class ItemListComponent {
   @Input({required: true}) items!: Item[];
   @Input() gold = 0;
+
+  isWeapon = isWeapon;
 
   // "creature product"
   typeName({type}: Item): string {

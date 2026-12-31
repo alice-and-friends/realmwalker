@@ -18,7 +18,7 @@
       <ion-col>
         <ion-label>{{item.name}}</ion-label>
         <p class="detail-line compact">
-          {{item.rarity}} {{typeName(item)}}@if (item.type === 'weapon') {<span>, {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span>}
+          {{item.rarity}} {{typeName(item)}}@if (isWeapon(item)) {<span>, {{item.twoHanded ? 'two-handed' : 'one-handed'}}</span>}
         </p>
         <ion-text color="success">
           @for (bonus of item.bonuses; track bonus) {
