@@ -18,7 +18,9 @@ describe('SoundService', () => {
 
   it('preloads every sound', async () => {
     await new Promise(resolve => setTimeout(resolve));
-    expect(preload.calls.allArgs().map(([id]) => id)).toEqual(Object.values(SoundAsset));
+    // Only this service's: one from an earlier spec can still be busy preloading
+    const calls = preload.calls.all().filter(({object}) => object === service);
+    expect(calls.map(({args: [id]}) => id)).toEqual(Object.values(SoundAsset));
   });
 
   it('follows the sound preference, and is silent before login', () => {
