@@ -17,7 +17,7 @@ More detail:
 ## Stack
 
 - Angular 21 (NgModules, lazy-loaded page modules, Zone.js change detection via `provideZoneChangeDetection()` in `main.ts`, `strict` + `strictTemplates`), TypeScript 5.9, RxJS 7.5. Still the webpack `browser` builder, not the esbuild `application` builder
-- Ionic 9 for UI. NgModule apps import from `@ionic/angular/lazy`, not `@ionic/angular`. Capacitor 9 for native iOS (`ios/`, CocoaPods, iOS 16+) and Android (`android/`, Android 8+). App id `app.realmwalker`
+- Ionic 9 for UI. NgModule apps import from `@ionic/angular/lazy`, not `@ionic/angular`. Capacitor 9 for native iOS (`ios/`, Swift Package Manager, iOS 16+) and Android (`android/`, Android 8+). App id `app.realmwalker`
 - `@auth0/auth0-angular` for login (PKCE, refresh tokens, localStorage cache; native redirect via `@capacitor/browser`)
 - `mapbox-gl` 3.x for the map (custom style from Mapbox Studio), imported as `import mapboxgl from 'mapbox-gl'`. Its bundled types need `geojson` in `tsconfig.app.json` `types`
 - `@capacitor/geolocation`, haptics, native-audio, status-bar, keyboard
@@ -40,6 +40,8 @@ More detail:
 | Lint, must pass before a merge (see Working agreement) | `npm run lint`, with Node 24 |
 
 The API must be running at `https://localhost:3001/api` (see `src/environments/environment.ts`) with HTTPS, because the dev server and the device both use HTTPS.
+
+The iOS project takes its native libraries through Swift Package Manager. Open `ios/App/App.xcodeproj`; there is no workspace and no `pod install`. `npx cap sync ios` writes `ios/App/CapApp-SPM/Package.swift`, so don't edit it. `Package.resolved`, inside the Xcode project, pins the versions of libraries from outside `node_modules` and is committed.
 
 ## Testing
 
@@ -110,8 +112,6 @@ Learned while debugging a "not connected to game server" problem on 2026-12-13.
 ## Future work
 
 - **Angular/Ionic upgrade follow-ups** (upgrade to Angular 21, 2026-12-13):
-  - iOS uses CocoaPods, whose public repository stopped taking new versions in December 2026. Moving to Swift Package Manager (`npx cap spm-migration-assistant`) is the way to get later versions of native libraries.
-  - `pod install` needs `LANG=en_US.UTF-8` and the CocoaPods version named at the end of `ios/App/Podfile.lock`.
   - `IonicModule` is deprecated in Ionic 9 (console warning). Move to `provideIonicAngular()`.
   - Optional modernisation, deliberately skipped to keep the upgrade small: standalone components, `inject()`, the esbuild `application` builder. The matching angular-eslint rules are turned off in `eslint.config.mjs`.
   - Mapbox GL JS v3 needs WebGL2. iOS 16+ Safari and Chromium 89+ WebViews have it.
