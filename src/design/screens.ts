@@ -68,13 +68,13 @@ export const SCREENS: Screen[] = [
   {id: 'leyline', name: 'Landmark: ley line', kind: 'sheet', leadsTo: [], out: 'X, Journey onwards, swipe down, tap the map, or Back on Android.'},
   {id: 'item-sheet', name: 'Item', kind: 'sheet',
     leadsTo: [{to: 'split-stack', by: 'Split stack'}, {to: 'are-you-sure', by: 'Equip, if something must come off'}],
-    out: 'Swipe down, tap above it, or Back on Android. No X.'},
+    out: 'X, swipe down, tap above it, or Back on Android.'},
 
   {id: 'settings', name: 'Settings', kind: 'drawer', address: '/settings',
     leadsTo: [{to: 'credits', by: 'Credits'}, {to: 'login', by: 'Go to menu screen, or Log out'}]},
 
   {id: 'construction', name: 'Build a base', kind: 'popup', leadsTo: [{to: 'base', by: 'Establish base here'}], out: 'Establish base here, or Maybe later.'},
-  {id: 'event', name: 'Event', kind: 'popup', leadsTo: [], out: 'Close.'},
+  {id: 'event', name: 'Event', kind: 'popup', leadsTo: [], out: 'X, or Close.'},
 
   {id: 'split-stack', name: 'Split a stack', kind: 'question', leadsTo: [], out: 'Split, Cancel, tap beside it, or Back on Android. All go to Character, not to the item.'},
   {id: 'are-you-sure', name: 'Are you sure?', kind: 'question', leadsTo: []},

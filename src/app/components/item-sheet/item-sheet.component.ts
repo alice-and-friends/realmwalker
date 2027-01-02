@@ -21,6 +21,8 @@ export class ItemSheetComponent implements OnChanges {
   @Output() split = new EventEmitter<InventoryItem>();
   @Output() combine = new EventEmitter<InventoryItem>(); // With the chosen stack
 
+  @Output() closed = new EventEmitter<void>(); // With the X
+
   typeName = typeName;
   isWeapon = isWeapon;
 

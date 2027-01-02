@@ -1,3 +1,15 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+app-close-button {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 8px;
+}
+
 .item-sheet {
   padding: 20px 20px calc(24px + var(--ion-safe-area-bottom, 0px));
 
@@ -6,6 +18,7 @@
     gap: 14px;
     align-items: center;
     margin-bottom: 14px;
+    padding-right: 32px; // Room for the X
 
     app-item-icon { font-size: 56px; }
     h1 { margin: 0; font-size: 1.4em; }

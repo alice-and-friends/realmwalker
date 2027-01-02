@@ -29,7 +29,7 @@ describe('ItemSheetComponent', () => {
     }
     let toggled: InventoryItem | undefined;
     fixture.componentInstance.toggleEquipped.subscribe((chosen: InventoryItem) => toggled = chosen);
-    fixture.nativeElement.querySelector('ion-button').click();
+    fixture.nativeElement.querySelector('.item-sheet ion-button').click();
     expect(toggled).toBe(blade);
   });
 
@@ -38,7 +38,7 @@ describe('ItemSheetComponent', () => {
   });
 
   it('makes Equip its main button, and nothing else', () => {
-    const looks = (fixture: any) => [...fixture.nativeElement.querySelectorAll('app-button ion-button')].map((button: any) => [button.textContent.trim(), button.fill]);
+    const looks = (fixture: any) => [...fixture.nativeElement.querySelectorAll('.item-sheet app-button ion-button')].map((button: any) => [button.textContent.trim(), button.fill]);
     const blade = item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true});
     expect(looks(show(blade, [], [worn]).fixture)).toEqual([['Equip', 'solid'], ['Combine with stack of 1', 'outline'], ['Split stack', 'outline']]);
     TestBed.resetTestingModule();
@@ -48,7 +48,7 @@ describe('ItemSheetComponent', () => {
   it('has no stats or button for a thing one cannot wear', () => {
     const {fixture, text} = show(item({id: 3, name: 'Scorpion Tail', itemType: 'creature_product', equipable: false}));
     expect(text).not.toContain('Attack');
-    expect(fixture.nativeElement.querySelector('ion-button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.item-sheet ion-button')).toBeNull();
   });
 
   it('says what a shield removes when no shield is worn', () => {
@@ -68,6 +68,18 @@ describe('ItemSheetComponent', () => {
     expect(difference()).toBe(before);
   });
 
+  // Outside the part that scrolls, so that it stays in the corner
+  it('has an X that asks to close it', () => {
+    const {fixture} = show(worn);
+    let closed = 0;
+    fixture.componentInstance.closed.subscribe(() => closed++);
+    const button = fixture.nativeElement.querySelector('app-close-button ion-button');
+    expect(button).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.item-sheet app-close-button')).toBeNull();
+    button.click();
+    expect(closed).toBe(1);
+  });
+
   it('shows 0 for a stat the server leaves empty', () => {
     const helmet = item({id: 6, name: 'Crusader Helmet', itemType: 'helmet', equipable: true, equipped: false, attack: null, defense: 5});
     expect(show(helmet).text).toContain('0Attack');
@@ -83,7 +95,7 @@ describe('ItemSheetComponent', () => {
   describe('a stack', () => {
     const emeralds = (id: number, quantity: number) =>
       item({id, quantity, name: 'Small Emerald', itemType: 'valuable', equipable: false, stackable: true});
-    const buttons = (element: HTMLElement) => [...element.querySelectorAll('ion-button')] as HTMLElement[];
+    const buttons = (element: HTMLElement) => [...element.querySelectorAll('.item-sheet ion-button')] as HTMLElement[];
     const labels = (element: HTMLElement) => buttons(element).map(button => button.textContent!.trim());
 
     it('can be split, and combined with another stack of the same', () => {
@@ -113,13 +125,13 @@ describe('ItemSheetComponent', () => {
     const {fixture} = show(item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true}), [], [worn]);
     fixture.componentRef.setInput('busy', true);
     fixture.detectChanges();
-    const buttons = [...fixture.nativeElement.querySelectorAll('ion-button')] as any[];
+    const buttons = [...fixture.nativeElement.querySelectorAll('.item-sheet ion-button')] as any[];
     expect(buttons.map(button => button.disabled)).toEqual([true, true, true]);
   });
 
   it('says what it is doing on the button that was pressed', () => {
     const {fixture} = show(item({id: 9, quantity: 2, name: 'Sun Blade', itemType: 'melee_weapon', equipable: true}), [], [worn]);
-    const buttons = [...fixture.nativeElement.querySelectorAll('app-button')] as HTMLElement[];
+    const buttons = [...fixture.nativeElement.querySelectorAll('.item-sheet app-button')] as HTMLElement[];
     const labels = () => buttons.map(button => button.textContent!.trim());
     [[0, 'Equipping'], [1, 'Combining'], [2, 'Splitting']].forEach(([index, label]) => {
       const before = labels();

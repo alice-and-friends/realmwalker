@@ -5,7 +5,7 @@ A **modal** opens on top of the screen you are on and has to be closed to get ba
 - **Sheet** (`<app-sheet>`): slides up over part of the map and can be dragged.
 - **Full-screen modal** (`<app-full-screen-modal>`): covers everything.
 
-Both have a bar with a title and `<app-close-button>`, the X with its screen reader label built in. How to use them is in Storybook, under Components, Modals. The terms are in the design rules there.
+Both have a bar with a title and `<app-close-button>`, the X with its screen reader label built in. Every modal has the X, also when it has a big Close button too (Alice, 2027-01-02). The item sheet and the event popup have no bar, so the X is in their top right corner. How to use them is in Storybook, under Components, Modals. The terms are in the design rules there.
 
 ## Why they share one template
 
@@ -28,10 +28,3 @@ Good to know:
 - **It doesn't remember the way back.** "Change equipment" closes the monster and opens Character with a `dismissCallback`, which opens the monster again. `home.page.ts` does that, and only the X in Character runs it.
 - **A modal comes off the list however it closes:** also when it is swiped away, or closed by a tap on the map or Back on Android.
 - **The death dialog isn't in it,** on purpose: whoever closes the latest modal must not close that one.
-
-## Doesn't follow the rules yet
-
-To be revisited later (Alice, 2026-12-28). Until then, leave these as they are and don't copy them:
-
-- **The item sheet** in the inventory has no X.
-- **The event popup,** such as "Night time", has a full-width "Close" button and no X.

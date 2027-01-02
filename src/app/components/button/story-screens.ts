@@ -15,6 +15,7 @@ import {Renewable} from '../../models/renewable';
 import {BattleLogModalComponent} from '../../pages/battle/battle-log-modal/battle-log-modal.component';
 import {MonsterModalComponent} from '../../pages/compendium/monster-modal.component';
 import {CharacterModalComponent} from '../../pages/home/character-modal/character-modal.component';
+import {EventModalComponent} from '../../pages/home/event-modal/event-modal.component';
 import {BattleSiteModalComponent} from '../../pages/home/location-modal/battle-site-modal/battle-site-modal.component';
 import {MonsterSpawnModalComponent} from '../../pages/home/location-modal/monster-spawn-modal/monster-spawn-modal.component';
 import {NpcModalComponent} from '../../pages/home/location-modal/npc-modal/npc-modal.component';
@@ -119,6 +120,9 @@ const screens: Record<string, Screen> = {
     ...monster, id: 7, hp: 70, defense: 2, minDamage: 5, maxDamage: 14, autoSpawn: true, dropsGold: false, items: [], resistances: ['poison'],
     attacks: [{key: 'basic_attack', name: 'Sting', description: {text: 'Deals 5-14 damage', parts: [{text: 'Deals 5-14 damage'}]}}],
   })}},
+  event: {component: EventModalComponent, height: 0, box: true, props: {
+    event: {name: 'Night time', slug: 'night', icon: '/assets/icon/event/night-time.svg', description: 'The sun has set. Other monsters are out now.'},
+  }},
   split: {component: SplitStackComponent, height: 0, box: true, props: {item: inventory().items[2]}},
 };
 
@@ -199,7 +203,7 @@ export class StoryScreenComponent implements OnInit {
   declarations: [
     StoryScreenComponent, MonsterSpawnModalComponent, BattleSiteModalComponent, RenewableModalComponent, NpcModalComponent,
     CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe, UnfinishedBattleComponent,
-    BattleLogModalComponent, MonsterModalComponent,
+    BattleLogModalComponent, MonsterModalComponent, EventModalComponent,
   ],
   exports: [StoryScreenComponent, ModalHeaderComponent, BattleLogModalComponent],
   providers: [

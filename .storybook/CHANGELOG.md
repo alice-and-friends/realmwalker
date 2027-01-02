@@ -2,6 +2,11 @@
 
 What changes in the components, their stories and the design rules. The newest first. The game itself is not in here.
 
+## 2027-01-02
+
+- **Added** the X to the item sheet and the event popup. Close Button has a story for them, "Without a bar".
+- **Changed** the design rule on closing: every modal has the X, also next to a big Close button.
+
 ## 2026-12-31
 
 - **Changed** the sample items to the game's new item types: a weapon is a "melee weapon" or a "ranged weapon" in Loot List and Item Sheet.

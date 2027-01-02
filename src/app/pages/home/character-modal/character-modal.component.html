@@ -94,7 +94,7 @@
       <ng-template>
         @if (inspected; as item) {
           <app-item-sheet [item]="item" [worn]="groups.worn" [otherStacks]="otherStacks" [busy]="changing"
-          (toggleEquipped)="toggleEquipped($event)" (split)="askSplit($event)" (combine)="combine($event)"></app-item-sheet>
+          (toggleEquipped)="toggleEquipped($event)" (split)="askSplit($event)" (combine)="combine($event)" (closed)="inspect(undefined)"></app-item-sheet>
         }
       </ng-template>
     </ion-modal>
