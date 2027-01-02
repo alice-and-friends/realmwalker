@@ -1,97 +1,106 @@
+import {IonicModule} from '@ionic/angular/lazy';
 import type {Meta, StoryObj} from '@storybook/angular';
 import {moduleMetadata} from '@storybook/angular';
-import {IonicModule} from '@ionic/angular/lazy';
 import {ButtonModule} from '../button/button.module';
 import {StoryScreensModule} from '../button/story-screens';
 import {ItemListModule} from '../item-list/item-list.module';
 import {emeralds} from '../item-list/story-items';
+import {FLOATING_OPTIONS, FloatingModalComponent, FloatingPosition} from './floating-modal.component';
 import {ModalsModule} from './modals.module';
+import {phones} from './story-modals';
 
-// DRAFT for RW-55: three looks to choose from. Nothing in the game uses this. Once Alice has chosen, the chosen one becomes a component.
-
-const meta: Meta = {
-  title: 'Screens and Navigation/Modals/Floating Modal (draft)',
+const meta: Meta<FloatingModalComponent> = {
+  title: 'Screens and Navigation/Modals/Floating Modal',
+  component: FloatingModalComponent,
+  tags: ['autodocs'],
   decorators: [moduleMetadata({imports: [ModalsModule, IonicModule, StoryScreensModule, ButtonModule, ItemListModule]})],
-  parameters: {layout: 'fullscreen'},
+  parameters: {
+    layout: 'fullscreen',
+    docs: {description: {component: `
+A framed box that floats over the screen you are on: \`<app-floating-modal heading="Split stack" (closed)="close()">\`, from \`ModalsModule\`. For one short message or question. Build a base, Event and Split stack in the game don't use it yet.
+
+- **Frame:** always the same thin bronze line and rounded corners.
+- **Position:** at the bottom or in the middle, whichever suits that modal. Open it with \`FLOATING_OPTIONS.bottom\` or \`FLOATING_OPTIONS.middle\`.
+- **Size:** as tall as what is in it, and at most 360px wide. If it doesn't fit on the screen, the inside scrolls and the X stays.
+- **Heading:** centered, with room for the X. A small line above it can say what kind of thing it is: \`above="Event"\`.
+- **Buttons:** full ones below one another, with the main one on top.
+- **Ways out:** the X, a tap outside, or Back on Android. They do the same as "Maybe later", "Cancel" or "Close".
+- For a lot of content, use [Sheet](?path=/docs/screens-and-navigation-modals-sheet--docs) or [Full-screen Modal](?path=/docs/screens-and-navigation-modals-full-screen-modal--docs).
+    `}},
+  },
 };
 
 export default meta;
+type Story = StoryObj<FloatingModalComponent>;
 
-const styles = `
-  <style>
-    .fm-phones { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; color: #fff }
-    .fm-phones h2 { margin: 0 0 12px; font-size: 18px }
-    .fm-phone { position: relative; display: flex; justify-content: center; height: 667px }
-    .fm-phone > img { position: absolute; inset: 0; width: 375px; height: 667px; filter: brightness(.68) }
-    .fm { position: relative; box-sizing: border-box; width: calc(100% - 32px); max-width: 360px; padding: 20px 16px 16px; text-align: center }
-    .fm > app-close-button { position: absolute; top: 8px; right: 8px }
-    .fm h1 { margin: 0; padding: 0 30px; font-size: 22px; line-height: 1.2 }
-    .fm small { display: block; margin-bottom: 2px; font-size: 65%; text-transform: uppercase }
-    .fm .picture { display: block; margin: 12px auto; font-size: 60px }
-    .fm .buttons { margin-top: 16px }
-    .fm .side { display: flex; gap: 8px; --button-gap: 0 }
-    .fm .side app-button { flex: 1 }
-    .fm .stacks { display: flex; justify-content: center; align-items: flex-start; gap: 8px; margin-top: 16px }
-    .fm .stacks app-item-icon { font-size: 56px }
-    .fm .arrow { font-size: 30px; line-height: 56px; color: #50c8ff }
-    .fm .new { display: flex; flex-direction: column; align-items: center; gap: 8px }
-    .fm .stepper { display: flex; align-items: center; gap: 8px; --margin: 0 }
-    .fm .stepper strong { min-width: 30px; font-size: 20px }
-    .bottom .fm { align-self: flex-end; margin-bottom: 16px }
-    .center .fm { align-self: center }
-    .plain .fm { background: #222428; box-shadow: 1px 2px 5px 1px rgba(0, 0, 0, .5) }
-    .framed .fm { background: #121212; border: 1px solid #6b5a43; border-radius: 8px }
-  </style>`;
+const picture = (src: string, color: string) => `<ion-icon color="${color}" src="${src}" style="display: block; margin: 12px auto; font-size: 60px"></ion-icon>`;
 
 const base = `
-  <h1>Build your Home Base</h1>
-  <ion-icon class="picture" color="primary" src="/assets/icon/location/base.svg"></ion-icon>
-  <p>You can select your current location as your home base.</p>
-  <p>Your base is a safe place to store items and plays a vital role in quests. Make it count by placing it somewhere you spend a lot of time.</p>
-  <div class="buttons"><app-button>Establish base here</app-button><app-button kind="secondary">Maybe later</app-button></div>`;
+  <app-floating-modal heading="Build your Home Base">
+    ${picture('/assets/icon/location/base.svg', 'primary')}
+    <p>You can select your current location as your home base.</p>
+    <p>Your base is a safe place to store items and plays a vital role in quests. Make it count by placing it somewhere you spend a lot of time.</p>
+    <div style="margin-top: 16px"><app-button>Establish base here</app-button><app-button kind="secondary">Maybe later</app-button></div>
+  </app-floating-modal>`;
 
 const event = `
-  <small>Event</small>
-  <h1>Night of the wolves</h1>
-  <ion-icon class="picture" color="dark" src="/assets/icon/event/night-time.svg"></ion-icon>
-  <p class="quote-box" style="margin: 0">More beasts roam the realm tonight.</p>
-  <div class="buttons"><app-button>Close</app-button></div>`;
+  <app-floating-modal heading="Night time" above="Event">
+    ${picture('/assets/icon/event/night-time.svg', 'dark')}
+    <p class="quote-box" style="margin: 0 0 16px">The sun has set. Other monsters are out now.</p>
+    <app-button>Close</app-button>
+  </app-floating-modal>`;
 
-const split = (buttons: string) => `
-  <h1>Split stack</h1>
-  <p>Split <strong>Small Emerald</strong> into two stacks?</p>
-  <div class="stacks">
-    <app-item-icon [item]="item" [count]="7"></app-item-icon><span class="arrow">➜</span><app-item-icon [item]="item" [count]="4"></app-item-icon>
-    <div class="new">
-      <app-item-icon [item]="item" [count]="0"></app-item-icon>
-      <div class="stepper"><app-button size="compact" kind="secondary">−</app-button><strong>3x</strong><app-button size="compact" kind="secondary">+</app-button></div>
+const split = `
+  <app-floating-modal heading="Split stack">
+    <p>Split <strong>Small Emerald</strong> into two stacks?</p>
+    <div style="display: flex; justify-content: center; align-items: flex-start; gap: 8px; margin: 16px 0; font-size: 56px">
+      <app-item-icon [item]="item" [count]="7"></app-item-icon>
+      <span style="font-size: 30px; line-height: 56px; color: #50c8ff">➜</span>
+      <app-item-icon [item]="item" [count]="4"></app-item-icon>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <app-item-icon [item]="item" [count]="0"></app-item-icon>
+        <div style="display: flex; align-items: center; gap: 8px; --margin: 0; font-size: 20px">
+          <app-button size="compact" kind="secondary">−</app-button><strong>3x</strong><app-button size="compact" kind="secondary">+</app-button>
+        </div>
+      </div>
     </div>
-  </div>
-  ${buttons}`;
-const stacked = '<div class="buttons"><app-button>Split</app-button><app-button kind="secondary">Cancel</app-button></div>';
+    <app-button>Split</app-button><app-button kind="secondary">Cancel</app-button>
+  </app-floating-modal>`;
 
-const phone = (name: string, screen: string, look: string, content: string) => `
-  <section>
-    <h2>${name}</h2>
-    <app-story-screen><div class="fm-phone ${look}">
-      <img src="/screens/${screen}.webp" alt="">
-      <div class="fm"><app-close-button></app-close-button>${content}</div>
-    </div></app-story-screen>
-  </section>`;
+// Where Ionic puts it
+const over = (screen: string, position: FloatingPosition, modal: string) => `
+  <img src="/screens/${screen}.webp" alt="" style="display: block; width: 375px; height: 667px; filter: brightness(.68)">
+  <div style="position: absolute; inset: 16px; display: flex; flex-direction: column; justify-content: ${position === 'bottom' ? 'flex-end' : 'center'}">${modal}</div>`;
 
-const option = (look: string, story: string): StoryObj => ({
-  parameters: {docs: {description: {story}}},
-  render: () => ({props: {item: emeralds}, template: `${styles}<div class="fm-phones">
-    ${phone('Build a base', 'map', look, base)}${phone('Event', 'map', look, event)}${phone('Split stack', 'character', look, split(stacked))}
-  </div>`}),
-});
-
-const picture = (name: string, id: string) => `<section><h2>${name}</h2><img src="/screens/${id}.webp" alt="" style="display: block; width: 375px"></section>`;
-
-export const Today: StoryObj = {
-  name: '0. Today',
-  render: () => ({template: `${styles}<div class="fm-phones">${picture('Build a base', 'construction')}${picture('Event', 'event')}${picture('Split stack', 'split-stack')}</div>`}),
+export const Positions: Story = {
+  name: 'At the bottom and in the middle',
+  parameters: {docs: {description: {story: 'The game\'s three floating modals in the frame, each in the place it has today.'}}},
+  render: () => ({props: {item: emeralds}, template: phones([
+    ['Build a base: bottom', over('map', 'bottom', base)],
+    ['Event: bottom', over('map', 'bottom', event)],
+    ['Split stack: middle', over('character', 'middle', split)],
+  ])}),
 };
-export const A = {name: 'A. Bottom, plain', ...option('bottom plain', 'The look of Build a base and Event today. Split stack changes to it.')};
-export const B = {name: 'B. Middle, framed', ...option('center framed', 'The look of Split stack today. Build a base and Event change to it.')};
-export const C = {name: 'C. Bottom, framed', ...option('bottom framed', 'The place of Build a base and Event, with the frame of Split stack.')};
+
+export const TryIt: Story = {
+  name: 'Try it',
+  parameters: {docs: {description: {story: 'Real ones, opened by Ionic. Best at phone size, by itself and not on this page.'}}},
+  render: () => ({
+    props: {classes: {bottom: [FLOATING_OPTIONS.bottom.cssClass].flat().join(' '), middle: FLOATING_OPTIONS.middle.cssClass}, open: ''},
+    template: `
+      <div style="padding: 16px">
+        <app-button (click)="open = 'bottom'">Open at the bottom</app-button>
+        <app-button (click)="open = 'middle'">Open in the middle</app-button>
+      </div>
+      @for (position of ['bottom', 'middle']; track position) {
+        <ion-modal [class]="classes[position]" [isOpen]="open === position" (didDismiss)="open = ''">
+          <ng-template>
+            <app-floating-modal heading="Night time" above="Event" (closed)="open = ''">
+              <p>Press the X or the button, or tap outside.</p>
+              <app-button (click)="open = ''">Close</app-button>
+            </app-floating-modal>
+          </ng-template>
+        </ion-modal>
+      }`,
+  }),
+};

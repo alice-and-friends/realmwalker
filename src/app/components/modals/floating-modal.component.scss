@@ -1,0 +1,41 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: calc(100vh - 32px - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px)); // A phone on its side is short
+  overflow: hidden;
+  border: 1px solid #6b5a43;
+  border-radius: 8px;
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color, #000);
+  text-align: center;
+}
+
+// Outside the part that scrolls, so that it stays in the corner
+app-close-button {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+}
+
+.scroll {
+  min-height: 0;
+  padding: 20px 16px 16px;
+  overflow-y: auto;
+}
+
+small {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 65%;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  padding: 0 30px; // Room for the X, and as much on the other side to keep it centered
+  font-size: 22px;
+  line-height: 1.2;
+}

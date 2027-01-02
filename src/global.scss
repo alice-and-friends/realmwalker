@@ -110,6 +110,27 @@ ion-modal.floating-modal {
   }
 }
 
+// A floating modal: FLOATING_OPTIONS in floating-modal.component.ts. The frame itself is in <app-floating-modal>
+ion-modal.framed-modal {
+  --width: min(360px, calc(100% - 32px));
+  --height: auto;
+  --background: transparent;
+  --box-shadow: none;
+  --border-radius: 8px;
+
+  // As tall as its content. Ionic makes a page fill the modal, which has no height to fill here
+  .ion-page {
+    position: relative;
+    display: block;
+    contain: none;
+  }
+
+  &.at-bottom {
+    align-items: flex-end;
+    padding-bottom: calc(16px + var(--ion-safe-area-bottom, 0px));
+  }
+}
+
 // Also covers the whole screen where Ionic would show a smaller box (tablets, desktop)
 ion-modal.fullscreen-modal {
   --width: 100%;
