@@ -51,7 +51,7 @@ const meta: Meta<HpBarComponent> = {
     layout: 'padded',
     docs: {
       description: {
-        component: 'The shared HP display used in the map header and character details. Each story fixes a meaningful server state; use Controls to explore its inputs.',
+        component: 'The shared HP display used in the map header and character details. Each story fixes a meaningful server state; use Controls to explore its inputs. The icons and colors of conditions are explained in [Damage Types and Conditions](?path=/docs/design-system-damage-types-and-conditions--docs).',
       },
     },
   },

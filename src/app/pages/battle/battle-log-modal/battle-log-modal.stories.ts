@@ -225,7 +225,7 @@ What happened in a battle, in the style of the old narrator, which borrows from 
 - **Misses:** "Your attack missed.", "The snake's attack missed." They don't say who the target was.
 - **Monsters:** "the snake" if it is the only one of its kind in the battle, "a snake" if there were more from the start, also when only one is left.
 - **Numbers are the whole blow.** What was more than needed comes after it in grey: "(3 overkill)", "(15 overheal)".
-- **Colors:** numbers and conditions have the color of their damage type.
+- **Colors:** numbers and conditions have the color of their damage type. All of them are in [Damage Types and Conditions](?path=/docs/design-system-damage-types-and-conditions--docs).
     `}},
   },
 };
