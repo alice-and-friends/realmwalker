@@ -15,7 +15,7 @@ export const DAMAGE_TYPES: DamageType[] = [
   physical('bludgeoning'),
   physical('piercing'),
   physical('slashing'),
-  other('bleeding'),
+  physical('bleeding'),
   other('poison'),
   other('necrotic'),
   other('fire'),

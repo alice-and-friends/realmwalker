@@ -4,6 +4,7 @@ What changes in the components, their stories and the design rules. The newest f
 
 ## 2027-01-02
 
+- **Changed** bleeding to a physical damage type, in Damage Types and Conditions as in the game.
 - **Added** Damage Types and Conditions to the Design System: the rules for their icons and colors, every type and condition everywhere the game shows them, and the gaps.
 - **Fixed** the HP Bar stories: bleeding has its red, and it is bleeding that stops healing, not poison.
 - **Added** Floating Modal: a framed box at the bottom or in the middle, with rules for its heading, buttons and ways out. The game doesn't use it yet.
