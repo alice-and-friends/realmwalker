@@ -31,6 +31,7 @@ Flow:
 | `battle-log-modal/` | The full-screen log. Always dark, also in light mode (Alice, 2026-12-26), so the colors and their shadow work |
 
 **Colors of damage types** (Alice, 2026-12-26). Numbers, type and condition words, and condition icons have the color of their damage type, each number that of its own.
+- The rules, with every type and condition everywhere they are shown, are the page Design System / Damage Types and Conditions in Storybook (`src/design/damage-types.mdx`). Add a new type or condition to `src/design/damage-types.ts` too.
 - `src/theme/damage-types.scss` has all colors and the shadow, and is the only place that does. Put `class="damage-type"` and `[attr.data-damage-type]` on an element, and its text and icons follow. Type icons and condition icons are drawn in `currentColor` for this.
 - The API says what gets a color: it sends each line as text and in `parts`. `<app-typed-text>` (`components/typed-text/`) shows them. Never look for numbers or words in the text here. Without parts (rounds from before 2026-12-26) the text is plain.
 - Screen readers get the whole sentence from a visually hidden copy, because they would read the parts one by one.

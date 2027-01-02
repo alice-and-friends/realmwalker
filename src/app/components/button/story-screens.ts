@@ -205,7 +205,7 @@ export class StoryScreenComponent implements OnInit {
     CharacterModalComponent, ModalHeaderComponent, HpBarComponent, CountdownPipe, MainMenuPage, ObfuscateEmailPipe, UnfinishedBattleComponent,
     BattleLogModalComponent, MonsterModalComponent, EventModalComponent,
   ],
-  exports: [StoryScreenComponent, ModalHeaderComponent, BattleLogModalComponent],
+  exports: [StoryScreenComponent, ModalHeaderComponent, BattleLogModalComponent, HpBarComponent, MonsterModalComponent],
   providers: [
     {provide: ApiService, useValue: api},
     {provide: UserService, useValue: {activeUser: user, refresh: () => {}, unfinishedBattle: battle, hpAnchoredAt: Date.now(), activeUserReceivedAt: Date.now()}},

@@ -1,0 +1,124 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks';
+import * as Stories from './damage-types.stories';
+
+<Meta of={Stories} />
+
+export const PLACES = [
+  ['Sentences in a battle and its log', 'No', 'Numbers, types and conditions', 'Conditions and immunities. Damage is only a number'],
+  ['Moves in a battle', 'No', 'Numbers and conditions', 'Conditions. Damage is only a number'],
+  ['Conditions of both fighters', 'Yes', 'Icon, name and stacks', 'Name and stacks'],
+  ['Map, below the HP bar', 'Yes', 'Icon, name and stacks', 'Name, stacks and time left'],
+  ['Map, inside the HP bar', 'Yes', 'Icon', 'Only for screen readers'],
+  ['Before and after a battle', 'Yes', 'Icon, name and stacks', 'Name, stacks and time left'],
+  ['Warning that a condition will kill you', 'No', 'Conditions', 'Yes'],
+  ['Compendium: attacks', 'No', 'Numbers and conditions', 'Conditions. Damage is only a number'],
+  ['Compendium: immunities and resistances', 'Yes', 'Icon and type', 'Yes'],
+];
+
+# Damage types and conditions
+
+How the game uses icons and colors for damage types and conditions. Everything below is drawn by the game's own components and stylesheet, with sample data. The numbers, moves and monsters are made up.
+
+## The rules
+
+- **The color says what type it is.** Numbers, type words, condition words and their icons have the color of their damage type.
+- **Every number has its own color.** In "You lose 3 hitpoints due to an attack by the snake. You are poisoned.", the 3 is red and "poisoned" is green.
+- **A condition has the color of what it does.** Poison has the color of poison damage, and regeneration that of healing.
+- **Physical damage is one red.** Bludgeoning, piercing, slashing and bleeding share it. Their icons tell them apart.
+- **Necrotic is a darker red,** so that it isn't taken for physical damage.
+- **Healing is a type too,** with its own color and icon, though it isn't damage.
+- **All of it has a dark shadow,** text and icons, so a color looks the same on any background.
+- **A critical hit** has the color of its type, not one of its own.
+
+What keeps its own color:
+
+- **Words around it:** "hitpoints", "damage" and "Critical hit!" look like the rest of the sentence.
+- **Names of moves** are white.
+- **Time left and "paused"** are gray, and so is what is less important: "(6 overkill)", "(19 overheal)".
+- **HP bars** are always red, whatever does the damage.
+- **Health, Defense and Damage of a monster** in the compendium are white, with their icons.
+
+## Every type
+
+The color codes are read from the game's stylesheet.
+
+<Canvas of={Stories.EveryType} sourceState="none" />
+
+Damage types have their icons in the compendium only. In sentences and on moves there is just the color.
+
+## Every condition
+
+Poison and regeneration borrow the icons of poison and healing. Bleeding has its own, which the damage type uses too. A condition that the client doesn't know gets the exclamation mark.
+
+<Canvas of={Stories.EveryCondition} sourceState="none" />
+
+## Where they are used
+
+<table>
+  <thead><tr><th>Where</th><th>Icon</th><th>In color</th><th>In words</th></tr></thead>
+  <tbody>{PLACES.map(([where, ...cells]) => <tr key={where}><th scope="row" style={{textAlign: 'left', fontWeight: 400}}>{where}</th>{cells.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody>
+</table>
+
+### In sentences
+
+The story of a battle and the battle log use the same sentences. [Battle Log](?path=/docs/components-battle-log--docs) has the wording.
+
+<Canvas of={Stories.InSentences} sourceState="none" />
+
+### In battle: conditions
+
+An icon, the name, and the stacks from two up. How many turns are left isn't shown. Lines told before fade, and their colors with them.
+
+<Canvas of={Stories.BattleConditions} sourceState="none" />
+
+### In battle: moves
+
+One move for each type, a potion, and one that can't be used now.
+
+<Canvas of={Stories.BattleMoves} sourceState="none" />
+
+### Battle log
+
+<Canvas of={Stories.BattleLog} sourceState="none" />
+
+### On the map
+
+The player chooses in Settings, under "Conditions on map". Inside the bar, each icon is on a dark disc, because the red of bleeding would vanish on the red bar. What doesn't fit is counted: "+3". A plain color stands in for the map.
+
+<Canvas of={Stories.OnTheMap} sourceState="none" />
+
+### Conditions without an icon
+
+What a new condition looks like before it gets an icon: the exclamation mark in the color of its type, or white without one.
+
+<Canvas of={Stories.NewConditions} sourceState="none" />
+
+### Before and after a battle
+
+After a battle the time counts on. In a battle it is paused, which shows when the app opens during one.
+
+<Canvas of={Stories.AroundABattle} sourceState="none" />
+
+### In the compendium
+
+Every type as an attack, an immunity and a resistance. Monsters can't resist life drain or healing.
+
+<Canvas of={Stories.Compendium} sourceState="none" />
+
+## Gaps
+
+What is missing or doesn't match, for Alice to decide on. Nothing here has been changed.
+
+- **Life drain has a color but no icon.** Nothing in the game uses it yet.
+- **Damage is told by color alone.** "You lose 12 hitpoints" never says which type, so bludgeoning, piercing, slashing and bleeding look the same there. The [design rules](?path=/docs/design-system-design-rules--docs) say never to use color alone.
+- **Necrotic is hard to read.** Its contrast is about 2.6:1 on the game's background. The design rules aim for 4.5:1. All other types pass.
+- **The heart is used in two ways:** in the healing color for regeneration, and white for a monster's health.
+
+## For a new type or condition
+
+1. Define it in the API: `DamageTypes` or `ConditionTypes`.
+2. Give a type its color in `src/theme/damage-types.scss`, the only place with these colors.
+3. Add the icon, drawn in `currentColor`: a type's as `src/assets/icon/damage-type/<type>.svg`. A condition's goes in the list in `src/app/services/condition-display.ts`.
+4. Add it to `src/design/damage-types.ts`, and it appears on this page. A test fails if a type with a color is missing here.
+
+In a template, put `class="damage-type" [attr.data-damage-type]="type"` on the element. Its text and icons follow. For sentences from the API use `<app-typed-text>`.

@@ -15,22 +15,22 @@ const hp = (current: number, regenPerHour = 0): Hp => ({
 
 const poison: ActiveCondition = {
   key: 'poison',
-  name: 'Poison',
+  name: 'Poisoned',
   harmful: true,
   damageType: 'poison',
   stacks: 2,
   expiresInSeconds: null,
-  blocksRegeneration: true,
+  blocksRegeneration: false,
 };
 
 const bleeding: ActiveCondition = {
   key: 'bleeding',
   name: 'Bleeding',
   harmful: true,
-  damageType: 'physical',
+  damageType: 'bleeding',
   stacks: 1,
   expiresInSeconds: null,
-  blocksRegeneration: false,
+  blocksRegeneration: true,
 };
 
 const meta: Meta<HpBarComponent> = {

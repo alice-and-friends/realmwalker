@@ -4,6 +4,8 @@ What changes in the components, their stories and the design rules. The newest f
 
 ## 2027-01-02
 
+- **Added** Damage Types and Conditions to the Design System: the rules for their icons and colors, every type and condition everywhere the game shows them, and the gaps.
+- **Fixed** the HP Bar stories: bleeding has its red, and it is bleeding that stops healing, not poison.
 - **Added** Floating Modal: a framed box at the bottom or in the middle, with rules for its heading, buttons and ways out. The game doesn't use it yet.
 - **Added** the X to the item sheet and the event popup. Close Button has a story for them, "Without a bar".
 - **Changed** the design rule on closing: every modal has the X, also next to a big Close button.
