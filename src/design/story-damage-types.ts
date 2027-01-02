@@ -64,7 +64,7 @@ export class StoryBattleComponent implements OnInit {
 @NgModule({
   imports: [CommonModule, IonicModule, StoryScreensModule, ButtonModule, EndingModule, ItemListModule, TypedTextModule],
   declarations: [StoryColorComponent, StoryBattleComponent, BattlePage, BattleStatsComponent, BattleLootComponent, XpGainedComponent],
-  exports: [StoryColorComponent, StoryBattleComponent, StoryScreensModule, EndingModule, TypedTextModule, IonicModule],
+  exports: [StoryColorComponent, StoryBattleComponent, StoryScreensModule, EndingModule, ItemListModule, TypedTextModule, IonicModule],
   providers: [
     {provide: ActivatedRoute, useValue: {snapshot: {paramMap: new Map([['id', '1']])}}},
     {provide: UserService, useValue: {userUpdates$: NEVER, refresh: () => {}, battle: null}},

@@ -13,6 +13,7 @@ export const PLACES = [
   ['Warning that a condition will kill you', 'No', 'Conditions', 'Yes'],
   ['Compendium: attacks', 'No', 'Numbers and conditions', 'Conditions. Damage is only a number'],
   ['Compendium: immunities and resistances', 'Yes', 'Icon and type', 'Yes'],
+  ['Items: what they make you immune or resistant to', 'No', 'None: green, as every bonus', 'Yes'],
 ];
 
 # Damage types and conditions
@@ -32,6 +33,7 @@ How the game uses icons and colors for damage types and conditions. Everything b
 
 What keeps its own color:
 
+- **Immunities and resistances on items** are green, as every bonus of an item.
 - **Words around it:** "hitpoints", "damage" and "Critical hit!" look like the rest of the sentence.
 - **Names of moves** are white.
 - **Time left and "paused"** are gray, and so is what is less important: "(6 overkill)", "(19 overheal)".
@@ -95,15 +97,21 @@ What a new condition looks like before it gets an icon: the exclamation mark in 
 
 ### Before and after a battle
 
-After a battle the time counts on. In a battle it is paused, which shows when the app opens during one.
+After a battle the time counts on. It stands still in these examples. In a battle it is paused, which shows when the app opens during one.
 
 <Canvas of={Stories.AroundABattle} sourceState="none" />
 
 ### In the compendium
 
-Every type as an attack, an immunity and a resistance. Monsters can't resist life drain or healing.
+Every type of damage as an attack, and every type that a monster can be immune or resistant to. Life drain and healing can't be resisted.
 
 <Canvas of={Stories.Compendium} sourceState="none" />
+
+### On items
+
+What an item makes you immune or resistant to is one of its bonuses, which the API sends as plain text. They look much the same wherever items are listed: inventory, base, shops, loot and compendium. The samples have all of them at once.
+
+<Canvas of={Stories.OnItems} sourceState="none" />
 
 ## Gaps
 
@@ -112,13 +120,14 @@ What is missing or doesn't match, for Alice to decide on. Nothing here has been 
 - **Life drain has a color but no icon.** Nothing in the game uses it yet.
 - **Damage is told by color alone.** "You lose 12 hitpoints" never says which type, so bludgeoning, piercing, slashing and bleeding look the same there. The [design rules](?path=/docs/design-system-design-rules--docs) say never to use color alone.
 - **Necrotic is hard to read.** Its contrast is about 2.6:1 on the game's background. The design rules aim for 4.5:1. All other types pass.
+- **Items don't use the colors.** "immune to poison" on an item is green like its other bonuses, while on a monster it has an icon and its own color. "immune to fire" in green looks like poison.
 - **The heart is used in two ways:** in the healing color for regeneration, and white for a monster's health.
 
 ## For a new type or condition
 
 1. Define it in the API: `DamageTypes` or `ConditionTypes`.
 2. Give a type its color in `src/theme/damage-types.scss`, the only place with these colors.
-3. Add the icon, drawn in `currentColor`: a type's as `src/assets/icon/damage-type/<type>.svg`. A condition's goes in the list in `src/app/services/condition-display.ts`.
+3. Add the icon, drawn in `currentColor`: a type's as `src/assets/icon/damage-type/<type>.svg` (only bleeding has its icon with the conditions). A condition's goes in the list in `src/app/services/condition-display.ts`.
 4. Add it to `src/design/damage-types.ts`, and it appears on this page. A test fails if a type with a color is missing here.
 
 In a template, put `class="damage-type" [attr.data-damage-type]="type"` on the element. Its text and icons follow. For sentences from the API use `<app-typed-text>`.

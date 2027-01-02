@@ -1,6 +1,8 @@
 import type {Meta, StoryObj} from '@storybook/angular';
 import {moduleMetadata} from '@storybook/angular';
 import {PlayerStatus} from '../app/components/ending/player-status/player-status.component';
+import {wornSword} from '../app/components/item-list/story-items';
+import {InventoryItem} from '../app/models/inventory-item';
 import {Monster} from '../app/models/monster';
 import {TextPart, TypedText} from '../app/models/typed-text';
 import {ActiveCondition} from '../app/models/user';
@@ -296,5 +298,21 @@ export const Compendium: Story = {
     template: phones([['Attacks', 'attacker'], ['Immunities', 'immune'], ['Resistances', 'resistant']].map(([heading, monster]): [string, string] => (
       [heading, `<div style="position: relative; height: 1180px"><app-monster-modal class="ion-page" [monster]="${monster}"></app-monster-modal></div>`]
     ))),
+  }),
+};
+
+const amulet = {...wornSword, itemType: 'amulet', name: 'Sample Amulet', icon: 'pendant', equipped: false, attack: 0};
+
+export const OnItems: Story = {
+  name: 'On items',
+  render: () => ({
+    props: {
+      immune: new InventoryItem({...amulet, id: 'immune', bonuses: resistible.map(type => `immune to ${type}`)}),
+      resistant: new InventoryItem({...amulet, id: 'resistant', bonuses: resistible.map(type => `resistant to ${type}`)}),
+    },
+    template: phones([
+      ['Item sheet', '<app-item-sheet [item]="immune" [worn]="[]" [otherStacks]="[]" [busy]="false"></app-item-sheet>'],
+      ['List of items', '<app-item-list [items]="[resistant]"></app-item-list>'],
+    ]),
   }),
 };
