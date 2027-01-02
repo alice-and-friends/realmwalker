@@ -28,3 +28,10 @@ Good to know:
 - **It doesn't remember the way back.** "Change equipment" closes the monster and opens Character with a `dismissCallback`, which opens the monster again. `home.page.ts` does that, and only the X in Character runs it.
 - **A modal comes off the list however it closes:** also when it is swiped away, or closed by a tap on the map or Back on Android.
 - **The death dialog isn't in it,** on purpose: whoever closes the latest modal must not close that one.
+
+## Doesn't follow the rules yet
+
+Found 2027-01-02. Alice hasn't decided when to change these:
+
+- **The build-a-base popup** has no X, only "Establish base here" and "Maybe later".
+- **The split-stack dialog** has no X, only "Split" and "Cancel".
