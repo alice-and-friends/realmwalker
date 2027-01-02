@@ -13,7 +13,7 @@ export const PLACES = [
   ['Warning that a condition will kill you', 'No', 'Conditions', 'Yes'],
   ['Compendium: attacks', 'No', 'Numbers and conditions', 'Conditions. Damage is only a number'],
   ['Compendium: immunities and resistances', 'Yes', 'Icon and type', 'Yes'],
-  ['Items: what they make you immune or resistant to', 'No', 'None: green, as every bonus', 'Yes'],
+  ['Items: what they make you immune or resistant to', 'No', 'None: green, or plain text in the compendium', 'Yes'],
 ];
 
 # Damage types and conditions
@@ -33,7 +33,7 @@ How the game uses icons and colors for damage types and conditions. Everything b
 
 What keeps its own color:
 
-- **Immunities and resistances on items** are green, as every bonus of an item.
+- **Immunities and resistances on items** are green, like an item's other bonuses. In the compendium's lists of items they are plain text.
 - **Words around it:** "hitpoints", "damage" and "Critical hit!" look like the rest of the sentence.
 - **Names of moves** are white.
 - **Time left and "paused"** are gray, and so is what is less important: "(6 overkill)", "(19 overheal)".
@@ -109,7 +109,7 @@ Every type of damage as an attack, and every type that a monster can be immune o
 
 ### On items
 
-What an item makes you immune or resistant to is one of its bonuses, which the API sends as plain text. They look much the same wherever items are listed: inventory, base, shops, loot and compendium. The samples have all of them at once.
+What an item makes you immune or resistant to is one of its bonuses, which the API sends as plain text. They are green in the inventory, the item sheet and lists of loot. In the compendium's lists of items and equipment they are plain text. Shops, the base and the compendium's list of weapons don't show them. The samples have all of them at once.
 
 <Canvas of={Stories.OnItems} sourceState="none" />
 
